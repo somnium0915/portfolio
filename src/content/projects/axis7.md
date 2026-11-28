@@ -15,7 +15,7 @@ featured: true
 order: 1
 links:
   demo: https://somnium0915.github.io/AXIS7/
-  repo: https://github.com/somnium0915/AXIS7
+  repo: ''
   figma: https://www.figma.com/design/D8hQ2C0kmarTMOXhGqyT0C/AXIS7_UI
   drive: https://drive.google.com/drive/folders/1LLfjBaMB5DJTLN7imjUIXZKXqKIb0LwV
   video: https://youtu.be/doUfqkh7KPw
@@ -24,7 +24,7 @@ links:
 pdf: []
 role: 시스템 기획, 개발, 웹 배포
 team: 7emp0 (2인). UI 디자인·곡·아트는 팀원
-period: 2026.07 ~ 2026.08, NAN 2026 해커톤
+period: 2026.07 ~ 2026.08, NAN 2026 AI 해커톤
 highlights:
   - "미끄러지는 손맛을 키보드로: 슬라이드는 한 손 안에서 끝내고 가운데는 스페이스바 한 키에 맡김"
   - "정직한 판정: 숨은 보정 없이, 손이 실제로 움직이는 홀드 끝과 슬라이드만 판정을 넉넉하게 줌"
@@ -44,7 +44,7 @@ stack:
 
 ## 맡은 역할
 
-NAN 2026 해커톤에 2인 팀(7emp0)으로 낸 7키 리듬게임입니다. 저는 시스템 기획과 개발, 웹 배포를 맡았고, 팀원은 UI 디자인과 곡, 아트를 맡았습니다. 해커톤 기간에 볼륨을 채우려고 가장 잘 아는 장르를 골랐고, 숙련된 리듬게임 유저를 대상으로 잡았습니다.
+NAN 2026 AI 해커톤에 2인 팀(7emp0)으로 낸 7키 리듬게임입니다. 저는 시스템 기획과 개발, 웹 배포를 맡았고, 팀원은 UI 디자인과 곡, 아트를 맡았습니다. 해커톤 기간에 볼륨을 채우려고 가장 잘 아는 장르를 골랐고, 숙련된 리듬게임 유저를 대상으로 잡았습니다.
 
 Unity 구현에는 Claude Code를 도구로 썼고, 버그는 직접 플레이하며 찾았습니다. 위 Demo 링크로 브라우저에서 바로 플레이할 수 있습니다.
 
