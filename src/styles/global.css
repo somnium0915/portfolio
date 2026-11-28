@@ -799,6 +799,14 @@ body {
   word-break: keep-all;
 }
 
+/* 긴 글 안의 핵심 구절(**굵게**). 훑어 읽어도 이 부분만은 눈에 걸리게 흰색 600 */
+.hero__intro strong,
+.approach__why strong,
+.method__text strong {
+  font-weight: 600;
+  color: var(--white);
+}
+
 .method__link {
   justify-self: start;
   margin-top: 0.9rem;

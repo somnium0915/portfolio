@@ -6,6 +6,7 @@
  * 문구: site.json → hero.tagline (슬로건), principles.reason (이유)
  */
 import { SITE, PRINCIPLES } from '../consts';
+import { emph } from '../lib/emph';
 
 const lines = String(SITE.tagline)
   .split(/\r?\n/)
@@ -19,7 +20,7 @@ const p = PRINCIPLES;
 
     <div class="approach">
       <p class="approach__quote">{lines.map((l) => <span>{l}</span>)}</p>
-      {p?.reason && <p class="approach__why">{p.reason}</p>}
+      {p?.reason && <p class="approach__why" set:html={emph(p.reason)} />}
     </div>
   </div>
 </section>

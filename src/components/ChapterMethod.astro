@@ -9,6 +9,7 @@
 import { PRINCIPLES } from '../consts';
 import { withBase, resolveMedia } from '../lib/path';
 import ContactBlock from './ContactBlock.astro';
+import { emph } from '../lib/emph';
 
 const p = PRINCIPLES;
 const steps = p?.method ?? [];
@@ -30,7 +31,7 @@ const steps = p?.method ?? [];
                 </figure>
               )}
               <h3 class="method__title">{s.title}</h3>
-              <p class="method__text">{s.text}</p>
+              <p class="method__text" set:html={emph(s.text)} />
               {s.href && (
                 <a class="method__link" href={withBase(s.href)}>
                   사례 보기{s.caption && <span class="method__case">{s.caption}</span>}

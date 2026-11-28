@@ -55,6 +55,7 @@ const tools =
           return { ...s, icon: resolveMedia(s.icon), used };
         })
     : [];
+import { emph } from '../lib/emph';
 ---
 
 <section class="chapter chapter--hero" id="intro" data-chapter="01" aria-labelledby="hero-name">
@@ -63,7 +64,7 @@ const tools =
       <p class="hero__role">{p.position || '게임 기획자'}</p>
       <h1 class="hero__name" id="hero-name">{p.name || SITE.author}</h1>
       <p class="hero__line">{taglineLines.map((l) => <span>{l}</span>)}</p>
-      {SITE.intro && <p class="hero__intro">{SITE.intro}</p>}
+      {SITE.intro && <p class="hero__intro" set:html={emph(SITE.intro)} />}
 
       <div class="hero__contact">
         {

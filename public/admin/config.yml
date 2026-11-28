@@ -63,7 +63,7 @@ collections:
             fields:
               - { name: role, label: "큰 문구 위 한 줄 (직무·이름)", widget: string, required: false }
               - { name: tagline, label: 큰 문구, widget: text, hint: "줄바꿈이 그대로 화면 줄바꿈이 됩니다" }
-              - { name: intro, label: 부제, widget: text }
+              - { name: intro, label: 부제, widget: text, hint: '핵심 구절은 **이렇게** 감싸면 굵게 보입니다' }
           - name: contact
             label: 연락처
             widget: object
@@ -126,7 +126,7 @@ collections:
             required: false
             fields:
               - { name: title, label: 제목, widget: string }
-              - { name: reason, label: 이 문장을 고른 이유, widget: text, required: false }
+              - { name: reason, label: 이 문장을 고른 이유, widget: text, required: false, hint: '핵심 구절은 **이렇게** 감싸면 굵게 보입니다' }
               - name: items
                 label: 원칙
                 widget: list
@@ -143,7 +143,7 @@ collections:
                 summary: "{{fields.title}}"
                 fields:
                   - { name: title, label: 단계 이름, widget: string }
-                  - { name: text, label: 설명, widget: text }
+                  - { name: text, label: 설명, widget: text, hint: '핵심 구절은 **이렇게** 감싸면 굵게 보입니다' }
                   - { name: image, label: 사례 그림, widget: image, required: false }
                   - { name: alt, label: 그림 설명(대체 글), widget: string, required: false }
                   - { name: data, label: 그림 위 수치, widget: string, required: false, hint: "예: 설문 3.23 → 3.93" }
