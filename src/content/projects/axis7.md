@@ -158,7 +158,7 @@ Unity 구현에는 Claude Code를 도구로 썼고, 버그는 직접 플레이�
 <div class="gallery">
   <figure>
     <img src="/portfolio/images/projects/axis7/proto-html.webp" alt="AXIS7 HTML 프로토타입" loading="lazy" />
-    <figcaption><strong>HTML 프로토타입</strong>앞 슬라이드 90ms와 마지막 180ms 간격을 직접 쳐 보며 비교했습니다.</figcaption>
+    <figcaption><strong>HTML 프로토타입</strong>슬라이드 간격을 바꿔 가며 직접 쳐 보니, 간격이 아주 짧아야 긁는 느낌이 났습니다.</figcaption>
   </figure>
   <figure>
     <img src="/portfolio/images/projects/axis7/chart-editor.webp" alt="AXIS7 채보 에디터" loading="lazy" />

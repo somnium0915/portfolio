@@ -1054,17 +1054,6 @@ body {
   color: var(--text);
 }
 
-.tool__used {
-  font-size: 0.86rem;
-  color: var(--accent);
-}
-
-.tool__used a:hover {
-  color: var(--warm);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* ---- 04 마무리, 소개 페이지 맨 아래: 연락 | 인적 사항 ---- */
 .closing {
   display: grid;
