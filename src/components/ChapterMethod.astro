@@ -2,6 +2,7 @@
 /**
  * 챕터 05 — 일하는 방식 + 연락 (마무리).
  * 관찰 → 언어화 → 검증. 그림과 글 사이에 선을 두고, 선 아래 가운데 단계 이름끼리 화살표로 순서를 잇는다.
+ * 화면에 들어오면 선이 단계 순서대로 그어지고 그림이 차례로 밝아진다 (홈의 data-reveal, 한 번만).
  * 단계마다 사례 그림 한 장(증거)과 사례로 가는 링크. 상자·그림자 없이 그림과 글만.
  * 아랫줄: 연락 (메일, GitHub) | 인적 사항
  * 문구: site.json → principles.method, contact, profile
@@ -21,9 +22,9 @@ const steps = p?.method ?? [];
 
     {
       steps.length > 0 && (
-        <ol class="method">
-          {steps.map((s) => (
-            <li class="method__step">
+        <ol class="method" data-reveal>
+          {steps.map((s, i) => (
+            <li class="method__step" style={`--i:${i}`}>
               {s.image && (
                 <figure class="method__fig">
                   <img src={resolveMedia(s.image)} alt={s.alt ?? ''} loading="lazy" />

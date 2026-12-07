@@ -200,4 +200,29 @@ const stack = ((data as Record<string, unknown>).stack as string[] | undefined) 
     }, { passive: true });
     update();
   }
+
+  // 주소에 #절 이 붙어 들어오면 (홈 "사례 보기" 등): 위쪽 그림이 늦게 불러와져 높이가 생기면서
+  // 제목이 아래로 밀린다. 그림이 불러와질 때마다 제목을 다시 맨 위(헤더 아래)에 맞춘다.
+  // 사용자가 직접 스크롤하거나 누르면 그때부터는 건드리지 않는다.
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const target = hash ? document.getElementById(hash) : null;
+  if (target) {
+    let active = true;
+    const stop = () => (active = false);
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((t) =>
+      addEventListener(t, stop, { once: true, passive: true }),
+    );
+    const align = () => {
+      if (active) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    // 목표보다 위에 있는 그림은 지연 불러오기를 풀어 바로 받는다 (그래야 높이가 일찍 정해진다)
+    document.querySelectorAll<HTMLImageElement>('#doc-body img').forEach((img) => {
+      if (img.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) img.loading = 'eager';
+      if (!img.complete) img.addEventListener('load', align, { once: true });
+    });
+    document.fonts?.ready.then(align);
+    addEventListener('load', align);
+    align();
+    setTimeout(stop, 4000); // 늦어도 4초 뒤에는 손을 뗀다
+  }
 </script>

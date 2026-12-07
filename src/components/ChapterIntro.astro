@@ -1,8 +1,9 @@
 ---
 /**
  * 챕터 04 — 기획 철학.
- * 왼쪽: 슬로건을 크게 두 줄 | 오른쪽: 이 문장을 고른 이유
+ * 위: 슬로건을 화면 폭 가득 두 줄 | 아래 오른쪽: 이 문장을 고른 이유
  * 이 챕터에서 힘을 주는 곳은 슬로건 글자 하나뿐이다. 나머지는 조용히 둔다.
+ * 화면에 들어오면 슬로건이 한 줄씩 아래에서 올라오고, 이유 문단이 뒤따른다 (홈의 data-reveal, 한 번만).
  * 문구: site.json → hero.tagline (슬로건), principles.reason (이유)
  */
 import { SITE, PRINCIPLES } from '../consts';
@@ -18,8 +19,16 @@ const p = PRINCIPLES;
   <div class="chapter__inner">
     <h2 class="chapter__title" id="philosophy-title">{p?.title ?? '기획 철학'}</h2>
 
-    <div class="approach">
-      <p class="approach__quote">{lines.map((l) => <span>{l}</span>)}</p>
+    <div class="approach" data-reveal>
+      <p class="approach__quote">
+        {
+          lines.map((l, i) => (
+            <span class="approach__line" style={`--i:${i}`}>
+              <span>{l}</span>
+            </span>
+          ))
+        }
+      </p>
       {p?.reason && <p class="approach__why" set:html={emph(p.reason)} />}
     </div>
   </div>

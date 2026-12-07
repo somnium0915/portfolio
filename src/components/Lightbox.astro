@@ -1,0 +1,57 @@
+---
+/**
+ * 그림 크게 보기. 상세 페이지 본문 그림(.prose, .fig, .case, .gallery, .figs 안의 img)을
+ * 누르거나 Enter·Space 로 열고, 바깥을 누르거나 Esc·닫기 버튼으로 닫는다.
+ * 링크 안에 든 그림은 링크 동작을 지키려고 건드리지 않는다.
+ */
+---
+
+<dialog class="lightbox" aria-label="그림 크게 보기" data-lightbox>
+  <button class="lightbox__close" type="button" data-lightbox-close>닫기</button>
+  <figure>
+    <img alt="" data-lightbox-img />
+    <figcaption data-lightbox-cap hidden></figcaption>
+  </figure>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const big = dlg?.querySelector<HTMLImageElement>('[data-lightbox-img]');
+  const cap = dlg?.querySelector<HTMLElement>('[data-lightbox-cap]');
+  const SELECTOR = '.prose img, .fig img, .case img, .gallery img, .figs img';
+
+  if (dlg && big && cap && typeof dlg.showModal === 'function') {
+    let opener: HTMLElement | null = null;
+
+    const open = (img: HTMLImageElement) => {
+      opener = img;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      const text = img.closest('figure')?.querySelector('figcaption')?.textContent?.trim() ?? '';
+      cap.textContent = text;
+      cap.hidden = !text;
+      dlg.showModal();
+    };
+
+    document.querySelectorAll<HTMLImageElement>(SELECTOR).forEach((img) => {
+      if (img.closest('a') || img.closest('[data-lightbox]')) return;
+      img.classList.add('zoomable');
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', `${img.alt || '그림'} 크게 보기`);
+      img.addEventListener('click', () => open(img));
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open(img);
+        }
+      });
+    });
+
+    // 바깥(그림이 아닌 곳)을 누르면 닫는다. Esc 는 dialog 가 알아서 닫는다
+    dlg.addEventListener('click', (e) => {
+      if (e.target !== big) dlg.close();
+    });
+    dlg.addEventListener('close', () => opener?.focus());
+  }
+</script>

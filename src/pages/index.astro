@@ -117,4 +117,129 @@ const chapters = [
     { rootMargin: '-45% 0px -45% 0px' },
   );
   document.querySelectorAll('[data-chapter]').forEach((s) => io.observe(s));
+
+  // 휠·키보드 한 번 = 한 챕터. 넓고 높은 화면에서만 (CSS 의 챕터 높이 맞춤과 같은 조건).
+  // 챕터 중간에서 멈추지 않게 휠은 직접 받아 다음 챕터 시작(마지막은 맨 아래 푸터)으로 보낸다.
+  // 트랙패드의 잘게 이어지는 입력과 관성은 넘기는 동안 막아서 한 번으로 묶는다.
+  // 높이 560 이상: 1366×768 노트북도 실제 보이는 높이는 650px 안팎이라 여기에 들어오게 한다
+  const pager = matchMedia('(min-width: 1100px) and (min-height: 560px)');
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stops = () => {
+    const header = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0;
+    const list: number[] = [];
+    const avail = innerHeight - header;
+    document.querySelectorAll<HTMLElement>('[data-chapter]').forEach((s) => {
+      const r = s.getBoundingClientRect();
+      const top = r.top + scrollY - header;
+      if (r.height <= avail + 4) {
+        list.push(top);
+        return;
+      }
+      // 낮은 화면(노트북)에서 챕터가 화면보다 길 때: 위아래 여백을 뺀 실제 내용을 본다
+      const inner = s.firstElementChild as HTMLElement | null;
+      const cs = inner ? getComputedStyle(inner) : null;
+      const cTop = r.top + scrollY + (cs ? parseFloat(cs.paddingTop) : 0);
+      const cBottom = r.bottom + scrollY - (cs ? parseFloat(cs.paddingBottom) : 0);
+      const cHeight = cBottom - cTop;
+      if (cHeight <= avail) {
+        // 내용은 화면에 들어가면 가운데 맞춰 한 번에 멈춘다 (위아래 여백만 줄어든다)
+        list.push(cTop - header - (avail - cHeight) / 2);
+      } else {
+        // 내용도 화면보다 길면 처음과 끝을 차례로 보여 준다
+        list.push(cTop - header - 16, cBottom - innerHeight + 16);
+      }
+    });
+    list.push(document.documentElement.scrollHeight - innerHeight); // 맨 아래(푸터)
+    return [...new Set(list.map((v) => Math.max(0, Math.round(v))))].sort((a, b) => a - b);
+  };
+  // 화면 맞춤: 챕터 내용이 화면보다 길면 글과 그림을 함께 같은 비율로 줄인다 (슬라이드처럼).
+  // 16:9 노트북(실제 보이는 높이 650px 안팎)에서도 한 챕터 = 한 화면 = 멈춤 한 번이 되게 한다.
+  // 75%보다 더 줄여야 하면 75%에서 멈춘다. 남는 몇 픽셀은 stops() 가 위아래 여백 안에서 흡수하고,
+  // 그래도 내용이 넘치면 두 번에 나눠 보여 준다. (1366×650 의 대표 작업이 약 73% 필요)
+  const MIN_FIT = 0.75;
+  const fit = () => {
+    const inners = [...document.querySelectorAll<HTMLElement>('[data-chapter] > .chapter__inner')];
+    inners.forEach((el) => {
+      el.style.zoom = '';
+      el.style.width = '';
+    });
+    if (!pager.matches) return;
+    const header = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0;
+    const avail = innerHeight - header;
+    inners.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.height <= avail) return;
+      const z = Math.max(MIN_FIT, Math.floor((avail / r.height) * 1000) / 1000);
+      // 폭을 원래 크기로 고정해야 그림(16:9)까지 같은 비율로 줄어든다. 줄어든 만큼 가운데로 모인다
+      el.style.width = `${r.width}px`;
+      el.style.zoom = String(z);
+    });
+  };
+  fit();
+  document.fonts?.ready.then(fit);
+  addEventListener('load', fit);
+  let fitTimer: number | undefined;
+  addEventListener('resize', () => {
+    clearTimeout(fitTimer);
+    fitTimer = window.setTimeout(fit, 120);
+  });
+
+  let lockedUntil = 0;
+  let pending = 0;
+  const go = (dir: number) => {
+    const list = stops();
+    const y = scrollY;
+    const next = dir > 0 ? list.find((v) => v > y + 4) : [...list].reverse().find((v) => v < y - 4);
+    if (next === undefined) return;
+    lockedUntil = performance.now() + (smooth ? 750 : 150);
+    scrollTo({ top: next, behavior: smooth ? 'smooth' : 'auto' });
+  };
+  addEventListener(
+    'wheel',
+    (e) => {
+      if (!pager.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now < lockedUntil) {
+        lockedUntil = now + 250; // 관성이 이어지는 동안은 계속 막는다
+        return;
+      }
+      pending += e.deltaY;
+      if (Math.abs(pending) < 30) return; // 아주 작은 떨림은 무시
+      const dir = Math.sign(pending);
+      pending = 0;
+      go(dir);
+    },
+    { passive: false },
+  );
+  // 키보드: 아래로 = PageDown, 스페이스, ↓ / 위로 = PageUp, Shift+스페이스, ↑. 입력 칸에서는 건드리지 않는다
+  addEventListener('keydown', (e) => {
+    if (!pager.matches || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable="true"], dialog[open]')) return;
+    const down = e.key === 'PageDown' || e.key === 'ArrowDown' || (e.key === ' ' && !e.shiftKey);
+    const up = e.key === 'PageUp' || e.key === 'ArrowUp' || (e.key === ' ' && e.shiftKey);
+    if (!down && !up) return;
+    e.preventDefault();
+    if (performance.now() < lockedUntil) return;
+    go(down ? 1 : -1);
+  });
+
+  // 04 슬로건, 05 일하는 방식: 화면에 처음 들어올 때 한 번만 연출 (CSS 의 .reveal-ready .is-in)
+  const targets = document.querySelectorAll('[data-reveal]');
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach((t) => t.classList.add('is-in'));
+  } else {
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('is-in');
+          reveal.unobserve(e.target);
+        });
+      },
+      { threshold: 0.35 },
+    );
+    targets.forEach((t) => reveal.observe(t));
+  }
 </script>
