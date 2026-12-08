@@ -121,6 +121,7 @@ npm run pdf                                          # 배포된 사이트 기�
 node scripts/make-pdf.mjs http://localhost:4321/portfolio/   # 미리보기 기준 (npm run dev 켜 둔 상태)
 ```
 
+- `npm run pdf`는 package.json에 등록한 짧은 이름일 뿐이고 `node scripts/make-pdf.mjs`와 같다. npm 패키지는 쓰지 않는다.
 - 결과는 `pdf/원성민_포트폴리오.pdf`. git에 올리지 않는다.
 - 설치된 Edge(없으면 Chrome)를 헤드리스로 띄워 1600×900 화면을 한 장씩 찍고, 한 장을 PDF 한 쪽으로 묶는다. npm 패키지를 더 깔 필요가 없다.
 - 홈은 챕터마다 한 쪽. 상세 페이지는 문단, 그림, 표 같은 덩어리 경계에서만 넘기고, 다음 덩어리가 걸친 아랫부분과 앞 덩어리 끝이 보이는 윗부분은 배경색으로 가린다.
