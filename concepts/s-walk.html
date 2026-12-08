@@ -1,0 +1,317 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S. 길 따라 관람</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* S. 길 따라 관람: 첫 화면부터 큰 지도. 가운데 소개에서 길이 뻗고, 길 위에 마우스를 두면 화면이 그쪽으로 따라간다(RTS 시점 이동). 관에 닿으면 들어가고, 관 안은 R과 같다 */
+:root { --paper:#e9ebe7; --wall:#f6f6f3; --floor:#fbfbf9; --ink:#1b1d1b; --sub:#5f645f; --act:#ff5a1f; }
+* { box-sizing:border-box; } html,body { margin:0; height:100%; overflow:hidden; background:var(--paper); color:var(--ink); font-family:Pretendard,sans-serif; }
+p { margin:0; } b { font-weight:700; }
+.btn { display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 18px; border-radius:4px; border:0; background:var(--act); color:#fff; font:700 15px Pretendard,sans-serif; cursor:pointer; white-space:nowrap; text-decoration:none; }
+.btn.line { background:transparent; color:var(--act); box-shadow:inset 0 0 0 2px var(--act); }
+.btn.sm { height:34px; font-size:13px; padding:0 12px; }
+.btn:focus-visible, .sign:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.mail { color:var(--ink); font-weight:700; text-decoration:underline; text-decoration-color:var(--act); text-decoration-thickness:2px; text-underline-offset:5px; }
+
+/* 1. 큰 지도 */
+#view { position:fixed; inset:0; overflow:hidden; transition:opacity .45s; }
+body.inroom #view { opacity:0; pointer-events:none; }
+#world { position:absolute; left:0; top:0; width:4400px; height:2700px; transform-origin:0 0; will-change:transform;
+  background-image:linear-gradient(#dfe2dd 2px,transparent 2px),linear-gradient(90deg,#dfe2dd 2px,transparent 2px); background-size:80px 80px; }
+#world > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.cor-hi { stroke:var(--act); stroke-opacity:0; transition:stroke-opacity .2s; }
+.cor-hi.on { stroke-opacity:.13; }
+.flow { animation:flow 1.6s linear infinite; }
+@keyframes flow { to { stroke-dashoffset:-40; } }
+/* 가운데 소개 = 로비 */
+.lobby { position:absolute; background:var(--floor); border:10px solid var(--ink); padding:44px 52px; display:flex; flex-direction:column; justify-content:center; }
+.lobby .k { font-size:16px; color:var(--sub); font-weight:600; }
+.lobby .name { font-size:104px; font-weight:800; letter-spacing:-.05em; line-height:1; margin-top:6px; }
+.lobby .slog { font-size:27px; font-weight:600; letter-spacing:-.02em; line-height:1.45; margin-top:18px; }
+.lobby .row { display:flex; justify-content:space-between; align-items:end; margin-top:26px; padding-top:16px; border-top:2px solid var(--ink); font-size:15px; color:var(--sub); line-height:1.6; }
+.lobby .row b { color:var(--ink); }
+/* 표지판: 길 입구, 누르면 그 길을 따라 관까지 간다 */
+.sign { position:absolute; display:flex; align-items:center; gap:10px; background:var(--act); color:#fff; border:0; border-radius:4px; padding:12px 16px; font:700 18px Pretendard,sans-serif; cursor:pointer; white-space:nowrap; box-shadow:0 6px 16px rgba(255,90,31,.28); }
+.sign small { font-weight:500; font-size:13px; opacity:.9; display:block; }
+.sign svg { width:22px; height:22px; flex:none; }
+/* 관 */
+.hall { position:absolute; padding:36px 40px; cursor:pointer; display:flex; flex-direction:column; }
+.hall h2 { margin:0; font-size:46px; font-weight:800; letter-spacing:-.04em; }
+.hall .sub { font-size:17px; color:var(--sub); margin-top:6px; }
+.hall .thumbs { display:flex; gap:14px; margin-top:auto; }
+.hall .thumbs img { flex:1; min-width:0; aspect-ratio:16/9; object-fit:cover; border:2px solid var(--ink); background:#fff; }
+.hall .foot { display:flex; justify-content:space-between; align-items:center; margin-top:22px; font-size:16px; color:var(--sub); }
+.hall .foot .btn { height:52px; font-size:17px; padding:0 22px; }
+.hall .arrive { color:var(--act); font-weight:700; opacity:0; transition:opacity .25s; }
+.hall.near .arrive { opacity:1; }
+.hall.near .foot .btn { animation:pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow:0 0 0 8px rgba(255,90,31,.22); } }
+/* 화면 고정 */
+.ohint { position:fixed; z-index:6; left:50%; top:18px; transform:translateX(-50%); background:var(--ink); color:#fff; border-radius:8px; padding:12px 18px; font-size:15px; font-weight:700; line-height:1.5; text-align:center; transition:opacity .4s; pointer-events:none; }
+.ohint span { display:block; font-size:13px; font-weight:500; color:#ffb08f; }
+body.inroom .ohint { opacity:0 !important; }
+.mini { position:fixed; z-index:7; right:20px; top:18px; background:rgba(255,255,255,.94); padding:10px; border-radius:6px; box-shadow:0 0 0 1px #d6d9d3; }
+.mini p { font-size:12px; color:var(--sub); margin:0 0 6px 2px; font-weight:600; }
+.mini svg { display:block; width:220px; height:auto; cursor:pointer; }
+
+/* 2. 관 안 (R과 같은 동작) */
+#room { position:fixed; inset:0; opacity:0; pointer-events:none; transition:opacity .5s .15s; background:var(--wall); overflow:hidden; }
+body.inroom #room { opacity:1; pointer-events:auto; }
+#strip { position:absolute; left:0; top:0; height:100%; transform-origin:0 0; will-change:transform; }
+.floor { position:absolute; left:-100vw; width:800vw; height:2px; background:var(--ink); }
+.skirt { position:absolute; left:-100vw; width:800vw; height:14vh; background:repeating-linear-gradient(90deg,#e4e5e0 0 2px,transparent 2px 120px); }
+.work { position:absolute; transition:opacity .35s; }
+.work .frame { border:6px solid var(--ink); background:#fff; padding:2.2%; box-shadow:0 18px 30px rgba(0,0,0,.12); }
+.work img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; }
+.work .tag { margin-top:22px; display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:baseline; transition:opacity .3s; }
+.work .tag i { font-style:normal; font-size:13px; color:var(--sub); grid-row:span 2; border:1.5px solid var(--sub); border-radius:50%; width:26px; height:26px; display:grid; place-items:center; }
+.work .tag b { font-size:20px; letter-spacing:-.02em; } .work .tag span { font-size:14px; color:var(--sub); }
+.work .near { height:3px; background:#e0e2dd; margin-top:14px; overflow:hidden; } .work .near i { display:block; height:100%; width:0; background:var(--act); }
+.roomtitle { position:absolute; font-size:15px; color:var(--sub); font-weight:600; transition:opacity .3s; }
+.roomtitle b { display:block; font-size:44px; color:var(--ink); letter-spacing:-.04em; font-weight:800; }
+body.focus .work .tag { opacity:0; } body.focus .work:not(.on) { opacity:0; }
+body.focus .floor, body.focus .skirt, body.focus .roomtitle { opacity:0; }
+.edge { position:fixed; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:.18; transition:opacity .15s; }
+.edge.l, .edge.r { top:0; bottom:0; width:15vw; }
+.edge.l { left:0; background:linear-gradient(90deg,rgba(255,90,31,.16),transparent); } .edge.r { right:0; background:linear-gradient(270deg,rgba(255,90,31,.16),transparent); }
+.edge.t { left:15vw; right:15vw; top:0; height:11vh; background:linear-gradient(180deg,rgba(27,29,27,.08),transparent); }
+.edge p { font-size:14px; font-weight:700; color:var(--act); display:flex; flex-direction:column; align-items:center; gap:8px; }
+.edge.t p { color:var(--ink); flex-direction:row; }
+.edge svg { width:34px; height:34px; }
+.edge .fill { width:80px; height:3px; background:#d5d7d2; } .edge .fill i { display:block; height:100%; width:0; background:var(--ink); }
+body.focus .edge.t { display:none; } body.focus .edge p { visibility:hidden; }
+.read { position:fixed; z-index:3; right:4vw; top:50%; width:34vw; transform:translate(30px,-50%); opacity:0; transition:opacity .45s, transform .45s; pointer-events:none; }
+body.focus .read { opacity:1; transform:translate(0,-50%); pointer-events:auto; }
+.read .k { font-size:14px; color:var(--sub); font-weight:600; }
+.read h2 { font-size:clamp(30px,2.8vw,46px); font-weight:800; letter-spacing:-.04em; line-height:1.15; margin:8px 0 14px; }
+.read .t { font-size:16px; line-height:1.8; }
+.read .rows div { display:grid; grid-template-columns:7.5em 1fr; gap:12px; padding:9px 0; border-top:1px solid #dcdfd9; font-size:14px; } .read .rows div span:first-child { color:var(--sub); }
+.score { display:grid; grid-template-columns:34px 1fr 46px; gap:10px; align-items:center; font-size:14px; font-weight:700; margin-top:6px; }
+.score i { height:9px; background:#e3e5e1; } .score i::after { content:''; display:block; height:100%; width:var(--w); background:var(--c,#b9bdb7); }
+.where { position:fixed; z-index:5; left:20px; top:18px; display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.92); padding:8px 8px 8px 14px; border-radius:6px; box-shadow:0 0 0 1px #d6d9d3; }
+.where p { font-size:14px; } .where p span { color:var(--sub); margin-left:8px; }
+.rhint { position:fixed; z-index:6; left:50%; bottom:84px; transform:translateX(-50%); background:var(--ink); color:#fff; border-radius:8px; padding:12px 18px; font-size:15px; font-weight:700; line-height:1.5; text-align:center; transition:opacity .4s; }
+.rhint span { display:block; font-size:13px; font-weight:500; color:#ffb08f; }
+body:not(.inroom) .where, body:not(.inroom) .rhint, body:not(.inroom) .edge { display:none; }
+@media (prefers-reduced-motion:reduce){ #view,#room,.read{ transition:none; } .flow,.hall.near .foot .btn { animation:none; } }
+</style></head><body>
+
+<section id="view"><div id="world"><svg id="wsvg" viewBox="0 0 4400 2700"></svg></div></section>
+<div class="ohint" id="ohint">가운데에서 뻗은 길 위에 마우스를 올려 보세요<span>마우스를 따라 화면이 그쪽으로 이동합니다. 관에 닿으면 들어갈 수 있습니다</span></div>
+<div class="mini"><p id="mtitle">전체 지도</p><svg viewBox="0 0 4400 2700" id="msvg"></svg></div>
+
+<section id="room"><div id="strip"></div></section>
+<div class="read" id="read"></div>
+<div class="edge l" id="el"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>이전 작품 쪽으로 걷기</p></div>
+<div class="edge r" id="er"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>다음 작품 쪽으로 걷기</p></div>
+<div class="edge t" id="et"><p>여기 머물면 지도로 나갑니다 <span class="fill"><i id="etf"></i></span></p></div>
+<div class="where"><p id="wtxt"></p><button class="btn sm line" id="tomap">지도로</button></div>
+<div class="rhint" id="rhint">마우스를 화면 오른쪽 끝으로 가져가 보세요<span>그쪽으로 걸어갑니다. 작품 앞에서 가운데로 돌아오면 멈춰서 다가갑니다</span></div>
+
+<script>
+const IMG = '../public/images/';
+const WW = 4400, WH = 2700, LOBBY = [1820, 1090, 760, 420], COR = 150;
+const HALLS = [
+  { id:'ramp', name:'R.A.M.P관', sub:'4인 온라인 파티 난투, UI/UX 기획', rect:[200,700,900,840],
+    path:[[1820,1300],[1450,1300],[1450,1120],[1100,1120]], sign:{ x:1560, y:1300, dir:'l' }, works:[
+    { img:'projects/ramp/play-1r.webp', title:'R.A.M.P', cap:'2026.09 ~ 2026.11, 팀 TRILLION', k:'프로젝트 개요', h:'4인 온라인 파티 난투', t:'마법사 넷이 서로를 기절시키고 날려 버리는 3인칭 난투. 5인 기획자 팀에서 UI/UX 기획을 맡아, 게임을 켜서 결과를 볼 때까지 유저가 거치는 <b>모든 화면을 설계</b>했습니다.', x:'<div class="rows" style="margin-top:16px"><div><span>맡은 일</span><span>UI/UX 기획 (화면 설계부터 게임 적용까지)</span></div><div><span>팀</span><span>TRILLION (기획자 5인)</span></div></div>' },
+    { img:'projects/ramp/hud-zones.webp', title:'자리로 읽히게', cap:'직관성', k:'R.A.M.P, 직관성', h:'적게 보여 주고, 자리로 읽히게', t:'늘 보이는 정보는 꼭 필요한 것만 남기고, 나머지는 캐릭터와 연출로 보여 줍니다. <b>자리만 보고도 누구의 일인지</b> 알 수 있게 했습니다.', x:'<div class="rows" style="margin-top:14px"><div><span>왼쪽 위</span><span>모두의 순위인 점령 현황</span></div><div><span>오른쪽 위</span><span>나의 룬 코인</span></div><div><span>크로스헤어 아래</span><span>내가 버는 순간의 점수</span></div><div><span>왼쪽 아래</span><span>나의 상태</span></div></div>' },
+    { img:'projects/ramp/door-after.webp', title:'문이 말하게', cap:'몰입감', k:'R.A.M.P, 몰입감', h:'안내는 글이 아니라 공간과 사물로', t:'멀티 세션에 들어가야 문이 열린다는 걸 알기 어려웠습니다. 여는 조건은 그대로 두고, <b>왜 잠겼는지를 문 자체가 말하게</b> 했습니다.', x:'<p class="k" style="margin-top:16px">설문 "문을 열고 나가는 과정을 알기 쉬웠다"</p><div class="score"><span>M2</span><i style="--w:64.6%"></i><span>3.23</span></div><div class="score"><span>M3</span><i style="--w:78.6%;--c:var(--act)"></i><span>3.93</span></div>' },
+    { img:'projects/ramp/lobby-practice.webp', title:'수련장 두루마리', cap:'몰입감', k:'R.A.M.P, 몰입감', h:'화면 힌트 대신 가는 길의 두루마리', t:'테스터들이 강공격이 있는 줄 몰랐습니다. 화면에 힌트를 띄우는 대신 가는 길의 수련장에 두루마리를 세웠습니다. 안내판은 세운 판, 바닥 그림, 두루마리 <b>세 안을 플레이어 자리에서 비교해</b> 정했습니다.', x:'<p class="k" style="margin-top:16px">설문 "로비 튜토리얼로 플레이 방법을 잘 알 수 있었다"</p><div class="score"><span>M3</span><i style="--w:80%;--c:var(--act)"></i><span>4.00</span></div>' },
+    { img:'projects/ramp/uidoc-1.webp', title:'UI 기획서', cap:'문서', k:'R.A.M.P, 문서', h:'팀이 기준으로 삼은 UI 기획서', t:'화면 흐름, HUD 배치, 설정, 예외 상황 안내까지 담았고, 결정마다 날짜를 적고 <b>바뀐 결정은 지운 줄로 남겨</b> 이유를 추적할 수 있게 했습니다.', x:'' },
+  ]},
+  { id:'axis', name:'AXIS7관', sub:'7키 리듬게임, 시스템 기획과 개발', rect:[3300,880,880,760],
+    path:[[2580,1300],[2900,1300],[2900,1460],[3300,1460]], sign:{ x:2840, y:1300, dir:'r' }, works:[
+    { img:'projects/axis7/song-select.webp', title:'AXIS7', cap:'2026.07 ~ 2026.08, NAN 2026 AI 해커톤', k:'프로젝트 개요', h:'7키 리듬게임', t:'6키 가운데에 스페이스바 레인을 더하고, 모바일 리듬게임의 슬라이드 노트를 키보드로 옮긴 7키 리듬게임. 2인 팀에서 <b>시스템 기획부터 개발, 웹 배포까지</b> 맡았습니다.', x:'' },
+    { img:'projects/axis7/lane-space.webp', title:'미끄러지는 손맛', cap:'키 배치', k:'AXIS7', h:'미끄러지는 손맛을 키보드로', t:'가운데 레인은 이미 여러 게임에 있었습니다. 각 방식이 어디서 불편했는지 보고 <b>스페이스바 하나로</b> 정했습니다. 양손 엄지 어느 쪽으로도 칠 수 있습니다.', x:'' },
+    { img:'projects/axis7/proto-html.webp', title:'HTML 프로토타입', cap:'검증', k:'AXIS7', h:'만들기 전에 손맛부터 확인', t:'판정, 롱노트, 슬라이드, 배속을 쳐 보며 확인했습니다. 슬라이드 간격을 바꿔 가며 직접 쳐 보니, <b>간격이 아주 짧아야 긁는 느낌</b>이 났습니다.', x:'' },
+  ]},
+  { id:'ana', name:'분석서관', sub:'출시된 게임을 뜯어 본 문서 5편', rect:[1560,1960,1300,600],
+    path:[[2200,1510],[2200,1730],[2000,1730],[2000,1960]], sign:{ x:2200, y:1640, dir:'d' }, works:[
+    { img:'notion/big-walk-월드-내-ui-설계-분석/img-1.png', title:'Big Walk', cap:'UI', k:'분석서', h:'Big Walk 월드 내 UI 설계 분석', t:'협동 어드벤처 Big Walk의 디제틱 UI 분석. 화면 UI 대신 월드 사물로 조작, 할 일, 진행을 전달하는 방식과 그 한계.', x:'' },
+    { img:'notion/how-to-fish-상호작용-설계-분석/img-1.png', title:'How to Fish', cap:'상호작용', k:'분석서', h:'How to Fish 상호작용 설계 분석', t:'물리 기반 협동 낚시 게임의 월드 상호작용 분석. 조작마다 축약, 현실, 과장으로 현실감을 조절한 방식.', x:'' },
+    { img:'notion/몬길-star-dive-ui-분석/img-1.jpg', title:'몬길: STAR DIVE', cap:'UI', k:'분석서', h:'몬길: STAR DIVE UI 분석', t:'수집형 RPG의 화면 구성과 UI 흐름 분석. 로비, 강화, 전투, 가챠.', x:'' },
+    { img:'notion/신데리아-컨셉-전투-시스템-분석/img-1.png', title:'신데리아', cap:'시스템', k:'분석서', h:'신데리아 컨셉과 전투 시스템 분석', t:'2.5D 액션 로그라이트 신데리아의 전투 시스템 분석. 컨셉과 시스템의 결합을 중심으로.', x:'' },
+    { img:'notion/쿠키런-크럼블-분석/img-1.png', title:'쿠키런 크럼블', cap:'장르', k:'분석서', h:'쿠키런 크럼블 분석', t:'키우기(방치형) 게임 장르 정리. 키우기 게임이 흥행하는 이유와 장단점 분석.', x:'' },
+  ]},
+];
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+const pd = pts => 'M' + pts.map(p => p.join(' ')).join(' L');
+const $ = id => document.getElementById(id);
+
+// 지도 그리기: 관 벽 → 복도(검은 벽 + 밝은 바닥, 문 자리의 벽을 덮는다) → 흐름 표시
+function drawMap(svg, mini){
+  HALLS.forEach(h => { const [x, y, w, hh] = h.rect; el('rect', { x, y, width:w, height:hh, fill:mini ? '#fff' : 'var(--wall)', stroke:'var(--ink)', 'stroke-width':mini ? 24 : 10, 'data-mr':h.id }, svg); });
+  HALLS.forEach((h, i) => {
+    el('path', { d:pd(h.path), fill:'none', stroke:'var(--ink)', 'stroke-width':COR + 16, 'stroke-linejoin':'miter' }, svg);
+    el('path', { d:pd(h.path), fill:'none', stroke:mini ? '#fff' : 'var(--floor)', 'stroke-width':COR - 4, 'stroke-linejoin':'miter' }, svg);
+    if (!mini) { el('path', { d:pd(h.path), fill:'none', class:'cor-hi', id:'hi' + i, 'stroke-width':COR - 4 }, svg);
+      el('path', { d:pd(h.path), fill:'none', class:'flow', stroke:'var(--act)', 'stroke-width':8, 'stroke-linecap':'round', 'stroke-dasharray':'2 38' }, svg); }
+  });
+  const [lx, ly, lw, lh] = LOBBY; el('rect', { x:lx, y:ly, width:lw, height:lh, fill:mini ? '#fff' : 'none', stroke:mini ? 'var(--ink)' : 'none', 'stroke-width':24 }, svg);
+  if (mini) {
+    HALLS.forEach(h => { const [x, y, w, hh] = h.rect, t = el('text', { x:x + w/2, y:y + hh/2 + 50, 'text-anchor':'middle', 'font-size':150, 'font-weight':800, 'font-family':'Pretendard', fill:'var(--ink)', 'pointer-events':'none' }, svg); t.textContent = h.name.replace('관', ''); });
+    const t = el('text', { x:lx + lw/2, y:ly + lh/2 + 50, 'text-anchor':'middle', 'font-size':140, 'font-weight':800, 'font-family':'Pretendard', fill:'var(--ink)' }, svg); t.textContent = '소개';
+    el('rect', { id:'vrect', fill:'rgba(255,90,31,.12)', stroke:'var(--act)', 'stroke-width':22 }, svg);
+    el('circle', { id:'mdot', r:60, fill:'var(--act)', style:'display:none' }, svg);
+  }
+}
+drawMap($('wsvg'), false); drawMap($('msvg'), true);
+
+// 로비(소개), 표지판, 관을 HTML로
+const world = $('world');
+const lob = document.createElement('div'); lob.className = 'lobby';
+Object.assign(lob.style, { left:LOBBY[0] + 'px', top:LOBBY[1] + 'px', width:LOBBY[2] + 'px', height:LOBBY[3] + 'px' });
+lob.innerHTML = `<p class="k">게임 기획</p><p class="name">원성민</p><p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+  <div class="row"><p><b>길 위에 마우스를 올리면</b> 그쪽으로 이동합니다.<br>관에 닿으면 들어가 작품을 봅니다.</p><a class="mail" href="#">dnjstjdals0915@gmail.com</a></div>`;
+world.appendChild(lob);
+const ARW = { l:'M15 5l-7 7 7 7', r:'M9 5l7 7-7 7', d:'M5 9l7 7 7-7' };
+HALLS.forEach((h, i) => {
+  const s = document.createElement('button'); s.className = 'sign'; s.dataset.go = i;
+  const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ARW[h.sign.dir]}"/></svg>`;
+  s.innerHTML = h.sign.dir === 'l' ? `${icon}<span>${h.name}<small>길 따라 가기</small></span>` : `<span>${h.name}<small>길 따라 가기</small></span>${icon}`;
+  s.style.left = h.sign.x + 'px'; s.style.top = h.sign.y + 'px';
+  s.style.transform = h.sign.dir === 'd' ? 'translate(-50%,-50%)' : 'translate(-50%,-50%)';
+  world.appendChild(s);
+  const [x, y, w, hh] = h.rect, d = document.createElement('div'); d.className = 'hall'; d.dataset.hall = i;
+  Object.assign(d.style, { left:x + 'px', top:y + 'px', width:w + 'px', height:hh + 'px' });
+  d.innerHTML = `<h2>${h.name}</h2><p class="sub">${h.sub}. 작품 ${h.works.length}점</p>
+    <div class="thumbs">${h.works.map(wk => `<img src="${IMG + wk.img}" alt="">`).join('')}</div>
+    <div class="foot"><span class="arrive">도착했습니다</span><button class="btn">들어가서 보기</button></div>`;
+  world.appendChild(d);
+});
+
+// ── 지도 위 시점 ──
+const vw = () => innerWidth, vh = () => innerHeight;
+const base = () => Math.max(.5, Math.min(1, vw() / 1750, vh() / 980));
+const cam = { x:LOBBY[0] + LOBBY[2]/2, y:LOBBY[1] + LOBBY[3]/2, s:base() };
+let mpos = null, panned = 0, glide = null, zoom = null, keyv = [0, 0], lastT = 0;
+function segDist(p, a, b){ const dx = b[0]-a[0], dy = b[1]-a[1], L = dx*dx + dy*dy, t = Math.max(0, Math.min(1, ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / L)); return Math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dy); }
+function onPath(p){ let best = -1, bd = 1e9; HALLS.forEach((h, i) => { for (let k = 0; k < h.path.length - 1; k++) { const d = segDist(p, h.path[k], h.path[k+1]); if (d < bd) { bd = d; best = i; } } }); return bd < COR / 2 + 10 ? best : -1; }
+const toWorld = m => [cam.x + (m[0] - vw()/2) / cam.s, cam.y + (m[1] - vh()/2) / cam.s];
+const inRect = (p, r) => p[0] > r[0] && p[0] < r[0] + r[2] && p[1] > r[1] && p[1] < r[1] + r[3];
+function clampCam(){ const hw = vw()/2/cam.s, hh = vh()/2/cam.s; cam.x = Math.max(Math.min(hw, WW/2), Math.min(Math.max(WW - hw, WW/2), cam.x)); cam.y = Math.max(Math.min(hh, WH/2), Math.min(Math.max(WH - hh, WH/2), cam.y)); }
+// 표지판: 그 길을 따라 관 가운데까지 미끄러져 간다
+function startGlide(i){ const h = HALLS[i], [x, y, w, hh] = h.rect; glide = { pts:[[cam.x, cam.y], ...h.path, [x + w/2, y + hh/2]], k:0 }; }
+function overview(dt){
+  const s0 = base(); cam.s += (s0 - cam.s) * Math.min(1, dt * 5);
+  let hover = -1, hallHover = -1;
+  if (glide) { let go = 1500 * dt; while (go > 0 && glide.k < glide.pts.length - 1) { const a = [cam.x, cam.y], b = glide.pts[glide.k + 1], d = Math.hypot(b[0]-a[0], b[1]-a[1]); if (d <= go) { cam.x = b[0]; cam.y = b[1]; go -= d; glide.k++; } else { cam.x += (b[0]-a[0]) / d * go; cam.y += (b[1]-a[1]) / d * go; go = 0; } } panned += 1500 * dt; if (glide.k >= glide.pts.length - 1) glide = null; }
+  else if (mpos) {
+    const p = toWorld(mpos); hover = onPath(p); HALLS.forEach((h, i) => { if (inRect(p, h.rect)) hallHover = i; });
+    const E = 26, atEdge = mpos[0] < E || mpos[1] < E || mpos[0] > vw() - E || mpos[1] > vh() - E;
+    // 길 위(또는 화면 끝)에서는 마우스 쪽으로 화면이 따라간다. 가운데 가까우면 멈춘다
+    if ((hover >= 0 || atEdge) && hallHover < 0) { const dx = mpos[0] - vw()/2, dy = mpos[1] - vh()/2, len = Math.hypot(dx, dy), dead = Math.min(vw(), vh()) * .12;
+      if (len > dead) { const sp = Math.min(1, (len - dead) / (Math.min(vw(), vh()) * .38)) * 1100 / cam.s; cam.x += dx / len * sp * dt; cam.y += dy / len * sp * dt; panned += sp * dt; } }
+  }
+  if (keyv[0] || keyv[1]) { cam.x += keyv[0] * 900 * dt / cam.s; cam.y += keyv[1] * 900 * dt / cam.s; panned += 900 * dt; }
+  clampCam();
+  HALLS.forEach((h, i) => $('hi' + i).classList.toggle('on', i === hover));
+  // 관에 닿음: 관이 화면 가운데 쪽에 충분히 들어오면 "도착"
+  const vr = [cam.x - vw()/2/cam.s, cam.y - vh()/2/cam.s, vw()/cam.s, vh()/cam.s];
+  world.querySelectorAll('.hall').forEach((d, i) => { const [x, y, w, hh] = HALLS[i].rect, cx = Math.max(x, Math.min(x + w, cam.x)), cy = Math.max(y, Math.min(y + hh, cam.y)); d.classList.toggle('near', Math.hypot(cx - cam.x, cy - cam.y) < Math.min(vr[2], vr[3]) * .3); });
+  view.style.cursor = hover >= 0 ? 'move' : '';
+  $('ohint').style.opacity = panned > 600 ? 0 : 1;
+}
+const view = $('view');
+function applyCam(){
+  world.style.transform = `translate(${vw()/2 - cam.x*cam.s}px, ${vh()/2 - cam.y*cam.s}px) scale(${cam.s})`;
+  const r = $('vrect'), w = vw()/cam.s, h = vh()/cam.s; r.setAttribute('x', cam.x - w/2); r.setAttribute('y', cam.y - h/2); r.setAttribute('width', w); r.setAttribute('height', h);
+}
+
+// ── 관 입장: 관 쪽으로 확대하며 들어간다 ──
+const strip = $('strip'), read = $('read');
+let hall = null, hallI = -1, camX = 0, k = 1, focus = -1, mouse = null, armed = null, still = 0, topWait = 0, walked = 0, ax = null, ay = null;
+const slot = () => innerWidth * .56, fw = () => innerWidth * .36;
+function enter(i){ if (zoom || hall) return; const [x, y, w, hh] = HALLS[i].rect; glide = null; zoom = { i, t:0, from:{ x:cam.x, y:cam.y, s:cam.s }, to:{ x:x + w/2, y:y + hh/2, s:Math.min(vw()/w, vh()/hh) * 1.6 } }; }
+function enterRoom(i){
+  hall = HALLS[i]; hallI = i; focus = -1; camX = 0; still = 0; topWait = 0; mouse = null; armed = null; ax = ay = null;
+  document.body.classList.remove('focus'); build(); document.body.classList.add('inroom');
+  $('mtitle').textContent = hall.name + ' 안'; $('vrect').style.display = 'none'; $('mdot').style.display = '';
+  $('msvg').querySelectorAll('[data-mr]').forEach(r => r.setAttribute('fill', r.dataset.mr === hall.id ? '#ffd9c9' : '#fff'));
+}
+function leave(){
+  if (!hall) return; const [x, y, w, hh] = hall.rect, door = hall.path[hall.path.length - 1];
+  document.body.classList.remove('inroom', 'focus'); focus = -1;
+  // 문 앞 복도로 나와서 선다
+  const back = hall.path[hall.path.length - 2]; cam.x = door[0] + (back[0] - door[0]) * .35; cam.y = door[1] + (back[1] - door[1]) * .35; cam.s = base() * 1.5;
+  hall = null; $('mtitle').textContent = '전체 지도'; $('vrect').style.display = ''; $('mdot').style.display = 'none';
+  $('msvg').querySelectorAll('[data-mr]').forEach(r => r.setAttribute('fill', '#fff'));
+}
+function build(){
+  const S = slot(), W = fw(), top = innerHeight * .2;
+  strip.innerHTML = `<div class="floor" style="top:${innerHeight*.86}px"></div><div class="skirt" style="top:${innerHeight*.86}px"></div>
+    <div class="roomtitle" style="left:${-S*.9}px;top:${top}px">지금 보는 곳<b>${hall.name}</b>${hall.sub}</div>` +
+    hall.works.map((w, i) => `<div class="work" style="left:${i*S - W/2}px;top:${top}px;width:${W}px"><div class="frame"><img src="${IMG + w.img}" alt=""></div>
+      <div class="tag"><i>${i+1}</i><b>${w.title}</b><span>${w.cap}</span></div><div class="near"><i></i></div></div>`).join('');
+}
+function showRead(i){ const w = hall.works[i]; read.innerHTML = `<p class="k">${w.k}</p><h2>${w.h}</h2><p class="t">${w.t}</p>${w.x}<p style="margin-top:22px;font-size:13px;color:var(--sub)">가장자리로 가면 뒤로 물러나 다음 작품으로 걷습니다</p>`; }
+function unfocus(){ focus = -1; document.body.classList.remove('focus'); }
+
+function inRoom(dt){
+  const S = slot(), max = (hall.works.length - 1) * S, W = vw(), H = vh(), EDGE = W * .15;
+  let edgeL = 0, edgeR = 0, inTop = false;
+  if (mouse) { const [mx, my] = mouse;
+    if (mx < EDGE) edgeL = 1 - mx / EDGE; else if (mx > W - EDGE) edgeR = 1 - (W - mx) / EDGE;
+    inTop = my < H * .11 && !edgeL && !edgeR && focus < 0; }
+  let v = edgeR - edgeL; v = Math.sign(v) * Math.pow(Math.abs(v), 1.3) * S * 1.6;
+  if (v && focus >= 0) unfocus();
+  camX = Math.max(-S * .6, Math.min(max + S * .6, camX + v * dt)); walked += Math.abs(v * dt);
+  const ni = Math.max(0, Math.min(hall.works.length - 1, Math.round(camX / S))), target = ni * S;
+  if (!v) camX += (target - camX) * Math.min(1, dt * 5);
+  const centered = Math.abs(camX - target) < 6 && !v && mouse && !inTop;
+  still = centered && focus < 0 ? still + dt : 0;
+  strip.querySelectorAll('.work').forEach((w, i) => w.classList.toggle('on', i === focus));
+  strip.querySelectorAll('.work .near i').forEach((b, i) => b.style.width = (i === ni ? Math.min(1, still / .9) * 100 : 0) + '%');
+  if (still >= .9) { focus = ni; showRead(ni); document.body.classList.add('focus'); still = 0; }
+  topWait = inTop ? topWait + dt : 0; $('etf').style.width = Math.min(1, topWait / .8) * 100 + '%';
+  if (topWait >= .8) { topWait = 0; leave(); return; }
+  const tk = focus >= 0 ? 1.45 : 1; k += (tk - k) * Math.min(1, dt * 6);
+  const fy = H * .2 + fw() * 9/16 / 2, tx = focus >= 0 ? W * .32 : W / 2, ty = focus >= 0 ? H * .5 : fy;
+  ax = ax == null ? tx : ax + (tx - ax) * Math.min(1, dt * 6); ay = ay == null ? ty : ay + (ty - ay) * Math.min(1, dt * 6);
+  strip.style.transform = `translate(${ax - camX * k}px, ${ay - fy * k}px) scale(${k})`;
+  $('el').style.opacity = camX <= -S*.5 ? .05 : .18 + edgeL * .82; $('er').style.opacity = camX >= max + S*.5 ? .05 : .18 + edgeR * .82;
+  $('et').style.opacity = inTop ? 1 : .35;
+  $('wtxt').innerHTML = `<b>${hall.name}</b><span>작품 ${ni + 1} / ${hall.works.length}${focus >= 0 ? ', 가까이 보는 중' : ''}</span>`;
+  $('rhint').style.opacity = walked > S * .8 ? 0 : 1;
+  const [rx, ry, rw, rh] = hall.rect, md = $('mdot'); md.setAttribute('cx', rx + 120 + (rw - 240) * Math.max(0, Math.min(1, max ? camX / max : .5))); md.setAttribute('cy', ry + rh / 2);
+}
+
+// ── 입력 ──
+addEventListener('mousemove', e => {
+  mpos = [e.clientX, e.clientY];
+  if (hall && !mouse) { if (!armed) { armed = [e.clientX, e.clientY]; return; } if (Math.hypot(e.clientX - armed[0], e.clientY - armed[1]) < 30) return; }
+  armed = null; mouse = [e.clientX, e.clientY];
+});
+document.addEventListener('mouseleave', () => { mpos = null; mouse = null; });
+world.addEventListener('click', e => { const s = e.target.closest('[data-go]'); if (s) { startGlide(+s.dataset.go); return; } const h = e.target.closest('[data-hall]'); if (h) enter(+h.dataset.hall); });
+$('msvg').addEventListener('click', e => { if (hall) return; const r = $('msvg').getBoundingClientRect(); glide = { pts:[[cam.x, cam.y], [(e.clientX - r.left) / r.width * WW, (e.clientY - r.top) / r.height * WH]], k:0 }; });
+$('tomap').onclick = leave;
+const KV = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
+addEventListener('keydown', e => {
+  if (hall) {
+    if (e.key === 'Escape') focus >= 0 ? unfocus() : leave();
+    if (e.key === 'Enter' && focus < 0) { focus = Math.round(camX / slot()); showRead(focus); document.body.classList.add('focus'); }
+    if (e.key === 'ArrowRight') { unfocus(); camX = Math.min((hall.works.length-1)*slot(), Math.round(camX/slot()+1)*slot()); }
+    if (e.key === 'ArrowLeft') { unfocus(); camX = Math.max(0, Math.round(camX/slot()-1)*slot()); }
+    return;
+  }
+  if (KV[e.key]) { keyv = KV[e.key]; e.preventDefault(); }
+});
+addEventListener('keyup', e => { if (KV[e.key]) keyv = [0, 0]; });
+addEventListener('resize', () => hall && build());
+
+function frame(t){
+  const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
+  if (zoom) { zoom.t = Math.min(1, zoom.t + dt / .7); const e = zoom.t < .5 ? 2*zoom.t*zoom.t : 1 - Math.pow(-2*zoom.t + 2, 2) / 2;
+    cam.x = zoom.from.x + (zoom.to.x - zoom.from.x) * e; cam.y = zoom.from.y + (zoom.to.y - zoom.from.y) * e; cam.s = zoom.from.s * Math.pow(zoom.to.s / zoom.from.s, e);
+    if (zoom.t >= .55 && !hall) enterRoom(zoom.i); if (zoom.t >= 1) zoom = null; }
+  else if (hall) inRoom(dt);
+  else overview(dt);
+  applyCam();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+<script src="switcher.js"></script>
+</body></html>

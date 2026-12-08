@@ -1,0 +1,69 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+/* F. 동선: 건축 동선도처럼 가는 선 하나가 화면을 지나간다. 홈에서는 여러 갈래가 퍼졌다 모이고, 상세에서는 막힌 곳에서 결과까지 이어진다 */
+.in { position:absolute; left:64px; right:64px; }
+.name { font-size:128px; font-weight:600; color:var(--white); letter-spacing:-.04em; line-height:1; }
+.slog { font-size:34px; font-weight:300; color:var(--white); line-height:1.35; margin-top:24px; }
+.h2 { font-size:38px; font-weight:600; color:var(--white); letter-spacing:-.02em; }
+svg.path { position:absolute; inset:0; width:1600px; height:900px; pointer-events:none; }
+.node { position:absolute; width:14px; height:14px; border-radius:50%; background:var(--bg); box-shadow:inset 0 0 0 2px var(--blue); transform:translate(-50%,-50%); }
+.node.on { background:var(--blue); }
+.stop { position:absolute; width:300px; }
+.stop .k { margin-bottom:8px; }
+.stop p.t { font-size:16px; line-height:1.7; }
+.tile { position:absolute; width:300px; }
+.tile img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:4px; display:block; }
+.tile b { display:block; color:var(--white); font-size:19px; font-weight:600; margin-top:12px; }
+.tile span { font-size:14px; color:var(--sub); }
+</style></head><body>
+<div class="board-head"><b>F. 동선</b> 건축 동선도의 가는 선 하나가 화면을 지나갑니다. 홈에서는 여러 갈래로 퍼졌다가 작업으로 모이고, 상세에서는 막힌 곳에서 결과까지 한 줄로 이어집니다. 선은 처음 한 번만 그려집니다.</div>
+
+<div class="f">
+  <div class="hdr"><div class="me">원성민<span>게임 기획</span></div><nav><span class="on">홈</span><span>프로젝트</span><span>분석서</span><span>소개</span></nav></div>
+  <svg class="path" viewBox="0 0 1600 900" fill="none" stroke-width="1.5">
+    <path d="M760 430 C 880 430, 900 250, 1040 250 L 1180 250" stroke="#3a4356" stroke-dasharray="4 6"/>
+    <path d="M760 430 C 880 430, 920 360, 1040 360" stroke="#3a4356" stroke-dasharray="4 6"/>
+    <path d="M760 430 C 900 430, 930 600, 1060 640" stroke="#3a4356" stroke-dasharray="4 6"/>
+    <path d="M760 430 C 880 430, 900 520, 1040 520" stroke="#3a4356" stroke-dasharray="4 6"/>
+    <path d="M1040 360 C 1110 360, 1130 330, 1180 330 L 1236 330" stroke="#3a4356" stroke-dasharray="4 6"/>
+    <path d="M1040 520 C 1110 520, 1130 560, 1180 560" stroke="#3a4356" stroke-dasharray="4 6"/>
+    <path d="M760 430 L 1236 430" stroke="#82b4f2"/>
+  </svg>
+  <span class="node on" style="left:760px;top:430px"></span>
+  <div class="in" style="top:190px;width:680px">
+    <p class="k">게임 기획</p><p class="name">원성민</p>
+    <p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+    <p style="font-size:18px;line-height:1.8;color:var(--sub);margin-top:24px">플레이어는 <strong>주체적으로 한 행동이 결과로 돌아올 때</strong> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p>
+    <div style="display:flex;gap:28px;align-items:center;margin-top:38px"><span class="btn">대표 작업 보기</span><span class="mail">dnjstjdals0915@gmail.com</span></div>
+  </div>
+  <div class="tile" style="left:1236px;top:300px"><img src="../public/images/projects/ramp/play-1r.webp"><b>R.A.M.P</b><span>UI/UX 기획, 플레이테스트 3회</span></div>
+  <div class="tile" style="left:1236px;top:560px"><img src="../public/images/projects/axis7/lane-space.webp"><b>AXIS7</b><span>시스템 기획, 개발, 웹 배포</span></div>
+  <svg class="path" viewBox="0 0 1600 900" fill="none" stroke-width="1.5"><path d="M1060 640 C 1130 660, 1160 660, 1236 660" stroke="#82b4f2"/></svg>
+</div>
+
+<div class="f">
+  <div class="hdr"><div class="me">원성민<span>게임 기획</span></div><nav><span>홈</span><span class="on">프로젝트</span><span>분석서</span><span>소개</span></nav></div>
+  <div class="in" style="top:100px;display:flex;justify-content:space-between;align-items:baseline">
+    <div><p class="k">R.A.M.P, 몰입감</p><p class="h2" style="margin-top:8px">안내는 글이 아니라 공간과 사물로</p></div>
+    <span class="lnk">UI 기획서 원문 펼치기</span>
+  </div>
+  <div style="position:absolute;left:64px;top:220px;width:780px">
+    <img class="shot" src="../public/images/projects/ramp/door-after.webp">
+    <span class="btn ghost" style="margin-top:18px;height:42px">크게 보기</span>
+  </div>
+  <svg class="path" viewBox="0 0 1600 900" fill="none" stroke-width="1.5">
+    <path d="M900 236 L 900 760" stroke="#82b4f2"/>
+  </svg>
+  <span class="node" style="left:900px;top:236px"></span>
+  <span class="node" style="left:900px;top:400px"></span>
+  <span class="node on" style="left:900px;top:640px"></span>
+  <div class="stop" style="left:936px;top:222px;width:600px"><p class="k">막힌 곳, M2</p><p class="t" style="font-size:19px;color:var(--white)">멀티 세션에 들어가야 문이 열린다는 걸 알기 어려웠습니다.</p></div>
+  <div class="stop" style="left:936px;top:386px;width:600px"><p class="k">바꾼 것</p><p class="t">여는 조건은 그대로 두고, <strong>왜 잠겼는지를 문 자체가 말하게</strong> 했습니다. 문을 마법진으로 막고, 다가가면 이유를 띄우고, 빛 통로로 수정구를 가리킵니다. 빛의 길은 처음 두 번만 보여 줍니다. 계속 보이면 길만 따라가게 되기 때문입니다.</p></div>
+  <div class="stop" style="left:936px;top:626px;width:600px"><p class="k">결과, "문을 열고 나가는 과정을 알기 쉬웠다"</p>
+    <div style="display:grid;grid-template-columns:40px 1fr 52px;gap:14px;align-items:center;font-size:15px;margin-top:6px">
+      <span style="color:var(--sub)">M2</span><span style="height:8px;background:#262c38;border-radius:4px;position:relative"><i style="position:absolute;inset:0 auto 0 0;width:64.6%;background:#4a5466;border-radius:4px"></i></span><span>3.23</span>
+      <span>M3</span><span style="height:8px;background:#262c38;border-radius:4px;position:relative"><i style="position:absolute;inset:0 auto 0 0;width:78.6%;background:var(--blue);border-radius:4px"></i></span><b style="color:var(--white)">3.93</b>
+    </div>
+  </div>
+  <p class="note">상세 의도 한 칸 = PDF 한 쪽</p>
+</div>
+<script src="switcher.js"></script></body></html>

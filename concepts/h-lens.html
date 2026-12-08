@@ -1,0 +1,101 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H. 기획자의 렌즈</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap">
+<style>
+/* H. 기획자의 렌즈: 같은 게임 화면을 플레이어가 보는 그대로 두고, 렌즈 안에서만 기획자가 보는 층이 드러난다 */
+:root { --bg:#111419; --panel:#171b22; --line:#2a303c; --white:#f4f6fa; --text:#d3d8e1; --sub:#9aa3b2; --blue:#82b4f2; --act:#f2b661; --ink:#1a1306; }
+* { box-sizing:border-box; } html,body { margin:0; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans KR',sans-serif; }
+p { margin:0; } strong { color:var(--white); font-weight:600; }
+.scr { height:100vh; min-height:640px; display:grid; grid-template-columns:minmax(380px,30%) 1fr; }
+.side { padding:48px 48px 44px; display:flex; flex-direction:column; border-right:1px solid var(--line); }
+.me { color:var(--white); font-weight:600; font-size:17px; } .me span { color:var(--sub); font-weight:400; font-size:14px; margin-left:8px; }
+nav { display:flex; gap:22px; font-size:14px; color:var(--sub); margin-top:14px; } nav a { color:inherit; text-decoration:none; } nav a.on { color:var(--white); }
+.name { font-size:clamp(64px,6.4vw,104px); font-weight:600; color:var(--white); letter-spacing:-.04em; line-height:1; margin-top:auto; }
+.slog { font-size:clamp(20px,1.7vw,27px); font-weight:300; color:var(--white); line-height:1.45; margin-top:20px; }
+.intro { font-size:16px; line-height:1.8; color:var(--sub); margin-top:18px; }
+.acts { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; margin-top:30px; }
+.btn { display:inline-flex; white-space:nowrap; flex:none; align-items:center; height:46px; padding:0 20px; border-radius:4px; font:600 15px/1 inherit; font-family:inherit; cursor:pointer; border:0; background:var(--act); color:var(--ink); text-decoration:none; }
+.btn.ghost { background:transparent; color:var(--act); box-shadow:inset 0 0 0 1.5px var(--act); }
+.btn:focus-visible, .mail:focus-visible { outline:2px solid var(--white); outline-offset:3px; }
+.mail { color:var(--white); font-size:16px; text-decoration:underline; text-decoration-color:var(--act); text-underline-offset:5px; text-decoration-thickness:2px; }
+/* 무대 */
+.stagewrap { position:relative; display:grid; place-items:center; padding:40px; overflow:hidden; }
+.stage { position:relative; width:100%; max-width:calc((100vh - 80px) * 16 / 9); aspect-ratio:16/9; border-radius:6px; overflow:hidden; cursor:none; box-shadow:0 0 0 1px var(--line); }
+.stage img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; user-select:none; -webkit-user-drag:none; }
+.stage .plan { clip-path:circle(var(--r,0px) at var(--x,50%) var(--y,50%)); transition:clip-path .08s linear; }
+.stage.full .plan { transition:clip-path .7s cubic-bezier(.6,0,.2,1); }
+.ring { position:absolute; left:var(--x,50%); top:var(--y,50%); width:calc(var(--r,0px)*2); height:calc(var(--r,0px)*2); transform:translate(-50%,-50%); border-radius:50%; box-shadow:0 0 0 2px var(--blue), 0 0 0 9999px rgba(10,12,16,.18); pointer-events:none; transition:opacity .3s; }
+.stage.full .ring { opacity:0; }
+.tag { position:absolute; left:20px; top:18px; font-size:13px; background:rgba(17,20,25,.85); color:var(--sub); padding:6px 10px; border-radius:3px; pointer-events:none; }
+.tag b { color:var(--blue); font-weight:500; }
+.read { position:absolute; left:20px; right:20px; bottom:18px; display:flex; gap:14px; align-items:baseline; background:rgba(17,20,25,.9); padding:14px 18px; border-radius:4px; pointer-events:none; opacity:0; transform:translateY(6px); transition:.2s; }
+.read.on { opacity:1; transform:none; }
+.read b { color:var(--blue); font-weight:500; font-size:14px; white-space:nowrap; } .read span { font-size:16px; color:var(--white); }
+.under { display:flex; justify-content:space-between; align-items:center; gap:20px; width:100%; max-width:calc((100vh - 80px) * 16 / 9); margin-top:14px; font-size:14px; color:var(--sub); }
+.stagewrap { grid-template-rows:auto auto; align-content:center; }
+/* 아래: 대표 작업 */
+.work { padding:72px 48px 96px; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; max-width:1500px; margin:0 auto; }
+.work h2 { grid-column:1/-1; font-size:30px; color:var(--white); margin:0; font-weight:600; letter-spacing:-.02em; }
+.card { display:grid; gap:14px; }
+.card .pair { position:relative; aspect-ratio:16/9; border-radius:4px; overflow:hidden; }
+.card .pair img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.card .pair img + img { opacity:0; transition:opacity .35s; }
+.card:hover .pair img + img, .card:focus-within .pair img + img { opacity:1; }
+.card b { color:var(--white); font-size:21px; font-weight:600; } .card p { color:var(--sub); font-size:15px; line-height:1.6; }
+.note { position:fixed; right:14px; bottom:10px; font-size:12px; color:#6f7888; }
+@media (prefers-reduced-motion:reduce) { .stage .plan, .stage.full .plan, .read { transition:none; } }
+</style></head><body>
+<section class="scr">
+  <div class="side">
+    <p class="me">원성민<span>게임 기획</span></p>
+    <nav><a class="on" href="#">홈</a><a href="#">프로젝트</a><a href="#">분석서</a><a href="#">소개</a></nav>
+    <p class="name">원성민</p>
+    <p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+    <p class="intro">플레이어는 <strong>주체적으로 한 행동이 결과로 돌아올 때</strong> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p>
+    <div class="acts"><a class="btn" href="#work">대표 작업 보기</a><a class="mail" href="#">dnjstjdals0915@gmail.com</a></div>
+  </div>
+  <div class="stagewrap">
+    <div class="stage" id="stage">
+      <img src="../public/images/projects/ramp/play-1r.webp" alt="R.A.M.P 1R 플레이 화면">
+      <img class="plan" src="../public/images/projects/ramp/hud-zones.webp" alt="같은 화면에 HUD 자리 이름을 표시한 그림">
+      <div class="ring"></div>
+      <div class="read" id="read"><b id="rz"></b><span id="rt"></span></div>
+    </div>
+    <div class="under"><span><b style="color:var(--blue);font-weight:500">R.A.M.P 1R 플레이 화면.</b> 화면 위에 마우스를 올리면 렌즈 안에 기획자가 정한 자리가 보입니다.</span><button class="btn ghost" id="toggle" aria-pressed="false">기획자 시점 전체 보기</button></div>
+  </div>
+</section>
+<section class="work" id="work">
+  <h2>대표 작업</h2>
+  <div class="card"><div class="pair"><img src="../public/images/projects/ramp/play-1r.webp" alt=""><img src="../public/images/projects/ramp/hud-zones.webp" alt=""></div><b>R.A.M.P</b><p>4인 온라인 파티 난투. UI/UX 기획, 플레이테스트 3회</p><div><a class="btn" href="#">R.A.M.P 보기</a></div></div>
+  <div class="card"><div class="pair"><img src="../public/images/projects/axis7/song-select.webp" alt=""><img src="../public/images/projects/axis7/lane-space.webp" alt=""></div><b>AXIS7</b><p>7키 리듬게임. 시스템 기획, 개발, 웹 배포</p><div><a class="btn" href="#">AXIS7 보기</a></div></div>
+</section>
+<p class="note">H. 기획자의 렌즈 (시안)</p>
+<script>
+const st = document.getElementById('stage'), read = document.getElementById('read'), rz = document.getElementById('rz'), rt = document.getElementById('rt'), tg = document.getElementById('toggle');
+const R = () => Math.round(st.clientWidth * .11);
+// 자리마다 뜻 (기획서 표 그대로). 좌표는 화면 비율
+const zones = [
+  [0,0,.22,.24,'왼쪽 위','모두의 순위인 점령 현황'],
+  [.44,0,.58,.19,'위 가운데','남은 시간'],
+  [.84,0,1,.2,'오른쪽 위','나의 룬 코인'],
+  [.38,.6,.62,.82,'크로스헤어 아래','내가 버는 순간의 점수'],
+  [0,.76,.36,1,'왼쪽 아래','나의 상태: 기절 게이지, 날아간 횟수, 구르기 쿨타임'],
+  [.78,.8,1,1,'오른쪽 아래','나의 스킬'],
+];
+function set(px, py){ st.style.setProperty('--x', px*100+'%'); st.style.setProperty('--y', py*100+'%');
+  const z = zones.find(z => px>=z[0] && px<=z[2] && py>=z[1] && py<=z[3]);
+  if (z && !st.classList.contains('full')) { rz.textContent = z[4]; rt.textContent = z[5]; read.classList.add('on'); } else read.classList.remove('on'); }
+let auto = true;
+st.addEventListener('pointermove', e => { auto = false; const b = st.getBoundingClientRect(); st.style.setProperty('--r', R()+'px'); set((e.clientX-b.left)/b.width, (e.clientY-b.top)/b.height); });
+st.addEventListener('pointerleave', () => { if (!st.classList.contains('full')) { st.style.setProperty('--r','0px'); read.classList.remove('on'); } });
+tg.addEventListener('click', () => { const on = st.classList.toggle('full'); tg.setAttribute('aria-pressed', on);
+  tg.textContent = on ? '플레이어 시점으로 돌아가기' : '기획자 시점 전체 보기';
+  st.style.setProperty('--r', on ? (st.clientWidth*1.2)+'px' : '0px'); read.classList.remove('on'); });
+// 처음 한 번만: 렌즈가 세 자리를 짚고 지나간다
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const path = [[.12,.12],[.5,.1],[.5,.72]]; let i = 0;
+  setTimeout(function step(){ if (!auto) return; if (i >= path.length) { st.style.setProperty('--r','0px'); read.classList.remove('on'); return; }
+    st.style.setProperty('--r', R()+'px'); set(...path[i++]); setTimeout(step, 1100); }, 700);
+}
+</script>
+<script src="switcher.js"></script></body></html>

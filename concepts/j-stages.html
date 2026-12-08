@@ -1,0 +1,115 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J. 가로 스테이지</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap">
+<style>
+/* J. 가로 스테이지: 사이트가 옆으로 넘어가는 16:9 판의 연속. 판 하나 = PDF 한 쪽. 위쪽 진행 막대가 지금 어디인지와 갈 곳을 보여 준다 */
+:root { --bg:#111419; --line:#2a303c; --white:#f4f6fa; --text:#d3d8e1; --sub:#9aa3b2; --blue:#82b4f2; --act:#f2b661; --ink:#1a1306; }
+* { box-sizing:border-box; } html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans KR',sans-serif; overflow:hidden; }
+p { margin:0; } strong { color:var(--white); font-weight:600; }
+.track { position:fixed; inset:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; }
+.track::-webkit-scrollbar { display:none; }
+.stage { flex:0 0 100vw; height:100vh; scroll-snap-align:start; position:relative; display:grid; place-items:center; padding:96px 56px 56px; }
+.in { width:100%; max-width:calc((100vh - 152px) * 16 / 9); aspect-ratio:16/9; position:relative; }
+/* 위쪽 진행 막대 */
+.bar { position:fixed; left:0; right:0; top:0; height:72px; z-index:5; display:flex; align-items:center; gap:28px; padding:0 40px; background:linear-gradient(var(--bg) 70%, transparent); }
+.me { color:var(--white); font-weight:600; font-size:17px; white-space:nowrap; } .me span { color:var(--sub); font-weight:400; font-size:14px; margin-left:8px; }
+.steps { flex:1; display:flex; gap:6px; }
+.steps button { flex:1; border:0; background:none; padding:10px 0 0; cursor:pointer; text-align:left; font:500 13px 'IBM Plex Sans KR',sans-serif; color:var(--sub); position:relative; }
+.steps button::before { content:''; position:absolute; left:0; right:0; top:0; height:3px; background:#2a303c; }
+.steps button.seen::before { background:#4a5a78; }
+.steps button.on { color:var(--white); } .steps button.on::before { background:var(--blue); }
+.steps button:hover { color:var(--act); }
+.steps button:focus-visible { outline:2px solid var(--white); outline-offset:3px; }
+.count { font-size:14px; color:var(--sub); white-space:nowrap; } .count b { color:var(--white); font-weight:600; }
+.nav { position:fixed; right:40px; bottom:28px; z-index:5; display:flex; gap:10px; }
+.btn { display:inline-flex; white-space:nowrap; flex:none; align-items:center; height:44px; padding:0 18px; border-radius:4px; font:600 15px 'IBM Plex Sans KR',sans-serif; cursor:pointer; border:0; background:var(--act); color:var(--ink); text-decoration:none; }
+.btn.ghost { background:transparent; color:var(--act); box-shadow:inset 0 0 0 1.5px var(--act); }
+.btn:disabled { opacity:.3; cursor:default; }
+.btn:focus-visible { outline:2px solid var(--white); outline-offset:3px; }
+.mail { color:var(--white); font-size:18px; text-decoration:underline; text-decoration-color:var(--act); text-underline-offset:6px; text-decoration-thickness:2px; }
+/* 판 안의 내용: 판에 도착할 때 한 번 들어온다 */
+.rv { opacity:0; transform:translateX(28px); transition:opacity .5s, transform .6s cubic-bezier(.2,.7,.2,1); }
+.stage.here .rv { opacity:1; transform:none; }
+.stage.here .rv.d2 { transition-delay:.12s; } .stage.here .rv.d3 { transition-delay:.24s; }
+.k { color:var(--blue); font-size:15px; }
+.h1 { font-size:clamp(72px,7.4vw,124px); font-weight:600; color:var(--white); letter-spacing:-.04em; line-height:1; }
+.h2 { font-size:clamp(28px,2.5vw,40px); font-weight:600; color:var(--white); letter-spacing:-.02em; line-height:1.25; }
+.slog { font-size:clamp(22px,2vw,32px); font-weight:300; color:var(--white); line-height:1.4; }
+.t { font-size:16px; line-height:1.75; }
+img.shot { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; border-radius:4px; }
+.grid { position:absolute; inset:0; display:grid; gap:40px; align-items:center; }
+.rows div { display:grid; grid-template-columns:8em 1fr; gap:14px; padding:9px 0; border-top:1px solid #232833; font-size:15px; }
+.rows div span:first-child { color:var(--sub); }
+.score { display:grid; grid-template-columns:36px 1fr 46px; gap:12px; align-items:center; font-size:15px; margin-top:8px; }
+.score i { display:block; height:8px; border-radius:4px; background:#262c38; position:relative; overflow:hidden; }
+.score i::after { content:''; position:absolute; inset:0; width:var(--w); background:var(--c,#4a5466); border-radius:4px; transform:scaleX(0); transform-origin:left; transition:transform .9s .5s cubic-bezier(.2,.7,.2,1); }
+.stage.here .score i::after { transform:none; }
+.note { position:fixed; left:40px; bottom:24px; font-size:12px; color:#6f7888; z-index:5; }
+@media (prefers-reduced-motion:reduce) { .track { scroll-behavior:auto; } .rv, .score i::after { transition:none; } }
+</style></head><body>
+<div class="bar"><p class="me">원성민<span>게임 기획</span></p><div class="steps" id="steps"></div><p class="count" id="count"></p></div>
+<div class="track" id="track">
+
+  <section class="stage" data-name="홈"><div class="in"><div class="grid" style="grid-template-columns:1.1fr 1fr">
+    <div><p class="k rv">게임 기획</p><p class="h1 rv" style="margin-top:10px">원성민</p><p class="slog rv d2" style="margin-top:22px">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+      <p class="t rv d2" style="color:var(--sub);margin-top:20px;max-width:34em">플레이어는 <strong>주체적으로 한 행동이 결과로 돌아올 때</strong> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p>
+      <div class="rv d3" style="display:flex;gap:24px;align-items:center;margin-top:34px"><button class="btn" data-to="1">대표 작업부터 보기</button><a class="mail" href="#">dnjstjdals0915@gmail.com</a></div></div>
+    <div class="rv d3"><img class="shot" src="../public/images/projects/ramp/play-2r.webp" alt=""><p style="font-size:14px;color:var(--sub);margin-top:10px">R.A.M.P 2R 플레이 화면 (영상 자리)</p></div>
+  </div></div></section>
+
+  <section class="stage" data-name="R.A.M.P"><div class="in"><div class="grid" style="grid-template-columns:1.4fr 1fr">
+    <div class="rv"><img class="shot" src="../public/images/projects/ramp/play-1r.webp" alt=""></div>
+    <div><p class="k rv">2026.09 ~ 2026.11, 팀 TRILLION</p><p class="h2 rv" style="margin-top:8px">R.A.M.P<br>4인 온라인 파티 난투</p>
+      <p class="t rv d2" style="margin-top:18px">마법사 넷이 서로를 기절시키고 날려 버리는 3인칭 난투. 5인 기획자 팀에서 UI/UX 기획을 맡아, 게임을 켜서 결과를 볼 때까지 유저가 거치는 <strong>모든 화면을 설계</strong>했습니다.</p>
+      <div class="rows rv d3" style="margin-top:22px"><div><span>맡은 일</span><span>UI/UX 기획 (화면 설계부터 게임 적용까지)</span></div><div><span>팀</span><span>TRILLION (기획자 5인)</span></div><div><span>검증</span><span>플레이테스트 3회</span></div></div></div>
+  </div></div></section>
+
+  <section class="stage" data-name="자리로 읽히게"><div class="in"><div class="grid" style="grid-template-columns:1.5fr 1fr">
+    <div class="rv"><img class="shot" src="../public/images/projects/ramp/hud-zones.webp" alt=""><p style="font-size:14px;color:var(--sub);margin-top:10px">1R 화면. 화면에 늘 보이는 정보와 그 자리를 밝게 표시했습니다.</p></div>
+    <div><p class="k rv">R.A.M.P, 직관성</p><p class="h2 rv" style="margin-top:8px">적게 보여 주고,<br>자리로 읽히게</p>
+      <p class="t rv d2" style="margin-top:16px">늘 보이는 정보는 꼭 필요한 것만 남기고, 나머지는 캐릭터와 연출로 보여 줍니다. <strong>자리만 보고도 누구의 일인지</strong> 알 수 있게 했습니다.</p>
+      <div class="rows rv d3" style="margin-top:18px"><div><span>왼쪽 위</span><span>모두의 순위인 점령 현황</span></div><div><span>오른쪽 위</span><span>나의 룬 코인</span></div><div><span>크로스헤어 아래</span><span>내가 버는 순간의 점수</span></div><div><span>왼쪽 아래</span><span>나의 상태</span></div></div></div>
+  </div></div></section>
+
+  <section class="stage" data-name="공간과 사물로"><div class="in"><div class="grid" style="grid-template-columns:1.5fr 1fr">
+    <div class="rv"><img class="shot" src="../public/images/projects/ramp/door-after.webp" alt=""></div>
+    <div><p class="k rv">R.A.M.P, 몰입감</p><p class="h2 rv" style="margin-top:8px">안내는 글이 아니라<br>공간과 사물로</p>
+      <p class="t rv d2" style="margin-top:16px">멀티 세션에 들어가야 문이 열린다는 걸 알기 어려웠습니다. 여는 조건은 그대로 두고, <strong>왜 잠겼는지를 문 자체가 말하게</strong> 했습니다.</p>
+      <div class="rv d3" style="margin-top:22px"><p style="font-size:14px;color:var(--blue)">설문 "문을 열고 나가는 과정을 알기 쉬웠다"</p>
+        <div class="score"><span style="color:var(--sub)">M2</span><i style="--w:64.6%"></i><span>3.23</span></div>
+        <div class="score"><span>M3</span><i style="--w:78.6%;--c:var(--blue)"></i><b style="color:var(--white)">3.93</b></div></div></div>
+  </div></div></section>
+
+  <section class="stage" data-name="AXIS7"><div class="in"><div class="grid" style="grid-template-columns:1.4fr 1fr">
+    <div class="rv"><img class="shot" src="../public/images/projects/axis7/song-select.webp" alt=""></div>
+    <div><p class="k rv">2026.07 ~ 2026.08, NAN 2026 AI 해커톤</p><p class="h2 rv" style="margin-top:8px">AXIS7<br>7키 리듬게임</p>
+      <p class="t rv d2" style="margin-top:18px">6키 가운데에 스페이스바 레인을 더하고, 모바일 리듬게임의 슬라이드 노트를 키보드로 옮긴 7키 리듬게임. 2인 팀에서 <strong>시스템 기획부터 개발, 웹 배포까지</strong> 맡았습니다.</p></div>
+  </div></div></section>
+
+  <section class="stage" data-name="연락"><div class="in"><div class="grid" style="grid-template-columns:1fr;justify-items:start;align-content:center">
+    <p class="k rv">끝까지 봐 주셔서 감사합니다</p><p class="h2 rv" style="font-size:clamp(40px,4vw,64px)">함께 만들 게임 이야기를 기다립니다</p>
+    <div class="rv d2" style="display:flex;gap:24px;align-items:center"><a class="mail" style="font-size:24px" href="#">dnjstjdals0915@gmail.com</a><button class="btn ghost" data-to="0">처음으로</button></div>
+  </div></div></section>
+
+</div>
+<div class="nav"><button class="btn ghost" id="prev">이전</button><button class="btn" id="next">다음</button></div>
+<p class="note">J. 가로 스테이지 (시안). 휠, 방향키, 위쪽 막대로 이동. 판 하나 = PDF 한 쪽</p>
+<script>
+const track = document.getElementById('track'), stages = [...document.querySelectorAll('.stage')], steps = document.getElementById('steps'), count = document.getElementById('count');
+stages.forEach((s,i) => { const b = document.createElement('button'); b.textContent = s.dataset.name; b.dataset.to = i; steps.appendChild(b); });
+let cur = -1, max = 0;
+function mark(i){ if (i === cur) return; cur = i; max = Math.max(max, i);
+  stages.forEach((s,k) => s.classList.toggle('here', k === i));
+  [...steps.children].forEach((b,k) => { b.classList.toggle('on', k === i); b.classList.toggle('seen', k <= max); });
+  count.innerHTML = `<b>${i+1}</b> / ${stages.length}`;
+  document.getElementById('prev').disabled = i === 0; document.getElementById('next').disabled = i === stages.length-1; }
+let tgt = 0; const go = i => { tgt = Math.max(0, Math.min(stages.length-1, i)); track.scrollTo({ left: tgt * innerWidth }); };
+track.addEventListener('scroll', () => mark(Math.round(track.scrollLeft / innerWidth)), { passive:true });
+// 세로 휠을 한 판씩 넘기기로
+let lock = 0; addEventListener('wheel', e => { e.preventDefault(); const now = Date.now(); if (now - lock < 650 || Math.abs(e.deltaY) < 8) return; lock = now; go(tgt + (e.deltaY > 0 ? 1 : -1)); }, { passive:false });
+addEventListener('keydown', e => { if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); go(tgt+1); } if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); go(tgt-1); } });
+document.addEventListener('click', e => { const t = e.target.closest('[data-to]'); if (t) go(+t.dataset.to); });
+document.getElementById('prev').onclick = () => go(tgt-1); document.getElementById('next').onclick = () => go(tgt+1);
+mark(0);
+</script>
+<script src="switcher.js"></script></body></html>

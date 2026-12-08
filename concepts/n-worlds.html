@@ -1,0 +1,103 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N. 세계마다 다른 색</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* N. 세계마다 다른 색: 판을 넘길 때마다 그 게임의 세계 색으로 바뀐다. 색은 바뀌어도 누르는 것은 늘 같은 노란 게임 버튼 */
+* { box-sizing:border-box; } html,body { margin:0; height:100%; overflow:hidden; font-family:Pretendard,sans-serif; }
+p { margin:0; }
+.track { position:fixed; inset:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; }
+.track::-webkit-scrollbar { display:none; }
+.st { flex:0 0 100vw; height:100vh; scroll-snap-align:start; position:relative; display:grid; place-items:center; padding:100px 64px 90px; background:var(--bg); color:var(--fg); }
+.in { width:100%; max-width:calc((100vh - 190px) * 16 / 9); display:grid; gap:48px; align-items:center; }
+/* 세계 색 */
+.w-home { --bg:#e8eaee; --fg:#15171b; --sub:#5a606b; }
+.w-ramp { --bg:#2a62e0; --fg:#ffffff; --sub:#cddcff; }
+.w-ramp2 { --bg:#ff5c8d; --fg:#ffffff; --sub:#ffe0ea; }
+.w-axis { --bg:#0b0b10; --fg:#f2f2f5; --sub:#8e8ea0; }
+.w-end { --bg:#15171b; --fg:#ffffff; --sub:#a3a8b2; }
+.big { font-weight:900; font-size:clamp(80px,9vw,156px); letter-spacing:-.06em; line-height:.95; }
+.h2 { font-weight:900; font-size:clamp(40px,4.4vw,72px); letter-spacing:-.05em; line-height:1.02; }
+.slog { font-weight:700; font-size:clamp(24px,2.3vw,36px); letter-spacing:-.03em; line-height:1.35; }
+.t { font-size:17px; line-height:1.75; color:var(--fg); opacity:.92; }
+.k { font-size:15px; font-weight:600; color:var(--sub); }
+img.shot { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; border-radius:14px; }
+.tilt { transform:rotate(-2deg); box-shadow:0 24px 50px rgba(0,0,0,.25); }
+/* 누르는 것: 어느 세계에서나 같은 노란 게임 버튼 */
+.btn { display:inline-flex; white-space:nowrap; flex:none; align-items:center; height:54px; padding:0 26px; border-radius:14px; background:#ffd426; color:#15171b; font:800 17px Pretendard,sans-serif; border:3px solid #15171b; box-shadow:0 5px 0 #15171b; cursor:pointer; text-decoration:none; transition:transform .08s, box-shadow .08s; }
+.btn:hover { transform:translateY(-2px); box-shadow:0 7px 0 #15171b; }
+.btn:active { transform:translateY(4px); box-shadow:0 1px 0 #15171b; }
+.btn.sm { height:44px; font-size:15px; padding:0 18px; border-radius:12px; }
+.btn:focus-visible { outline:3px solid #ffd426; outline-offset:4px; }
+.mail { color:var(--fg); font-size:18px; font-weight:700; text-decoration:underline; text-decoration-color:#ffd426; text-decoration-thickness:3px; text-underline-offset:6px; }
+/* 들어올 때 한 번 */
+.rv { opacity:0; transform:translateY(24px); transition:opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1.2); }
+.here .rv { opacity:1; transform:none; } .here .rv.d2 { transition-delay:.12s; } .here .rv.d3 { transition-delay:.24s; }
+.here .tilt.rv { transform:rotate(-2deg); }
+/* 위 진행 막대: 지금 세계 색을 따라간다 */
+.bar { position:fixed; left:24px; right:24px; top:20px; z-index:5; display:flex; gap:10px; align-items:center; padding:10px 12px 10px 20px; border-radius:16px; background:rgba(255,255,255,.88); backdrop-filter:blur(8px); color:#15171b; }
+.bar b { font-weight:800; margin-right:10px; white-space:nowrap; }
+.dots { flex:1; display:flex; gap:6px; }
+.dots button { flex:1; border:0; cursor:pointer; padding:7px 10px; border-radius:10px; background:transparent; font:600 13px Pretendard,sans-serif; color:#5a606b; text-align:left; display:flex; align-items:center; gap:8px; }
+.dots button i { width:12px; height:12px; border-radius:4px; background:var(--c); flex:none; }
+.dots button.on { background:#15171b; color:#fff; }
+.dots button:focus-visible { outline:2px solid #15171b; }
+.pager { position:fixed; right:28px; bottom:26px; z-index:5; display:flex; gap:12px; }
+.score { display:grid; grid-template-columns:40px 1fr 52px; gap:12px; align-items:center; font-weight:700; margin-top:10px; }
+.score i { height:14px; border-radius:7px; background:rgba(255,255,255,.3); overflow:hidden; } .score i::after { content:''; display:block; height:100%; width:var(--w); background:var(--c,rgba(255,255,255,.6)); border-radius:7px; transform:scaleX(0); transform-origin:left; transition:transform 1s .4s cubic-bezier(.2,.8,.2,1); }
+.here .score i::after { transform:none; }
+.note { position:fixed; left:28px; bottom:20px; z-index:5; font-size:12px; color:#8a8f99; mix-blend-mode:difference; }
+@media (prefers-reduced-motion:reduce){ .track{ scroll-behavior:auto; } .rv,.score i::after{ transition:none; } }
+</style></head><body>
+<div class="bar"><b>원성민</b><div class="dots" id="dots"></div></div>
+<div class="track" id="track">
+  <section class="st w-home" data-name="홈" data-c="#e8eaee"><div class="in" style="grid-template-columns:1.05fr 1fr">
+    <div><p class="k rv">게임 기획</p><p class="big rv" style="margin-top:12px">원성민</p><p class="slog rv d2" style="margin-top:26px">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+      <p class="t rv d2" style="margin-top:18px;color:var(--sub)">플레이어는 <b style="color:var(--fg)">주체적으로 한 행동이 결과로 돌아올 때</b> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p>
+      <div class="rv d3" style="display:flex;gap:26px;align-items:center;margin-top:34px"><button class="btn" data-to="1">대표 작업 보기</button><a class="mail" href="#">dnjstjdals0915@gmail.com</a></div></div>
+    <div class="rv d3" style="display:grid;grid-template-columns:1fr 1fr;gap:18px"><img class="shot" style="grid-column:1/-1" src="../public/images/projects/ramp/play-2r.webp" alt=""><img class="shot" src="../public/images/projects/ramp/door-after.webp" alt=""><img class="shot" src="../public/images/projects/axis7/lane-space.webp" alt=""></div>
+  </div></section>
+
+  <section class="st w-ramp" data-name="R.A.M.P" data-c="#2a62e0"><div class="in" style="grid-template-columns:1.3fr 1fr">
+    <img class="shot tilt rv" src="../public/images/projects/ramp/play-1r.webp" alt="">
+    <div><p class="k rv">2026.09 ~ 2026.11, 팀 TRILLION</p><p class="h2 rv" style="margin-top:10px">R.A.M.P</p><p class="slog rv" style="margin-top:8px;font-size:26px">4인 온라인 파티 난투</p>
+      <p class="t rv d2" style="margin-top:18px">마법사 넷이 서로를 기절시키고 날려 버리는 3인칭 난투. 5인 기획자 팀에서 UI/UX 기획을 맡아, 게임을 켜서 결과를 볼 때까지 유저가 거치는 <b>모든 화면을 설계</b>했습니다.</p>
+      <div class="rv d3" style="display:flex;gap:14px;margin-top:28px"><button class="btn sm" data-to="2">기획 의도 보기</button><a class="btn sm" href="#" style="background:#fff">UI 기획서</a></div></div>
+  </div></section>
+
+  <section class="st w-ramp2" data-name="공간과 사물로" data-c="#ff5c8d"><div class="in" style="grid-template-columns:1fr 1.3fr">
+    <div><p class="k rv">R.A.M.P, 몰입감</p><p class="h2 rv" style="margin-top:10px">안내는 글이 아니라<br>공간과 사물로</p>
+      <p class="t rv d2" style="margin-top:18px">멀티 세션에 들어가야 문이 열린다는 걸 알기 어려웠습니다. 여는 조건은 그대로 두고, <b>왜 잠겼는지를 문 자체가 말하게</b> 했습니다.</p>
+      <div class="rv d3" style="margin-top:24px"><p class="k" style="color:#fff">설문 "문을 열고 나가는 과정을 알기 쉬웠다"</p>
+        <div class="score"><span>M2</span><i style="--w:64.6%"></i><span>3.23</span></div><div class="score"><span>M3</span><i style="--w:78.6%;--c:#fff"></i><span>3.93</span></div></div></div>
+    <img class="shot tilt rv d2" style="transform:rotate(2deg)" src="../public/images/projects/ramp/door-after.webp" alt="">
+  </div></section>
+
+  <section class="st w-axis" data-name="AXIS7" data-c="#0b0b10"><div class="in" style="grid-template-columns:1.3fr 1fr">
+    <img class="shot rv" style="box-shadow:0 0 0 2px #37e6ff, 0 0 60px rgba(55,230,255,.25)" src="../public/images/projects/axis7/lane-space.webp" alt="">
+    <div><p class="k rv">2026.07 ~ 2026.08, NAN 2026 AI 해커톤</p><p class="h2 rv" style="margin-top:10px">AXIS7</p><p class="slog rv" style="margin-top:8px;font-size:26px;color:#37e6ff">7키 리듬게임</p>
+      <p class="t rv d2" style="margin-top:18px">6키 가운데에 스페이스바 레인을 더하고, 모바일 리듬게임의 슬라이드 노트를 키보드로 옮겼습니다. 2인 팀에서 <b>시스템 기획부터 개발, 웹 배포까지</b> 맡았습니다.</p>
+      <div class="rv d3" style="margin-top:28px"><button class="btn sm">기획 의도 보기</button></div></div>
+  </div></section>
+
+  <section class="st w-end" data-name="연락" data-c="#15171b"><div class="in" style="justify-items:start">
+    <p class="h2 rv">원성민</p><p class="slog rv d2">플레이어의 눈으로 찾고, 기획자의 언어로 완성합니다</p>
+    <div class="rv d3" style="display:flex;gap:26px;align-items:center"><a class="mail" style="font-size:26px" href="#">dnjstjdals0915@gmail.com</a><button class="btn sm" data-to="0">처음으로</button></div>
+  </div></section>
+</div>
+<div class="pager"><button class="btn sm" id="prev">이전</button><button class="btn sm" id="next">다음</button></div>
+<p class="note">N. 세계마다 다른 색 (시안). 휠, 방향키, 위쪽 막대로 이동</p>
+<script>
+const track = document.getElementById('track'), st = [...document.querySelectorAll('.st')], dots = document.getElementById('dots');
+st.forEach((s,i) => { const b = document.createElement('button'); b.dataset.to = i; b.innerHTML = `<i style="--c:${s.dataset.c}"></i>${s.dataset.name}`; dots.appendChild(b); });
+let cur = -1, tgt = 0;
+function mark(i){ if (i === cur) return; cur = i; st.forEach((s,k) => s.classList.toggle('here', k === i)); [...dots.children].forEach((b,k) => b.classList.toggle('on', k === i)); }
+const go = i => { tgt = Math.max(0, Math.min(st.length-1, i)); track.scrollTo({ left: tgt * innerWidth }); };
+track.addEventListener('scroll', () => mark(Math.round(track.scrollLeft / innerWidth)), { passive:true });
+let lock = 0; addEventListener('wheel', e => { e.preventDefault(); const n = Date.now(); if (n - lock < 650 || Math.abs(e.deltaY) < 8) return; lock = n; go(tgt + (e.deltaY > 0 ? 1 : -1)); }, { passive:false });
+addEventListener('keydown', e => { if (['ArrowRight','ArrowDown','PageDown'].includes(e.key)) { e.preventDefault(); go(tgt+1); } if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); go(tgt-1); } });
+document.addEventListener('click', e => { const t = e.target.closest('[data-to]'); if (t) go(+t.dataset.to); });
+document.getElementById('prev').onclick = () => go(tgt-1); document.getElementById('next').onclick = () => go(tgt+1);
+const h0 = +location.hash.slice(1) || 0; if (h0) { track.style.scrollBehavior = 'auto'; track.scrollLeft = h0 * innerWidth; tgt = h0; track.style.scrollBehavior = ''; }
+mark(h0);
+</script>
+<script src="switcher.js"></script></body></html>

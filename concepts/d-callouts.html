@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+/* D. 지시 표시: 게임 화면이 주인공. 화면 속 지점에 작은 표시를 찍고, 기획자의 말은 옆 목록에 짧게 */
+.in { position: absolute; left: 64px; right: 64px; }
+.name { font-size: 128px; font-weight: 600; color: var(--white); letter-spacing: -.04em; line-height: 1; }
+.slog { font-size: 34px; font-weight: 300; color: var(--white); line-height: 1.35; margin-top: 24px; }
+.h2 { font-size: 36px; font-weight: 600; color: var(--white); letter-spacing: -.02em; }
+.stage { position: absolute; }
+.m { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--white); color: var(--bg); font-size: 14px; font-weight: 700; display: grid; place-items: center; transform: translate(-50%, -50%); box-shadow: 0 0 0 4px rgba(20,23,29,.55); }
+.list { display: grid; gap: 0; }
+.list div { display: grid; grid-template-columns: 26px 1fr; gap: 16px; padding: 13px 0; border-top: 1px solid var(--line-soft); align-items: start; font-size: 15px; line-height: 1.5; }
+.list i { width: 26px; height: 26px; border-radius: 50%; background: var(--white); color: var(--bg); font-style: normal; font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+.list b { display: block; color: var(--white); font-weight: 600; font-size: 16px; }
+.list span { color: var(--sub); }
+</style></head><body>
+<div class="board-head"><b>D. 지시 표시</b> 게임 화면이 주인공입니다. 화면 속 지점에 작은 표시를 찍고, 기획자의 말은 옆에 짧게 붙입니다. 글이 적어 훑어보기 쉽습니다.</div>
+
+<div class="f">
+  <div class="hdr"><div class="me">원성민<span>게임 기획</span></div><nav><span class="on">홈</span><span>프로젝트</span><span>분석서</span><span>소개</span></nav></div>
+  <div class="in" style="top:170px;width:720px">
+    <p class="k">게임 기획</p><p class="name">원성민</p>
+    <p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+    <p style="font-size:18px;line-height:1.8;color:var(--sub);margin-top:24px">플레이어는 <strong>주체적으로 한 행동이 결과로 돌아올 때</strong> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p>
+    <div style="display:flex;gap:28px;align-items:center;margin-top:38px"><span class="btn">대표 작업 보기</span><span class="mail">dnjstjdals0915@gmail.com</span></div>
+  </div>
+  <div class="stage" style="left:880px;top:200px;width:656px">
+    <img class="shot" src="../public/images/projects/ramp/play-1r.webp">
+    <span class="m" style="left:51%;top:68%">1</span>
+  </div>
+  <div class="list" style="position:absolute;left:880px;top:600px;width:656px"><div><i>1</i><p><b>R.A.M.P</b><span>버는 순간의 점수는 크로스헤어 바로 아래</span></p></div></div>
+</div>
+
+<div class="f">
+  <div class="hdr"><div class="me">원성민<span>게임 기획</span></div><nav><span>홈</span><span class="on">프로젝트</span><span>분석서</span><span>소개</span></nav></div>
+  <div class="in" style="top:96px;display:flex;align-items:baseline;gap:20px"><p class="h2">적게 보여 주고, 자리로 읽히게</p><p class="k">R.A.M.P, 직관성</p></div>
+  <div class="stage" style="left:64px;top:176px;width:980px">
+    <img class="shot" src="../public/images/projects/ramp/play-1r.webp">
+    <span class="m" style="left:13%;top:14%">1</span>
+    <span class="m" style="left:50%;top:24%">2</span>
+    <span class="m" style="left:90%;top:17%">3</span>
+    <span class="m" style="left:58%;top:68%">4</span>
+    <span class="m" style="left:24%;top:88%">5</span>
+    <span class="m" style="left:82%;top:79%">6</span>
+  </div>
+  <div style="position:absolute;left:1092px;top:176px;width:444px">
+    <p style="font-size:17px;line-height:1.75;margin-bottom:20px">늘 보이는 정보는 꼭 필요한 것만 남기고, 나머지는 캐릭터와 연출로 보여 줍니다. <strong>자리만 보고도 누구의 일인지</strong> 알 수 있게 했습니다.</p>
+    <div class="list">
+      <div><i>1</i><p><b>왼쪽 위</b><span>모두의 순위인 점령 현황</span></p></div>
+      <div><i>2</i><p><b>위 가운데</b><span>남은 시간</span></p></div>
+      <div><i>3</i><p><b>오른쪽 위</b><span>나의 룬 코인</span></p></div>
+      <div><i>4</i><p><b>크로스헤어 아래</b><span>내가 버는 순간의 점수</span></p></div>
+      <div><i>5</i><p><b>왼쪽 아래</b><span>나의 상태: 기절 게이지, 날아간 횟수, 구르기 쿨타임</span></p></div>
+      <div><i>6</i><p><b>오른쪽 아래</b><span>나의 스킬</span></p></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:64px;top:766px;display:flex;gap:24px;align-items:center"><span class="btn ghost">크게 보기</span><span class="lnk">UI 기획서 원문 펼치기</span></div>
+  <p class="note">상세 의도 한 칸 = PDF 한 쪽</p>
+</div>
+<script src="switcher.js"></script></body></html>

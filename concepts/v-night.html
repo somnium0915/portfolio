@@ -1,0 +1,454 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V. 밤의 관람</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* V. 밤의 관람: 어두운 들판을 등불 하나로 걷는다. 길은 발자국으로만 은은하게. 관에 닿으면 잠시 뒤 들어가고, 관 안에는 프로젝트 목차마다 액자가 걸린다 */
+:root { --night:#121413; --ground:#191c1a; --line:#2c302d; --dim:#3b3f3b; --text:#e7e4dc; --sub:#8f938b; --light:#e8dcc2; }
+* { box-sizing:border-box; } html,body { margin:0; height:100%; overflow:hidden; background:var(--night); color:var(--text); font-family:Pretendard,sans-serif; }
+p { margin:0; } b { font-weight:700; }
+/* 누를 수 있는 것: 등불 색으로 채운 버튼, 또는 등불 색 밑줄 */
+.btn { display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 18px; border-radius:3px; border:0; background:var(--light); color:#161716; font:700 15px Pretendard,sans-serif; cursor:pointer; white-space:nowrap; text-decoration:none; }
+.btn.line { background:transparent; color:var(--light); box-shadow:inset 0 0 0 1.5px var(--light); }
+.btn.sm { height:34px; font-size:13px; padding:0 12px; }
+.btn:focus-visible, .link:focus-visible, #start:focus-visible { outline:2px solid var(--light); outline-offset:3px; }
+.link { background:none; border:0; font:600 14px Pretendard,sans-serif; color:var(--light); text-decoration:underline; text-underline-offset:4px; cursor:pointer; padding:6px 0; }
+.mail { color:var(--text); font-weight:700; text-decoration:underline; text-decoration-color:var(--light); text-decoration-thickness:1.5px; text-underline-offset:6px; }
+
+#view { position:fixed; inset:0; overflow:hidden; transition:opacity .5s; }
+body.inroom #view { opacity:0; pointer-events:none; }
+#world { position:absolute; left:0; top:0; width:5200px; height:4400px; transform-origin:0 0; will-change:transform; }
+#world > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+#dark { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.w { position:absolute; }
+
+.intro { width:720px; padding:10px 0 0 44px; border-left:2px solid var(--dim); }
+.intro .k { font-size:18px; color:var(--sub); font-weight:600; }
+.intro .name { font-size:116px; font-weight:800; letter-spacing:-.055em; line-height:.95; margin-top:12px; }
+.intro .slog { font-size:28px; font-weight:500; letter-spacing:-.02em; line-height:1.5; margin-top:24px; color:#cfccc3; }
+.intro .mail { display:inline-block; margin-top:30px; font-size:18px; }
+
+.word { font-size:56px; font-weight:800; letter-spacing:-.045em; white-space:nowrap; color:#d8d4ca; transform-origin:0 50%; }
+.word span { display:inline-block; clip-path:inset(0 100% 0 0); transition:clip-path 2s cubic-bezier(.3,0,.2,1); }
+.word.met span { clip-path:inset(0 0 0 0); }
+.scroll { width:330px; }
+.scroll .rod { height:14px; background:var(--dim); border-radius:7px; margin:0 -12px; position:relative; z-index:1; }
+.scroll .paper { height:0; overflow:hidden; background:#211f1b; border-left:1px solid var(--dim); border-right:1px solid var(--dim); transition:height 1.4s cubic-bezier(.3,0,.2,1); }
+.scroll.met .paper { height:196px; }
+.scroll .paper div { padding:22px 24px; font-size:19px; line-height:1.65; color:#d9d3c4; }
+.scroll .paper b { display:block; font-size:24px; margin-bottom:8px; color:var(--text); }
+.lanes { display:grid; grid-template-columns:1fr 1fr 1fr 1.5fr 1fr 1fr 1fr; background:#0c0d0c; border:1px solid var(--line); }
+.lanes > div { position:relative; overflow:hidden; border-left:1px solid #222523; }
+.lanes .nt { position:absolute; left:7px; right:7px; height:12px; top:-20px; background:#6f726c; border-radius:2px; animation:fall 2.8s linear infinite; }
+.lanes > div:nth-child(4) .nt { background:var(--light); }
+@keyframes fall { to { transform:translateY(1000px); } }
+.lanes .judge { position:absolute; left:0; right:0; height:4px; background:var(--light); opacity:.8; }
+.lanes .key { position:absolute; left:50%; transform:translateX(-50%); color:var(--sub); font-weight:700; font-size:20px; }
+.perfect { font-size:58px; font-weight:900; color:var(--light); opacity:0; transform:scale(.7); transition:opacity .25s, transform .4s cubic-bezier(.2,1.5,.4,1); text-align:center; z-index:2; letter-spacing:.02em; }
+.perfect small { display:block; font-size:21px; color:var(--text); font-weight:600; letter-spacing:0; }
+.perfect.met { opacity:1; transform:scale(1); }
+.note { width:340px; font-size:19px; line-height:1.65; color:#cfccc3; opacity:0; transform:translateY(14px); transition:opacity .8s, transform .8s; }
+.note.met { opacity:1; transform:none; }
+.note b { display:block; font-size:26px; letter-spacing:-.02em; margin-bottom:6px; color:var(--text); }
+.note .rows div { display:grid; grid-template-columns:1fr auto; padding:7px 0; border-top:1px solid var(--line); } .note .rows div span:last-child { font-weight:800; color:var(--light); }
+.doc { width:200px; background:#1c1f1d; border:1px solid var(--dim); padding:8px; transform-origin:50% 100%; transform:perspective(700px) rotateX(84deg) rotate(var(--r)); transition:transform .9s cubic-bezier(.2,1.3,.4,1); }
+.doc.met { transform:perspective(700px) rotateX(0) rotate(var(--r)); }
+.doc img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; opacity:.85; }
+.doc p { font-size:17px; font-weight:700; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pav { text-align:center; width:640px; pointer-events:none; }
+.pav h2 { margin:0; font-size:64px; font-weight:800; letter-spacing:-.045em; color:var(--text); }
+.pav p { font-size:21px; color:var(--sub); margin-top:8px; }
+.endcard { width:720px; padding:10px 0 0 44px; border-left:2px solid var(--dim); }
+.endcard .k { font-size:18px; color:var(--sub); font-weight:600; }
+.endcard .name { font-size:80px; font-weight:800; letter-spacing:-.05em; margin-top:8px; }
+.endcard .mail { display:inline-block; margin-top:16px; font-size:22px; }
+.endcard .btn { margin-top:28px; height:50px; font-size:17px; }
+
+/* 화면 고정 */
+#start { position:fixed; z-index:9; left:0; top:0; transform:translate(-50%,-50%); display:flex; align-items:center; gap:10px; height:50px; padding:0 22px; border-radius:25px; border:0; background:var(--light); color:#161716; font:700 17px Pretendard,sans-serif; box-shadow:0 0 30px rgba(232,220,194,.25); cursor:pointer; transition:opacity .5s, transform .5s; }
+#start.gone { opacity:0; transform:translate(-50%,-50%) scale(.7); pointer-events:none; }
+#ring { position:fixed; z-index:8; left:0; top:0; width:160px; height:160px; margin:-80px 0 0 -80px; border-radius:50%; border:1px dashed rgba(232,220,194,.18); pointer-events:none; opacity:0; transition:opacity .3s, border-color .2s; display:grid; place-items:center; }
+#ring span { position:absolute; top:-24px; font-size:13px; font-weight:600; color:var(--light); opacity:0; transition:opacity .2s; white-space:nowrap; }
+body.armed #ring { opacity:1; }
+#ring.stand { border:1px solid rgba(232,220,194,.55); } #ring.stand span { opacity:1; }
+#toast { position:fixed; z-index:9; left:50%; top:22px; transform:translate(-50%,-10px); background:rgba(25,28,26,.95); box-shadow:0 0 0 1px var(--line); color:var(--text); border-radius:4px; padding:12px 18px; font-size:15px; font-weight:700; line-height:1.5; text-align:center; opacity:0; transition:opacity .4s, transform .4s; pointer-events:none; }
+#toast span { display:block; font-size:13px; font-weight:500; color:var(--sub); }
+#toast.on { opacity:1; transform:translate(-50%,0); }
+#arrive { position:fixed; z-index:9; left:0; top:0; transform:translate(-50%,-100%); min-width:240px; padding:16px 20px 10px; background:rgba(25,28,26,.94); box-shadow:0 0 0 1px var(--line); border-radius:4px; display:none; }
+#arrive.on { display:block; }
+#arrive p { font-size:26px; font-weight:800; letter-spacing:-.03em; } #arrive small { display:block; font-size:13px; color:var(--sub); margin-top:2px; }
+#arrive .bar { height:2px; background:var(--line); margin:12px 0 4px; } #arrive .bar i { display:block; height:100%; width:0; background:var(--light); }
+#beacon { position:fixed; z-index:7; left:0; top:0; display:flex; align-items:center; gap:8px; transform:translate(-50%,-50%); font-size:14px; font-weight:600; color:var(--sub); pointer-events:none; transition:opacity .5s; white-space:nowrap; }
+#beacon i { width:8px; height:8px; border-radius:50%; background:var(--light); box-shadow:0 0 12px 3px rgba(232,220,194,.35); }
+#beacon svg { width:15px; height:15px; }
+
+/* 관 안: 어두운 벽, 액자마다 조명 */
+#room { position:fixed; inset:0; opacity:0; pointer-events:none; transition:opacity .6s .1s; background:#101211; overflow:hidden; }
+body.inroom #room { opacity:1; pointer-events:auto; }
+#strip { position:absolute; left:0; top:0; height:100%; transform-origin:0 0; will-change:transform; }
+.floor { position:absolute; left:-100vw; width:900vw; height:1px; background:var(--line); }
+.work { position:absolute; transition:opacity .35s; }
+.work::before { content:''; position:absolute; left:-20%; right:-20%; top:-45%; height:150%; background:radial-gradient(ellipse 50% 55% at 50% 30%, rgba(232,220,194,.10), transparent 70%); pointer-events:none; transition:opacity .4s; opacity:.55; }
+.work.here::before { opacity:1; }
+.work .frame { position:relative; border:1px solid var(--dim); background:#0b0c0b; padding:2.2%; }
+.work img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; }
+.work .type { aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:flex-end; padding:7%; background:#171a18; }
+.work .type b { font-size:clamp(22px,2.2vw,40px); letter-spacing:-.035em; line-height:1.2; }
+.work .type span { font-size:13px; color:var(--sub); margin-bottom:8px; }
+.work .tag { position:relative; margin-top:22px; display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:baseline; transition:opacity .3s; }
+.work .tag i { font-style:normal; font-size:12px; color:var(--sub); grid-row:span 2; border:1px solid var(--dim); border-radius:50%; width:26px; height:26px; display:grid; place-items:center; }
+.work .tag b { font-size:19px; letter-spacing:-.02em; } .work .tag span { font-size:13px; color:var(--sub); }
+.work .near { position:relative; height:2px; background:var(--line); margin-top:14px; overflow:hidden; } .work .near i { display:block; height:100%; width:0; background:var(--light); }
+.roomtitle { position:absolute; font-size:15px; color:var(--sub); font-weight:600; transition:opacity .3s; }
+.roomtitle b { display:block; font-size:46px; color:var(--text); letter-spacing:-.04em; font-weight:800; margin:4px 0 6px; }
+body.focus .work .tag { opacity:0; } body.focus .work:not(.on) { opacity:0; }
+body.focus .floor, body.focus .roomtitle { opacity:0; }
+.edge { position:fixed; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:.2; transition:opacity .15s; }
+.edge.l, .edge.r { top:0; bottom:0; width:15vw; }
+.edge.l { left:0; background:linear-gradient(90deg,rgba(232,220,194,.07),transparent); } .edge.r { right:0; background:linear-gradient(270deg,rgba(232,220,194,.07),transparent); }
+.edge.t { left:15vw; right:15vw; top:0; height:11vh; background:linear-gradient(180deg,rgba(232,220,194,.05),transparent); }
+.edge p { font-size:14px; font-weight:600; color:var(--light); display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.edge.t p { flex-direction:row; }
+.edge svg { width:30px; height:30px; }
+.edge .fill { width:80px; height:2px; background:var(--line); display:block; } .edge .fill i { display:block; height:100%; width:0; background:currentColor; }
+body.focus .edge.t { display:none; } body.focus .edge p { visibility:hidden; }
+.read { position:fixed; z-index:3; right:5vw; top:50%; width:33vw; transform:translate(30px,-50%); opacity:0; transition:opacity .45s, transform .45s; pointer-events:none; }
+body.focus .read { opacity:1; transform:translate(0,-50%); pointer-events:auto; }
+.read .k { font-size:14px; color:var(--sub); font-weight:600; }
+.read h2 { font-size:clamp(28px,2.6vw,44px); font-weight:800; letter-spacing:-.04em; line-height:1.2; margin:8px 0 16px; }
+.read .t { font-size:16px; line-height:1.85; color:#d3d0c7; }
+.read .rows div { display:grid; grid-template-columns:7.5em 1fr; gap:12px; padding:9px 0; border-top:1px solid var(--line); font-size:14px; } .read .rows div span:first-child { color:var(--sub); }
+.score { display:grid; grid-template-columns:34px 1fr 46px; gap:10px; align-items:center; font-size:14px; font-weight:700; margin-top:6px; }
+.score i { height:6px; background:var(--line); } .score i::after { content:''; display:block; height:100%; width:var(--w); background:var(--c,#6f726c); }
+.read .more { margin-top:22px; }
+.read .back { margin-top:18px; font-size:13px; color:var(--sub); }
+.where { position:fixed; z-index:5; left:22px; top:18px; display:flex; gap:12px; align-items:center; }
+.where p { font-size:14px; } .where p span { color:var(--sub); margin-left:8px; }
+.rhint { position:fixed; z-index:6; left:50%; bottom:84px; transform:translateX(-50%); background:rgba(25,28,26,.95); box-shadow:0 0 0 1px var(--line); border-radius:4px; padding:12px 18px; font-size:15px; font-weight:700; line-height:1.5; text-align:center; transition:opacity .4s; }
+.rhint span { display:block; font-size:13px; font-weight:500; color:var(--sub); }
+body:not(.inroom) .where, body:not(.inroom) .rhint, body:not(.inroom) .edge { display:none; }
+body.inroom #ring, body.inroom #arrive, body.inroom #beacon, body.inroom #start, body.inroom #toast { display:none; }
+
+/* 자세히 읽기 */
+#reader { position:fixed; inset:0; z-index:20; background:var(--night); overflow-y:auto; opacity:0; pointer-events:none; transform:translateY(20px); transition:opacity .35s, transform .35s; }
+body.reading #reader { opacity:1; pointer-events:auto; transform:none; }
+#reader header { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:18px; padding:14px 32px; background:rgba(18,20,19,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+#reader header p { font-size:15px; font-weight:600; color:var(--sub); }
+.rdwrap { display:grid; grid-template-columns:240px minmax(0,700px); gap:64px; justify-content:center; padding:48px 32px 140px; }
+.rdwrap nav { position:sticky; top:90px; align-self:start; }
+.rdwrap nav p { font-size:13px; color:var(--sub); font-weight:600; margin-bottom:10px; }
+.rdwrap nav ol { margin:0; padding-left:20px; font-size:14px; line-height:1.6; color:var(--sub); } .rdwrap nav li { margin-bottom:8px; }
+.rdwrap nav a { color:var(--sub); text-decoration:none; } .rdwrap nav a:hover, .rdwrap nav a.cur { color:var(--light); }
+#rdBody { font-size:17px; line-height:1.85; color:#d6d3ca; }
+#rdBody h2, #rdBody h3 { color:var(--text); scroll-margin-top:80px; }
+#rdBody h2 { font-size:34px; letter-spacing:-.035em; line-height:1.25; margin:64px 0 16px; padding-top:18px; border-top:1px solid var(--dim); }
+#rdBody h2:first-child { margin-top:0; }
+#rdBody h3 { font-size:23px; letter-spacing:-.02em; margin:44px 0 10px; } #rdBody h4 { font-size:19px; margin:28px 0 8px; }
+#rdBody h3.target, #rdBody h2.target { color:var(--light); }
+#rdBody p { margin:0 0 16px; } #rdBody ul, #rdBody ol { padding-left:22px; margin:0 0 16px; }
+#rdBody img { max-width:100%; display:block; border:1px solid var(--line); }
+#rdBody figure { margin:28px 0 20px; } #rdBody figcaption, #rdBody p.cap { font-size:14px; color:var(--sub); margin-top:8px; }
+#rdBody blockquote { margin:0 0 24px; padding:18px 22px; background:var(--ground); border-left:2px solid var(--dim); }
+#rdBody blockquote p, #rdBody blockquote ul { margin-bottom:6px; }
+#rdBody table { width:100%; border-collapse:collapse; margin:0 0 24px; font-size:15px; } #rdBody th, #rdBody td { text-align:left; padding:8px 10px; border-top:1px solid var(--line); vertical-align:top; } #rdBody th { color:var(--text); border-top:1px solid var(--dim); }
+#rdBody a { color:var(--text); text-decoration-color:var(--light); }
+#rdBody code { background:var(--ground); padding:1px 5px; border-radius:3px; font-size:.92em; }
+#rdBody hr { border:0; height:0; margin:8px 0; }
+#rdBody .figs, #rdBody .pair { display:grid; grid-template-columns:repeat(var(--cols,2),1fr); gap:14px; }
+#rdBody .figs figure { margin:0; }
+#rdBody .loading { color:var(--sub); }
+@media (max-width:900px){ .rdwrap { grid-template-columns:1fr; gap:24px; } .rdwrap nav { position:static; } .read { width:42vw; } }
+@media (prefers-reduced-motion:reduce){ #view,#room,.read,#reader,.word span,.scroll .paper,.doc,.note { transition:none; } .lanes .nt { animation:none; } }
+</style></head><body>
+
+<section id="view"><div id="world"><svg id="wsvg" viewBox="0 0 5200 4400"></svg></div><canvas id="dark"></canvas></section>
+<button id="start">걸어 보기</button>
+<div id="ring"><span>멈춤</span></div>
+<div id="toast">마우스 쪽으로 걸어갑니다<span>내 주변 원 안에 마우스를 두면 멈춰서 둘러볼 수 있습니다</span></div>
+<div id="arrive"><p id="aname"></p><small id="asub"></small><div class="bar"><i id="abar"></i></div><button class="link" id="apass">들어가지 않고 지나가기</button></div>
+<div id="beacon"><i></i><span id="bname"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="barrow"><path d="M5 12h13M12 6l6 6-6 6"/></svg></div>
+
+<section id="room"><div id="strip"></div></section>
+<div class="read" id="read"></div>
+<div class="edge l" id="el"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>이전 액자 쪽으로 걷기</p></div>
+<div class="edge r" id="er"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span id="ertxt">다음 액자 쪽으로 걷기</span><span class="fill"><i id="erf"></i></span></p></div>
+<div class="edge t" id="et"><p>여기 머물면 길로 나갑니다 <span class="fill"><i id="etf"></i></span></p></div>
+<div class="where"><p id="wtxt"></p><button class="btn sm line" id="tocor">다음 길로 나가기</button></div>
+<div class="rhint" id="rhint">마우스를 화면 오른쪽 끝으로 가져가 보세요<span>그쪽으로 걸어갑니다. 액자 앞에서 가운데로 돌아오면 멈춰서 다가갑니다</span></div>
+<section id="reader" aria-label="자세히 읽기">
+  <header><button class="btn sm line" id="rdClose">관으로 돌아가기</button><p id="rdTitle"></p></header>
+  <div class="rdwrap"><nav><p>목차</p><ol id="rdToc"></ol></nav><article id="rdBody"></article></div>
+</section>
+
+<script>
+const IMG = '../public/images/';
+const WW = 5200, WH = 4400, R = 400;
+const WAY = [[1300,1340],[1760,1200],[2260,1440],[2760,1270],[3350,1180],[3950,990],[4450,1170],[4680,1560],[4680,1900],[4680,2350],[4680,2860],[4470,3240],[3800,3300],[3200,3440],[2690,3190],[2160,3340],[1550,3150],[1120,3440],[960,3860]];
+const ANA = [
+  ['Big Walk', 'big-walk-월드-내-ui-설계-분석'], ['How to Fish', 'how-to-fish-상호작용-설계-분석'], ['몬길: STAR DIVE', '몬길-star-dive-ui-분석'],
+  ['신데리아', '신데리아-컨셉-전투-시스템-분석'], ['쿠키런 크럼블', '쿠키런-크럼블-분석'],
+];
+const HALLS = [
+  { id:'ramp', name:'R.A.M.P관', sub:'4인 온라인 파티 난투, UI/UX 기획', c:[3350,1180], md:'projects/trillion-ramp.md', works:[] },
+  { id:'axis', name:'AXIS7관', sub:'7키 리듬게임, 시스템 기획과 개발', c:[3800,3300], md:'projects/axis7.md', works:[] },
+  { id:'ana', name:'분석서관', sub:'출시된 게임을 뜯어 본 문서 5편', c:[1550,3150], works:[] },
+];
+const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+
+// ── md 읽기 ──
+const mdCache = {};
+const loadRaw = p => mdCache[p] || (mdCache[p] = fetch('../src/content/' + p).then(r => r.text()).then(t => t.replace(/\r\n/g, '\n').replaceAll('/portfolio/images/', IMG)));
+const fmOf = t => { const m = t.match(/^---\n([\s\S]*?)\n---\n/), o = {}; if (m) m[1].split('\n').forEach(l => { const k = l.match(/^(\w+):\s*(.*)$/); if (k) o[k[1]] = k[2].replace(/^['"]|['"]$/g, ''); }); return o; };
+const bodyOf = t => t.replace(/^---\n[\s\S]*?\n---\n/, '');
+const plain = s => s.replace(/<[^>]+>/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`>#|]/g, '').replace(/\s+/g, ' ').trim();
+function excerpt(sec){ const paras = sec.split(/\n\s*\n/).map(p => p.trim()).filter(p => p && !/^(#|\||<div|<figure|<img|!\[|-{3}|▲)/.test(p)).map(plain).filter(p => p.length > 25);
+  let t = paras[0] || ''; if (t.length > 230) { const cut = t.slice(0, 230); t = cut.slice(0, Math.max(cut.lastIndexOf('다.') + 2, 150)) + (cut.lastIndexOf('다.') > 120 ? '' : '…'); } return t; }
+const firstImg = sec => { const m = sec.match(/!\[[^\]]*\]\(([^)\s]+)\)/) || sec.match(/<img[^>]+src="([^"]+)"/); return m ? m[1] : null; };
+// 프로젝트 md → 목차마다 액자 하나. '의도를 구현한 방법'은 그 아래 소제목마다 하나씩
+function sectionsOf(body){
+  const L = body.split('\n'), secs = []; let cur = null, parent = '';
+  L.forEach(l => { const m = l.match(/^(#{2,3}) (.+)/);
+    if (m && m[1] === '##') { parent = m[2]; cur = { h:m[2], lv:2, parent:'', lines:[] }; secs.push(cur); return; }
+    if (m && m[1] === '###' && /구현한 방법/.test(parent)) { cur = { h:m[2], lv:3, parent, lines:[] }; secs.push(cur); return; }
+    if (cur) cur.lines.push(l); });
+  return secs.filter(s => !(s.lv === 2 && /구현한 방법/.test(s.h) && s.lines.join('').trim().length < 40)).map(s => ({ ...s, text:s.lines.join('\n') }));
+}
+async function buildWorks(){
+  for (const h of HALLS.filter(h => h.md)) {
+    const raw = await loadRaw(h.md), fm = fmOf(raw), body = bodyOf(raw);
+    h.cover = fm.cover ? fm.cover.replace('/portfolio/images/', IMG) : null;
+    h.works.push({ title:'개요', cap:fm.period || '', k:h.name, h:(fm.title || '').split(/—|-/).pop().trim() || h.name, t:fm.summary || '', img:h.cover,
+      x:`<div class="rows" style="margin-top:16px">${fm.role ? `<div><span>맡은 일</span><span>${fm.role}</span></div>` : ''}${fm.team ? `<div><span>팀</span><span>${fm.team}</span></div>` : ''}${fm.period ? `<div><span>기간</span><span>${fm.period}</span></div>` : ''}</div>` });
+    sectionsOf(body).forEach(s => h.works.push({ title:s.h, cap:s.parent || '', k:h.name + (s.parent ? ', ' + s.parent : ''), h:s.h, t:excerpt(s.text), img:firstImg(s.text), md:h.md, anchor:s.h }));
+  }
+  for (const [title, slug] of ANA) { const raw = await loadRaw('analyses/' + slug + '.md'), fm = fmOf(raw);
+    HALLS[2].works.push({ title, cap:(fm.tags || '').replace(/[\[\]"]/g, '').split(',')[0] || '분석서', k:'분석서', h:fm.title || title, t:fm.summary || '', img:IMG + 'notion/' + slug + '/img-1.' + (slug.startsWith('몬길') ? 'jpg' : 'png'), md:'analyses/' + slug + '.md', whole:true }); }
+}
+
+// ── md → HTML (자세히 읽기 화면) ──
+const inl = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/!\[[^\]]*\]\(([^)]+)\)/g, '<img src="$1" alt="">').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(])_([^_]+?)_(?=[\s).,]|$)/g, '$1<i>$2</i>');
+function mdHtml(md){
+  const out = [], L = md.split('\n'); let i = 0, hid = 0; const toc = [], heads = [], top = /^# /m.test(md) ? 1 : 2;
+  while (i < L.length) { const l = L[i]; let m;
+    if (!l.trim()) { i++; continue; }
+    if ((m = l.match(/^(#{1,3}) (.+)/))) { const lv = m[1].length, id = 'h' + hid++; heads.push([id, m[2]]); if (lv === top) toc.push([id, m[2]]); out.push(`<h${lv + (top === 1 ? 1 : 0)} id="${id}">${inl(m[2])}</h${lv + (top === 1 ? 1 : 0)}>`); i++; continue; }
+    if (/^-{3,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+    if (/^!\[/.test(l)) { out.push(`<figure>${inl(l.trim())}</figure>`); i++; continue; }
+    if (/^\s*</.test(l)) { const b = []; while (i < L.length && L[i].trim()) b.push(L[i++]); out.push(b.join('\n')); continue; }
+    if (/^>/.test(l)) { const b = []; while (i < L.length && /^>/.test(L[i])) b.push(L[i++].replace(/^>\s?/, '')); out.push(`<blockquote>${mdHtml(b.join('\n')).html}</blockquote>`); continue; }
+    if (/^\|/.test(l)) { const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(L[i++]); const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inl(c.trim()));
+      out.push(`<table>${rows.filter(r => !/^\|[\s:|-]+\|?$/.test(r.trim())).map((r, k) => `<tr>${cells(r).map(c => k ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</table>`); continue; }
+    if (/^\s*([-*]|\d+\.) /.test(l)) { const ord = /^\s*\d+\./.test(l), b = []; while (i < L.length) { if (/^\s*([-*]|\d+\.) /.test(L[i])) b.push(L[i++].replace(/^\s*([-*]|\d+\.) /, '')); else if (!L[i].trim() && i + 1 < L.length && /^\s*([-*]|\d+\.) /.test(L[i+1])) i++; else break; }
+      out.push(`<${ord ? 'ol' : 'ul'}>${b.map(x => `<li>${inl(x)}</li>`).join('')}</${ord ? 'ol' : 'ul'}>`); continue; }
+    const b = [L[i++].trim()]; while (i < L.length && L[i].trim() && !/^(#{1,3} |>|\||!\[|\s*<|\s*([-*]|\d+\.) |-{3,})/.test(L[i])) b.push(L[i++].trim());
+    const tx = b.join(' '); out.push(/^▲/.test(tx) ? `<p class="cap">${inl(tx.replace(/^▲\s*/, ''))}</p>` : `<p>${inl(tx)}</p>`);
+  }
+  return { html:out.join('\n'), toc, heads };
+}
+let readerOn = false;
+async function openDoc(w){
+  readerOn = true; document.body.classList.add('reading');
+  const rd = $('reader'); $('rdTitle').textContent = hall ? hall.name + (w.anchor ? ', ' + w.anchor : ', ' + w.h) : w.h; $('rdBody').innerHTML = '<p class="loading">불러오는 중</p>'; $('rdToc').innerHTML = ''; rd.scrollTop = 0;
+  const raw = await loadRaw(w.md).catch(() => null);
+  if (!raw) { $('rdBody').innerHTML = '<p class="loading">문서를 불러오지 못했습니다. 로컬 서버에서 열었는지 확인해 주세요.</p>'; return; }
+  const { html, toc, heads } = mdHtml(bodyOf(raw)); $('rdBody').innerHTML = html;
+  $('rdToc').innerHTML = toc.map(([id, t]) => `<li><a href="#${id}">${t.replace(/^\d+\.\s*/, '')}</a></li>`).join('');
+  $('rdToc').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior:'smooth', block:'start' }); });
+  if (w.anchor) { const hd = heads.find(x => x[1] === w.anchor); if (hd) { const t = $(hd[0]); t.classList.add('target'); requestAnimationFrame(() => rd.scrollTop = t.offsetTop - 70); } }
+}
+function closeDoc(){ readerOn = false; document.body.classList.remove('reading'); }
+
+// ── 곡선 길 ──
+const PTS = [];
+for (let i = 0; i < WAY.length - 1; i++) {
+  const p0 = WAY[Math.max(0, i-1)], p1 = WAY[i], p2 = WAY[i+1], p3 = WAY[Math.min(WAY.length-1, i+2)], n = Math.ceil(Math.hypot(p2[0]-p1[0], p2[1]-p1[1]) / 8);
+  for (let s = 0; s < n; s++) { const t = s / n, t2 = t*t, t3 = t2*t; PTS.push([0,1].map(k => .5 * (2*p1[k] + (-p0[k] + p2[k])*t + (2*p0[k] - 5*p1[k] + 4*p2[k] - p3[k])*t2 + (-p0[k] + 3*p1[k] - 3*p2[k] + p3[k])*t3))); }
+}
+PTS.push(WAY[WAY.length - 1]);
+const CUM = [0]; for (let i = 1; i < PTS.length; i++) CUM.push(CUM[i-1] + Math.hypot(PTS[i][0]-PTS[i-1][0], PTS[i][1]-PTS[i-1][1]));
+const TOTAL = CUM[CUM.length - 1];
+function at(u){ u = Math.max(0, Math.min(TOTAL - .01, u)); let lo = 0, hi = CUM.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (CUM[m] <= u) lo = m; else hi = m; }
+  const a = PTS[lo], b = PTS[hi], L = CUM[hi] - CUM[lo] || 1, t = (u - CUM[lo]) / L; return { x:a[0] + (b[0]-a[0])*t, y:a[1] + (b[1]-a[1])*t, tx:(b[0]-a[0])/L, ty:(b[1]-a[1])/L }; }
+function proj(p){ let best = 0, bd = 1e9; PTS.forEach((q, i) => { const d = (q[0]-p[0])**2 + (q[1]-p[1])**2; if (d < bd) { bd = d; best = CUM[i]; } }); return best; }
+HALLS.forEach(h => { let a = -1, b = -1; PTS.forEach((p, i) => { if (Math.hypot(p[0]-h.c[0], p[1]-h.c[1]) < R) { if (a < 0) a = i; b = i; } }); h.inU = CUM[a]; h.outU = CUM[b]; h.done = h.passed = false; });
+
+// ── 세계: 빈터(관)와 발자국만 ──
+const wsvg = $('wsvg'), world = $('world');
+HALLS.forEach(h => { el('circle', { cx:h.c[0], cy:h.c[1], r:R, fill:'var(--ground)', stroke:'var(--dim)', 'stroke-width':2 }, wsvg); });
+const STEPS = [];
+for (let u = 90, k = 0; u < TOTAL - 40; u += 70, k++) { const p = at(u), side = k % 2 ? 1 : -1, nx = -p.ty, ny = p.tx, ang = Math.atan2(p.ty, p.tx) * 180 / Math.PI, x = p.x + nx*20*side, y = p.y + ny*20*side;
+  STEPS.push({ u, e:el('ellipse', { cx:x, cy:y, rx:12, ry:6, transform:`rotate(${ang} ${x} ${y})`, fill:'#2a2e2b' }, wsvg), on:false }); }
+function put(cls, x, y, html, st = {}){ const d = document.createElement('div'); d.className = 'w ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px'; Object.assign(d.style, st); d.innerHTML = html; world.appendChild(d); return d; }
+const along = (u, off) => { const p = at(u); return [p.x - p.ty * off, p.y + p.tx * off, Math.atan2(p.ty, p.tx) * 180 / Math.PI]; };
+put('intro', 480, 1110, `<p class="k">게임 기획</p><p class="name">원성민</p><p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p><a class="mail" href="#">dnjstjdals0915@gmail.com</a>`);
+const MEET = [], meet = (node, u) => { MEET.push({ node, u }); return node; };
+{ const u1 = proj([1700,1210]), [x, y, a] = along(u1, -150); meet(put('word', x, y, '<span>플레이어의 눈으로 찾고,</span>', { transform:`translate(-20%,-50%) rotate(${a}deg)` }), u1 - 260); }
+{ const u2 = proj([2300,1430]), [x, y, a] = along(u2, 150); meet(put('word', x, y, '<span>기획자의 언어로 완성합니다</span>', { transform:`translate(-35%,-50%) rotate(${a}deg)` }), u2 - 300); }
+{ const u3 = proj([2560,1360]), [x, y] = along(u3, -330); meet(put('scroll', x - 165, y - 120, `<div class="rod"></div><div class="paper"><div><b>안내는 가는 길에</b>R.A.M.P 수련장에서는 화면에 힌트를 띄우는 대신 가는 길에 두루마리를 세웠습니다.</div></div><div class="rod"></div>`), u3 - 380); }
+HALLS.forEach(h => put('pav', h.c[0] - 320, h.c[1] - 70, `<h2>${h.name}</h2><p>${h.sub}</p>`));
+const KEYS = ['S','D','F','Space','K','L',';'], LX = 4680 - 150, LY = 1880;
+put('lanes', LX, LY, KEYS.map((k, i) => `<div>${[0,1,2].map(j => `<span class="nt" style="animation-delay:${-(((i*7 + j*11) % 13) / 13 * 2.8).toFixed(2)}s"></span>`).join('')}<span class="judge" style="top:820px"></span><span class="key" style="top:846px">${k}</span></div>`).join(''), { width:'300px', height:'920px' });
+meet(put('perfect', LX, LY + 650, 'PERFECT<small>±42ms</small>', { width:'300px' }), proj([4680, LY + 820]));
+meet(put('note', LX - 60, LY + 60, `<b>같은 열, 같은 손</b>슬라이드는 손가락을 미끄러뜨리는 맛이 핵심입니다. 키보드에서는 S D F, K L ; 처럼 같은 손이 미끄러지는 자리에 두고, 가운데는 스페이스바 하나로 정했습니다.`, { transform:'translateX(-100%)' }), proj([4680, LY]) - 250);
+meet(put('note', LX - 60, LY + 560, `<b>정직한 판정</b><div class="rows"><div><span>Perfect</span><span>±42ms</span></div><div><span>롱노트 끝</span><span>±70ms</span></div><div><span>숨긴 보정</span><span>0ms</span></div></div>`, { transform:'translateX(-100%)' }), proj([4680, LY + 500]));
+ANA.forEach(([title, slug], i) => { const u = HALLS[1].outU + 220 + i * (HALLS[2].inU - HALLS[1].outU - 440) / 4, [x, y] = along(u, i % 2 ? 175 : -175);
+  meet(put('doc', x - 100, y - (i % 2 ? 40 : 200), `<img src="${IMG}notion/${slug}/img-1.${slug.startsWith('몬길') ? 'jpg' : 'png'}" alt=""><p>${title}</p>`, { '--r':(i % 2 ? 4 : -3) + 'deg' }), u - 200); });
+const endP = at(TOTAL);
+put('endcard', endP.x - 360, endP.y + 90, `<p class="k">관람 끝</p><p class="name">원성민</p><a class="mail" href="#">dnjstjdals0915@gmail.com</a><br><button class="btn" id="again">처음으로</button>`);
+const topL = el('svg', { viewBox:`0 0 ${WW} ${WH}`, style:'pointer-events:none' }); world.appendChild(topL);
+const me = el('circle', { r:11, fill:'var(--light)' }, topL);
+
+// ── 어둠: 등불이 비추는 곳과 지나온 곳만 보인다 ──
+const dark = $('dark'), dx = dark.getContext('2d'); let DPR = 1;
+function sizeDark(){ DPR = Math.min(2, devicePixelRatio || 1); dark.width = innerWidth * DPR; dark.height = innerHeight * DPR; }
+sizeDark();
+const SEEN = [[820, 1360, 820, .95]];
+function drawDark(s, cam, p){
+  dx.setTransform(DPR, 0, 0, DPR, 0, 0); dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, innerWidth, innerHeight);
+  dx.fillStyle = 'rgba(9,10,9,.93)'; dx.fillRect(0, 0, innerWidth, innerHeight);
+  dx.globalCompositeOperation = 'destination-out';
+  const hole = (wx, wy, wr, a) => { const x = innerWidth/2 + (wx - cam.x)*s, y = innerHeight/2 + (wy - cam.y)*s, r = wr * s;
+    if (x < -r || y < -r || x > innerWidth + r || y > innerHeight + r) return;
+    const g = dx.createRadialGradient(x, y, r * .35, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); dx.fillStyle = g; dx.beginPath(); dx.arc(x, y, r, 0, 7); dx.fill(); };
+  SEEN.forEach(q => hole(q[0], q[1], q[2], q[3] || .55)); hole(p.x, p.y, 600, 1);
+  // 등불의 온기
+  dx.globalCompositeOperation = 'source-over';
+  const x = innerWidth/2 + (p.x - cam.x)*s, y = innerHeight/2 + (p.y - cam.y)*s, g = dx.createRadialGradient(x, y, 0, x, y, 340 * s);
+  g.addColorStop(0, 'rgba(232,220,194,.10)'); g.addColorStop(1, 'rgba(232,220,194,0)'); dx.fillStyle = g; dx.fillRect(0, 0, innerWidth, innerHeight);
+}
+
+// ── 걷기 ──
+const vw = () => innerWidth, vh = () => innerHeight, scale = () => Math.max(.55, Math.min(vw() / 1300, vh() / 760));
+const DZ = 80, WAIT = 1.6;
+let u = 0, vel = 0, maxU = 0, cam = null, mpos = null, armed = false, keyDir = 0, jump = null, lastSeen = -999, lastT = 0, toastT = 0, waitT = 0, zm = 1, entering = null;
+const startB = $('start'), ring = $('ring');
+function arm(){ if (armed) return; armed = true; document.body.classList.add('armed'); startB.classList.add('gone'); $('toast').classList.add('on'); toastT = 4.5; }
+function gateAhead(){ for (const h of HALLS) if (!h.done && !h.passed && h.inU >= u - 1) return h; return null; }
+function lowBound(){ let lo = 0; HALLS.forEach(h => { if (h.done) lo = Math.max(lo, h.outU); }); return lo; }
+const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+function walkFrame(dt){
+  const s = scale() * zm, g = gateAhead(), limit = g ? g.inU : TOTAL, p0 = at(u);
+  if (!cam) cam = { x:p0.x - 240, y:p0.y };
+  const meX = vw()/2 + (p0.x - cam.x) * s, meY = vh()/2 + (p0.y - cam.y) * s;
+  let target = keyDir * 420, standing = false;
+  if (armed && mpos && !jump && !entering) { const ddx = mpos[0] - meX, ddy = mpos[1] - meY, d = Math.hypot(ddx, ddy);
+    if (d < DZ) standing = true;
+    else { const al = (ddx * p0.tx + ddy * p0.ty) / d, k = smooth((d - DZ) / (Math.min(vw(), vh()) * .34)); if (Math.abs(al) > .3) target = Math.sign(al) * Math.pow(Math.abs(al), .7) * k * 440; } }
+  vel += (target - vel) * Math.min(1, dt * (Math.abs(target) > Math.abs(vel) ? 2.2 : 4.5));
+  if (jump != null) { u += (jump - u) * Math.min(1, dt * 2.5); if (Math.abs(jump - u) < 2) { u = jump; jump = null; } } else u += vel * dt;
+  u = Math.max(lowBound(), Math.min(limit, u)); if ((u >= limit - .5 && vel > 0) || (u <= lowBound() + .5 && vel < 0)) vel *= .3;
+  maxU = Math.max(maxU, u);
+  const p = at(u);
+  if (u - lastSeen > 110) { SEEN.push([p.x, p.y, 600]); lastSeen = u; }
+  MEET.forEach(m => { if (maxU >= m.u) m.node.classList.add('met'); });
+  // 발자국: 앞은 거의 안 보이고, 지나온 것만 은은하게
+  STEPS.forEach(st => { const on = st.u <= maxU; if (on !== st.on) { st.on = on; st.e.setAttribute('fill', on ? '#5d615b' : '#2a2e2b'); } });
+  const lead = vel * .45;
+  const tgt = maxU < 1 ? { x:p.x - 240, y:p.y } : entering ? { x:entering.h.c[0], y:entering.h.c[1] } : { x:p.x + p.tx * lead, y:p.y + p.ty * lead };
+  cam.x += (tgt.x - cam.x) * Math.min(1, dt * (entering ? 4 : 2.2)); cam.y += (tgt.y - cam.y) * Math.min(1, dt * (entering ? 4 : 2.2));
+  world.style.transform = `translate(${vw()/2 - cam.x*s}px, ${vh()/2 - cam.y*s}px) scale(${s})`;
+  drawDark(s, cam, p);
+  me.setAttribute('cx', p.x); me.setAttribute('cy', p.y);
+  const sx = vw()/2 + (p.x - cam.x) * s, sy = vh()/2 + (p.y - cam.y) * s;
+  ring.style.left = sx + 'px'; ring.style.top = sy + 'px'; ring.classList.toggle('stand', standing);
+  if (!armed) { const b = at(220); startB.style.left = (vw()/2 + (b.x - cam.x) * s) + 'px'; startB.style.top = (vh()/2 + (b.y - cam.y) * s) + 'px'; }
+  // 관에 닿으면 잠시 기다렸다가 저절로 들어간다. 뒤로 물러나면 취소
+  const atGate = g && u >= g.inU - 2 && !entering, ar = $('arrive');
+  waitT = atGate ? waitT + dt : 0; ar.classList.toggle('on', !!atGate);
+  if (atGate) { $('aname').textContent = g.name; $('asub').textContent = `${g.works.length}점, 잠시 뒤 들어갑니다`; $('abar').style.width = Math.min(1, waitT / WAIT) * 100 + '%'; ar.style.left = sx + 'px'; ar.style.top = (sy - 60) + 'px';
+    if (waitT >= WAIT) { waitT = 0; entering = { h:g, t:0 }; } }
+  if (entering) { entering.t = Math.min(1, entering.t + dt / .8); const e = entering.t < .5 ? 2*entering.t*entering.t : 1 - Math.pow(-2*entering.t + 2, 2) / 2; zm = 1 + 1.8 * e;
+    if (entering.t >= .6 && !hall) enterRoom(HALLS.indexOf(entering.h)); }
+  const nh = HALLS.find(h => !h.done && !h.passed && h.inU > u - 1), bc = $('beacon');
+  if (nh && !atGate && !entering) { let bx = vw()/2 + (nh.c[0] - cam.x) * s, by = vh()/2 + (nh.c[1] - cam.y) * s; const off = bx < 0 || by < 0 || bx > vw() || by > vh();
+    const ang = Math.atan2(by - sy, bx - sx); bx = Math.max(110, Math.min(vw() - 110, bx)); by = Math.max(70, Math.min(vh() - 90, by));
+    bc.style.left = bx + 'px'; bc.style.top = by + 'px'; bc.style.opacity = off ? .9 : 0; $('bname').textContent = nh.name; $('barrow').style.transform = `rotate(${ang}rad)`; }
+  else bc.style.opacity = 0;
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
+}
+
+// ── 관 안 ──
+const strip = $('strip'), read = $('read');
+let hall = null, camX = 0, k = 1, focus = -1, mouse = null, armedR = null, still = 0, topWait = 0, outWait = 0, walked = 0, ax = null, ay = null;
+const slot = () => innerWidth * .5, fw = () => innerWidth * .34;
+function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; still = topWait = outWait = 0; mouse = null; armedR = null; ax = ay = null;
+  document.body.classList.remove('focus'); build(); document.body.classList.add('inroom'); }
+function leave(){ if (!hall) return; hall.done = true; entering = null; zm = 1; u = hall.outU + 4; maxU = Math.max(maxU, u); const p = at(u); cam = { x:p.x, y:p.y }; SEEN.push([hall.c[0], hall.c[1], 700]);
+  document.body.classList.remove('inroom', 'focus'); focus = -1; hall = null; }
+function build(){
+  const S = slot(), W = fw(), tp = innerHeight * .22;
+  strip.innerHTML = `<div class="floor" style="top:${innerHeight*.86}px"></div>
+    <div class="roomtitle" style="left:${-S*.95}px;top:${tp}px">지금 보는 곳<b>${hall.name}</b>${hall.sub}<br>액자 ${hall.works.length}점</div>` +
+    hall.works.map((w, i) => `<div class="work" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame">${w.img ? `<img src="${w.img}" alt="" loading="lazy">` : `<div class="type"><span>${w.cap || hall.name}</span><b>${w.title}</b></div>`}</div>
+      <div class="tag"><i>${i+1}</i><b>${w.title}</b><span>${w.cap}</span></div><div class="near"><i></i></div></div>`).join('');
+}
+function showRead(i){ const w = hall.works[i];
+  read.innerHTML = `<p class="k">${w.k}</p><h2>${w.h}</h2><p class="t">${w.t}</p>${w.x || ''}` +
+    (w.md ? `<p class="more"><button class="link" id="openDoc">${w.whole ? '이 분석서 읽기' : '이 부분 자세히 읽기'}</button></p>` : '') +
+    `<p class="back">가장자리로 가면 뒤로 물러나 다음 액자로 걷습니다</p>`;
+  if (w.md) $('openDoc').onclick = () => openDoc(w);
+}
+function unfocus(){ focus = -1; document.body.classList.remove('focus'); }
+function inRoom(dt){
+  const S = slot(), last = hall.works.length - 1, max = last * S, W = vw(), H = vh(), EDGE = W * .15;
+  let edgeL = 0, edgeR = 0, inTop = false;
+  if (mouse) { const [mx, my] = mouse; if (mx < EDGE) edgeL = 1 - mx / EDGE; else if (mx > W - EDGE) edgeR = 1 - (W - mx) / EDGE; inTop = my < H * .11 && !edgeL && !edgeR && focus < 0; }
+  let v = edgeR - edgeL; v = Math.sign(v) * Math.pow(Math.abs(v), 1.3) * S * 1.6;
+  if (v && focus >= 0) unfocus();
+  camX = Math.max(-S * .6, Math.min(max + S * .6, camX + v * dt)); walked += Math.abs(v * dt);
+  const ni = Math.max(0, Math.min(last, Math.round(camX / S))), target = ni * S;
+  if (!v) camX += (target - camX) * Math.min(1, dt * 5);
+  const centered = Math.abs(camX - target) < 6 && !v && mouse && !inTop;
+  still = centered && focus < 0 ? still + dt : 0;
+  strip.querySelectorAll('.work').forEach((w, i) => { w.classList.toggle('on', i === focus); w.classList.toggle('here', i === ni); });
+  strip.querySelectorAll('.work .near i').forEach((b, i) => b.style.width = (i === ni ? Math.min(1, still / .9) * 100 : 0) + '%');
+  if (still >= .9) { focus = ni; showRead(ni); document.body.classList.add('focus'); still = 0; }
+  const atLast = camX > max + S * .4; $('ertxt').textContent = ni === last ? '다음 길로 나가기' : '다음 액자 쪽으로 걷기';
+  outWait = atLast && edgeR > 0 ? outWait + dt : 0; $('erf').style.width = Math.min(1, outWait / .6) * 100 + '%';
+  if (outWait >= .6) { leave(); return; }
+  topWait = inTop ? topWait + dt : 0; $('etf').style.width = Math.min(1, topWait / .8) * 100 + '%';
+  if (topWait >= .8) { leave(); return; }
+  const tk = focus >= 0 ? 1.4 : 1; k += (tk - k) * Math.min(1, dt * 6);
+  const fy = H * .22 + fw() * 9/16 / 2, tx = focus >= 0 ? W * .3 : W / 2, ty = focus >= 0 ? H * .5 : fy;
+  ax = ax == null ? tx : ax + (tx - ax) * Math.min(1, dt * 6); ay = ay == null ? ty : ay + (ty - ay) * Math.min(1, dt * 6);
+  strip.style.transform = `translate(${ax - camX * k}px, ${ay - fy * k}px) scale(${k})`;
+  $('el').style.opacity = camX <= -S*.5 ? .05 : .2 + edgeL * .8; $('er').style.opacity = .2 + edgeR * .8;
+  $('et').style.opacity = inTop ? 1 : .35;
+  $('wtxt').innerHTML = `<b>${hall.name}</b><span>${ni + 1} / ${hall.works.length}${focus >= 0 ? ', 가까이 보는 중' : ''}</span>`;
+  $('rhint').style.opacity = walked > S * .8 ? 0 : 1;
+}
+
+// ── 입력 ──
+addEventListener('mousemove', e => {
+  mpos = [e.clientX, e.clientY];
+  if (hall && !mouse) { if (!armedR) { armedR = [e.clientX, e.clientY]; return; } if (Math.hypot(e.clientX - armedR[0], e.clientY - armedR[1]) < 30) return; }
+  armedR = null; mouse = [e.clientX, e.clientY];
+});
+document.addEventListener('mouseleave', () => { mpos = null; mouse = null; });
+startB.addEventListener('mouseenter', arm); startB.addEventListener('click', arm);
+$('apass').onclick = () => { const g = gateAhead(); if (g) { g.passed = true; waitT = 0; SEEN.push([g.c[0], g.c[1], 700]); } };
+$('tocor').onclick = leave; $('rdClose').onclick = closeDoc;
+world.addEventListener('click', e => { if (e.target.id === 'again') { HALLS.forEach(h => { h.done = h.passed = false; }); jump = .01; } });
+addEventListener('keydown', e => {
+  if (readerOn) { if (e.key === 'Escape') closeDoc(); return; }
+  if (hall) {
+    if (e.key === 'Escape') focus >= 0 ? unfocus() : leave();
+    if (e.key === 'Enter' && focus < 0) { focus = Math.round(camX / slot()); showRead(focus); document.body.classList.add('focus'); }
+    if (e.key === 'ArrowRight') { unfocus(); camX = Math.min((hall.works.length-1)*slot(), Math.round(camX/slot()+1)*slot()); }
+    if (e.key === 'ArrowLeft') { unfocus(); camX = Math.max(0, Math.round(camX/slot()-1)*slot()); }
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { keyDir = 1; arm(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') keyDir = -1;
+});
+addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) keyDir = 0; });
+addEventListener('resize', () => { sizeDark(); if (hall) build(); });
+
+function frame(t){
+  const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
+  if (readerOn) {} else if (hall) { inRoom(dt); if (entering) { entering.t += dt / .8; if (entering.t >= 1) entering = null; } } else walkFrame(dt);
+  requestAnimationFrame(frame);
+}
+buildWorks().catch(e => console.error(e)).finally(() => requestAnimationFrame(frame));
+</script>
+<script src="switcher.js"></script>
+</body></html>

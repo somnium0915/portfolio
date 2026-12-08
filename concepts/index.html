@@ -1,0 +1,47 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포트폴리오 시안 모음</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+* { box-sizing:border-box; } body { margin:0; background:#f3f4f6; color:#15171b; font-family:Pretendard,sans-serif; padding:48px 56px 96px; }
+h1 { margin:0; font-size:34px; letter-spacing:-.03em; } p { margin:0; }
+h2 { font-size:18px; margin:44px 0 16px; color:#555b66; font-weight:600; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+a.card { display:block; background:#fff; border-radius:10px; overflow:hidden; color:inherit; text-decoration:none; box-shadow:0 1px 2px rgba(0,0,0,.06); transition:transform .15s, box-shadow .15s; }
+a.card:hover, a.card:focus-visible { transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,0,0,.12); outline:none; }
+.th { aspect-ratio:16/9; background:#1c1f26 center top / cover no-repeat; display:grid; place-items:center; color:#8a909b; font-size:14px; }
+.tx { padding:14px 16px 16px; } .tx b { font-size:17px; } .tx span { display:block; color:#6b717c; font-size:14px; line-height:1.55; margin-top:4px; }
+</style></head><body>
+<h1>포트폴리오 시안 모음</h1>
+<p style="color:#6b717c;margin-top:8px">카드를 누르면 시안이 열립니다. 각 시안 아래 가운데 막대로 이전, 다음, 전체 목록을 오갈 수 있습니다.</p>
+<h2>최근: 색과 재료부터 새로 잡은 시안 (직접 눌러 보기)</h2>
+<div class="grid" id="g3"></div>
+<h2>움직이는 시안 (어두운 바탕)</h2>
+<div class="grid" id="g2"></div>
+<h2>정지 화면 시안</h2>
+<div class="grid" id="g1"></div>
+<script>
+const groups = {
+  g3: [['w-final','W 확정본 (고정)','이대로 가기로 한 W를 따로 저장한 것. 이후 수정은 W에만 하고 이 파일은 건드리지 않음','w-final.png'],
+    ['w-gallery','W. 낮은 조도의 미술관','길가 흰 벽에 기획 철학과 일하는 방식, 관 안은 흰 벽에 레일 조명. 근거가 된 액자에 표시','w-gallery.png'],
+    ['v-night','V. 밤의 관람','어두운 들판을 등불로 걷고, 관에 닿으면 잠시 뒤 들어감. 관 안에는 프로젝트 목차마다 액자','v-night.png'],
+    ['u-terrain','U. 안개 낀 지형','등고선과 발자국이 길을 암시하고 걸은 만큼 안개가 걷힘. 마우스 쪽으로 걷고 내 주변 원 안에서 멈춤','u-terrain.png'],
+    ['t-route','T. 한 줄 동선','소개에서 출구까지 길은 하나. 앞으로 버튼에 올려 두면 걷고, 길 위의 장치들을 마주치며 관을 차례로 지남','t-route.png'],
+    ['s-walk','S. 길 따라 관람','가운데 소개에서 뻗은 길 위에 마우스를 두면 화면이 따라가고, 관에 닿으면 들어가 R처럼 관람','s-walk.png'],
+    ['r-gallery','R. 미술관 관람','평면도에서 관을 골라 들어가고, 화면 가장자리로 가면 걷고, 작품 앞에 멈추면 다가가 읽음','r-gallery.png'],
+    ['q-attach','Q. 손에 붙은 동선','점을 잡으면 마우스에 붙어 복도 위로만 움직이고, 방에 닿으면 그 방이 화면 가득 열림','q-attach.png'],
+       ['p-loop','P. 순환 통로','마우스가 길 위의 점이 되어 한 방향 전시 동선을 걷고, 방에 들어서면 그 방이 꽉 차게 확대됨','p-loop.png'],
+       ['o-route','O. 동선 따라 걷기','평면도 위 복도를 마우스로 걷고, 복도 끝 방에 닿으면 그 페이지가 열림','o-route.png'],
+       ['k-mat','K. 커팅 매트','초록 매트 위 폼보드와 트레이싱지. 빨간 손잡이를 끌면 기획자가 그린 자리가 드러남','k-mat.png'],
+       ['m-type','M. 활자','흰 종이에 큰 명조. 작업 줄에 마우스를 올리면 화면이 따라 나옴','m-type.png'],
+       ['n-worlds','N. 세계마다 다른 색','판을 넘길 때마다 그 게임의 색으로 바뀜. 누르는 것은 늘 노란 게임 버튼','n-worlds-1.png']],
+  g2: [['h-lens','H. 기획자의 렌즈','렌즈 안에서만 기획자가 정한 HUD 자리가 보임','h-lens.png'],
+       ['i-map','I. 갈래 지도','사이트 전체가 동선도. 고른 지점으로 화면이 날아감','i-map.png'],
+       ['j-stages','J. 가로 스테이지','16:9 판이 옆으로 넘어감. 판 하나 = PDF 한 쪽','j-stages.png']],
+  g1: [['e-decision','E. 판단표','비교한 안, 고른 안, 결과를 한 줄로','e-decision.png'],['f-path','F. 동선','가는 선이 막힌 곳에서 결과까지','f-path.png'],['g-hud','G. HUD 문법','네 귀퉁이의 뜻이 모든 화면에서 같음','g-hud.png'],
+       ['a-columns','A. 기둥격자','12칸 기둥선 위에 배치','a-columns.png'],['b-section','B. 단면선','선 위는 플레이어, 선 아래는 기획자','b-section.png'],['c-titleblock','C. 표제란','모든 화면이 도면 한 장','c-titleblock.png'],['d-callouts','D. 지시 표시','화면 속 번호와 옆 목록','d-callouts.png']],
+};
+for (const [id, items] of Object.entries(groups))
+  document.getElementById(id).innerHTML = items.map(([f,t,s,img]) => `<a class="card" href="${f}.html"><div class="th" style="${img ? `background-image:url('${img}')` : ''}">${img ? '' : '눌러서 보기'}</div><div class="tx"><b>${t}</b><span>${s}</span></div></a>`).join('');
+</script>
+<script src="switcher.js"></script>
+</body></html>

@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+/* E. 판단표: 밝은 종이. 의도마다 "비교한 안 → 고른 안 → 결과"를 한 줄로. 고르지 않은 안도 지우지 않고 흐리게 남긴다 */
+.f { --bg:#eceff3; --surface:#ffffff; --line:#cdd3dc; --line-soft:#dde1e8; --white:#121822; --text:#2a3240; --sub:#5b6575; --faint:#7d8696; --blue:#2c5ea8; --act:#e39a2e; --act-ink:#1a1306; background:var(--bg); color:var(--text); }
+.f strong { color:var(--white); }
+.f .hdr { background:var(--bg); }
+.in { position:absolute; left:64px; right:64px; }
+.name { font-size:112px; font-weight:700; color:var(--white); letter-spacing:-.045em; line-height:1; }
+.slog { font-size:32px; font-weight:400; color:var(--white); line-height:1.4; margin-top:22px; }
+.h2 { font-size:38px; font-weight:700; color:var(--white); letter-spacing:-.025em; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:6px; }
+/* 판단 줄 */
+.opts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.opt { border:1px dashed #b6bdc8; border-radius:6px; padding:14px 16px; color:var(--faint); font-size:16px; }
+.opt small { display:block; font-size:13px; margin-bottom:4px; }
+.opt.pick { border:2px solid var(--white); color:var(--white); background:var(--surface); font-weight:600; }
+.opt.pick small { color:var(--blue); font-weight:500; }
+.step { font-size:14px; color:var(--blue); margin-bottom:10px; font-weight:500; }
+.bar { height:10px; background:#d9dee6; border-radius:5px; position:relative; }
+.bar i { position:absolute; inset:0 auto 0 0; background:var(--white); border-radius:5px; }
+.proj { display:grid; grid-template-columns:240px 1fr; gap:22px; padding:18px; align-items:center; }
+.proj img { width:240px; aspect-ratio:16/9; object-fit:cover; border-radius:4px; display:block; }
+.proj b { display:block; color:var(--white); font-size:20px; font-weight:700; }
+.proj span { font-size:15px; color:var(--sub); line-height:1.55; display:block; margin-top:4px; }
+</style></head><body>
+<div class="board-head"><b>E. 판단표</b> 밝은 종이. 의도마다 비교한 안, 고른 안, 결과를 한 줄로 놓습니다. 고르지 않은 안도 흐리게 남겨 "여러 경우를 따져 보고 골랐다"가 그림으로 보입니다. 인쇄에도 강합니다.</div>
+
+<div class="f">
+  <div class="hdr"><div class="me">원성민<span>게임 기획</span></div><nav><span class="on">홈</span><span>프로젝트</span><span>분석서</span><span>소개</span></nav></div>
+  <div class="in" style="top:205px;width:700px">
+    <p class="k">게임 기획</p>
+    <p class="name" style="margin-top:10px">원성민</p>
+    <p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+    <p style="font-size:18px;line-height:1.8;color:var(--sub);margin-top:22px">플레이어는 <strong>주체적으로 한 행동이 결과로 돌아올 때</strong> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p>
+    <div style="display:flex;gap:28px;align-items:center;margin-top:36px"><span class="btn">대표 작업 보기</span><span class="mail">dnjstjdals0915@gmail.com</span></div>
+  </div>
+  <div style="position:absolute;left:860px;right:64px;top:225px;display:grid;gap:16px">
+    <p class="k">대표 작업</p>
+    <div class="card proj"><img src="../public/images/projects/ramp/play-1r.webp"><div><b>R.A.M.P</b><span>4인 온라인 파티 난투. UI/UX 기획, 플레이테스트 3회</span><span class="lnk" style="font-size:15px;margin-top:10px;display:inline-block">자세히 보기</span></div></div>
+    <div class="card proj"><img src="../public/images/projects/axis7/lane-space.webp"><div><b>AXIS7</b><span>7키 리듬게임. 시스템 기획, 개발, 웹 배포</span><span class="lnk" style="font-size:15px;margin-top:10px;display:inline-block">자세히 보기</span></div></div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="hdr"><div class="me">원성민<span>게임 기획</span></div><nav><span>홈</span><span class="on">프로젝트</span><span>분석서</span><span>소개</span></nav></div>
+  <div class="in" style="top:100px;display:flex;justify-content:space-between;align-items:baseline">
+    <div><p class="k">R.A.M.P, 몰입감</p><p class="h2" style="margin-top:8px">안내는 글이 아니라 공간과 사물로</p></div>
+    <span class="lnk">UI 기획서 원문 펼치기</span>
+  </div>
+  <div class="in" style="top:222px;display:grid;grid-template-columns:640px 1fr;gap:48px">
+    <div>
+      <img class="shot" src="../public/images/projects/ramp/lobby-practice.webp">
+      <span class="btn ghost" style="margin-top:18px;height:42px">크게 보기</span>
+    </div>
+    <div style="display:grid;gap:30px;align-content:start">
+      <div><p class="step">막힌 곳</p><p style="font-size:19px;color:var(--white);font-weight:500">테스터들이 강공격이 있는 줄 몰랐습니다.</p></div>
+      <div><p class="step">비교한 안, 플레이어 자리에서</p>
+        <div class="opts"><div class="opt"><small>안 1</small>세운 판</div><div class="opt"><small>안 2</small>바닥 그림</div><div class="opt pick"><small>고른 안</small>두루마리</div></div>
+      </div>
+      <div><p class="step">바꾼 것</p><p style="font-size:16px;line-height:1.75">화면에 힌트를 띄우는 대신 가는 길의 수련장에 두루마리를 세웠습니다. 허수아비로 따라 하면 도전과제를 해낸 것처럼 도장이 꽝 찍힙니다.</p></div>
+      <div><p class="step">결과, "로비 튜토리얼로 플레이 방법을 잘 알 수 있었다"</p>
+        <div style="display:grid;grid-template-columns:40px 1fr 52px;gap:14px;align-items:center;font-size:15px"><span>M3</span><span class="bar"><i style="width:80%"></i></span><b style="color:var(--white)">4.00</b></div>
+        <p style="font-size:14px;color:var(--sub);margin-top:8px">3점 아래 응답 없음</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">상세 의도 한 칸 = PDF 한 쪽</p>
+</div>
+<script src="switcher.js"></script></body></html>

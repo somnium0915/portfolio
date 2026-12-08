@@ -1,0 +1,63 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+/* A. 기둥격자: 12칸 기둥선이 늘 깔려 있고, 모든 내용이 기둥선에 붙는다 */
+.f::before { content: ''; position: absolute; inset: 61px 64px 0; background: linear-gradient(90deg, #262b36 1px, transparent 1px) 0 0 / calc(100% / 12) 100% repeat-x; }
+.f::after { content: ''; position: absolute; top: 61px; bottom: 0; right: 64px; width: 1px; background: #262b36; }
+.g { position: absolute; inset: 61px 64px 0; display: grid; grid-template-columns: repeat(12, 1fr); z-index: 1; }
+.c { padding: 0 22px; }
+.bay { position: absolute; top: 84px; font-size: 14px; color: var(--blue); }
+.name { font-size: 132px; font-weight: 600; color: var(--white); letter-spacing: -.04em; line-height: 1; }
+.slog { font-size: 34px; font-weight: 300; color: var(--white); line-height: 1.35; margin-top: 26px; }
+.intro { font-size: 18px; line-height: 1.8; color: var(--sub); margin-top: 26px; max-width: 34em; }
+.hist { font-size: 15px; line-height: 1.7; }
+.hist b { display: block; color: var(--white); font-weight: 600; font-size: 16px; }
+.hist .y { color: var(--blue); font-size: 14px; }
+.h2 { font-size: 40px; font-weight: 600; color: var(--white); letter-spacing: -.02em; }
+.why { font-size: 18px; line-height: 1.75; color: var(--text); }
+</style></head><body>
+<div class="board-head"><b>A. 기둥격자</b> 12칸 기둥선이 늘 깔려 있고, 글과 그림이 기둥 사이 칸에 맞춰 놓입니다. 움직임은 칸을 넘길 때 한 번.</div>
+
+<div class="f">
+  <div class="hdr"><div class="me">원성민<span>게임 기획</span></div><nav><span class="on">홈</span><span>프로젝트</span><span>분석서</span><span>소개</span></nav></div>
+  <div class="g">
+    <div class="c" style="grid-column:1/8;grid-row:1;align-self:center;padding-top:20px">
+      <p class="k">게임 기획</p>
+      <p class="name">원성민</p>
+      <p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+      <p class="intro">플레이어는 <strong>주체적으로 한 행동이 결과로 돌아올 때</strong> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p>
+      <div style="display:flex;gap:28px;align-items:center;margin-top:40px"><span class="btn">대표 작업 보기</span><span class="mail">dnjstjdals0915@gmail.com</span></div>
+    </div>
+    <div class="c" style="grid-column:9/13;grid-row:1;align-self:center;padding-top:20px">
+      <p class="k" style="margin-bottom:18px">연혁</p>
+      <div class="hist" style="display:grid;gap:22px">
+        <div><span class="y">2026.09 ~ 2026.11</span><b>R.A.M.P, 팀 TRILLION</b>UI/UX 기획, 플레이테스트 3회</div>
+        <div><span class="y">2026.07 ~ 2026.08</span><b>NAN 2026 AI 해커톤, 팀 7emp0</b>AXIS7 시스템 기획, 개발, 웹 배포</div>
+        <div><span class="y">2019 ~ 2025</span><b>서원대학교 건축학과</b>졸업</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="f">
+  <div class="hdr"><div class="me">원성민<span>게임 기획</span></div><nav><span>홈</span><span class="on">프로젝트</span><span>분석서</span><span>소개</span></nav></div>
+  <div class="g" style="grid-template-rows:auto 1fr;row-gap:28px;padding-top:70px">
+    <div class="c" style="grid-column:1/13"><p class="k">R.A.M.P, 직관성</p><p class="h2" style="margin-top:8px">적게 보여 주고, 자리로 읽히게</p></div>
+    <div class="c" style="grid-column:1/8">
+      <img class="shot" src="../public/images/projects/ramp/hud-zones.webp">
+      <p style="font-size:14px;color:var(--sub);margin-top:12px">1R 화면. 화면에 늘 보이는 정보와 그 자리를 밝게 표시했습니다.</p>
+      <div style="display:flex;gap:24px;margin-top:26px;align-items:center"><span class="btn ghost">크게 보기</span><span class="lnk">UI 기획서 원문 펼치기</span></div>
+    </div>
+    <div class="c" style="grid-column:8/13">
+      <p class="why">늘 보이는 정보는 꼭 필요한 것만 남기고, 나머지는 캐릭터와 연출로 보여 줍니다. 그리고 화면의 자리마다 뜻을 정해, <strong>자리만 보고도 누구의 일인지</strong> 알 수 있게 했습니다.</p>
+      <div class="rows" style="margin-top:26px">
+        <div><span>가운데, 크게</span><span>모두에게 동시에 일어나는 일</span></div>
+        <div><span>위 가운데</span><span>남은 시간</span></div>
+        <div><span>왼쪽 위</span><span>모두의 순위인 점령 현황</span></div>
+        <div><span>오른쪽 위</span><span>나의 룬 코인</span></div>
+        <div><span>크로스헤어 아래</span><span>내가 버는 순간의 점수</span></div>
+        <div><span>왼쪽 아래</span><span>나의 상태</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">상세 의도 한 칸 = PDF 한 쪽</p>
+</div>
+<script src="switcher.js"></script></body></html>

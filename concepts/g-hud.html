@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+/* G. HUD 문법: R.A.M.P에서 쓴 "자리로 읽히게"를 포트폴리오 자체에 적용. 네 귀퉁이의 뜻이 모든 화면에서 같다 */
+.full { position:absolute; inset:0; }
+.full img { width:100%; height:100%; object-fit:cover; display:block; }
+.full::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(14,16,21,.94) 0%, rgba(14,16,21,.82) 42%, rgba(14,16,21,.25) 75%, rgba(14,16,21,.1) 100%), linear-gradient(0deg, rgba(14,16,21,.9) 0%, transparent 32%), linear-gradient(180deg, rgba(14,16,21,.95) 0%, rgba(14,16,21,.6) 18%, transparent 34%); }
+.corner { position:absolute; z-index:3; }
+.tl { left:56px; top:44px; } .tr { right:56px; top:44px; text-align:right; } .bl { left:56px; bottom:48px; } .br { right:56px; bottom:48px; }
+.where { font-size:15px; color:var(--sub); } .where b { color:var(--white); font-weight:600; font-size:17px; display:block; margin-bottom:2px; }
+.dots { display:flex; gap:8px; margin-top:12px; } .dots i { width:22px; height:3px; background:#3a4356; } .dots i.on { background:var(--blue); }
+.name { font-size:136px; font-weight:600; color:var(--white); letter-spacing:-.04em; line-height:1; }
+.slog { font-size:34px; font-weight:300; color:var(--white); line-height:1.35; margin-top:22px; }
+.h2 { font-size:40px; font-weight:600; color:var(--white); letter-spacing:-.02em; }
+.menu { display:flex; gap:28px; font-size:15px; color:var(--sub); justify-content:flex-end; margin-bottom:12px; }
+.menu .on { color:var(--white); }
+.tag { position:absolute; z-index:3; font-size:13px; color:var(--faint); }
+</style></head><body>
+<div class="board-head"><b>G. HUD 문법</b> R.A.M.P에서 쓴 "자리로 읽히게"를 포트폴리오에 그대로 씁니다. 왼쪽 위는 지금 위치, 오른쪽 위는 메뉴와 연락, 오른쪽 아래는 다음에 누를 것. 모든 화면에서 같은 자리입니다. 큰 그림 자리는 MP4가 그대로 들어갑니다.</div>
+
+<div class="f">
+  <div class="full"><img src="../public/images/projects/ramp/play-2r.webp"></div>
+  <div class="corner tl"><p class="where"><b>원성민</b>게임 기획</p><div class="dots"><i class="on"></i><i></i><i></i><i></i></div></div>
+  <div class="corner tr"><div class="menu"><span class="on">홈</span><span>프로젝트</span><span>분석서</span><span>소개</span></div><span class="mail" style="font-size:17px">dnjstjdals0915@gmail.com</span></div>
+  <div class="corner bl" style="width:760px">
+    <p class="k">게임 기획</p><p class="name" style="margin-top:6px">원성민</p>
+    <p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+    <p style="font-size:18px;line-height:1.8;color:var(--text);margin-top:22px">플레이어는 <strong>주체적으로 한 행동이 결과로 돌아올 때</strong> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p>
+  </div>
+  <div class="corner br" style="text-align:right"><p style="font-size:14px;color:var(--sub);margin-bottom:12px">R.A.M.P 2R 플레이 화면</p><span class="btn">대표 작업 보기</span></div>
+</div>
+
+<div class="f">
+  <div class="corner tl"><p class="where"><b>R.A.M.P, 직관성</b>상세 의도 2 / 5</p><div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div></div>
+  <div class="corner tr"><div class="menu"><span>홈</span><span class="on">프로젝트</span><span>분석서</span><span>소개</span></div><span class="lnk" style="font-size:15px">UI 기획서 원문 펼치기</span></div>
+  <div style="position:absolute;left:56px;top:150px;width:960px">
+    <img class="shot" src="../public/images/projects/ramp/hud-zones.webp">
+    <p style="font-size:14px;color:var(--sub);margin-top:12px">1R 화면. 화면에 늘 보이는 정보와 그 자리를 밝게 표시했습니다.</p>
+  </div>
+  <div style="position:absolute;left:1064px;right:56px;top:150px">
+    <p class="h2">적게 보여 주고,<br>자리로 읽히게</p>
+    <p style="font-size:17px;line-height:1.75;margin-top:22px">늘 보이는 정보는 꼭 필요한 것만 남기고, 나머지는 캐릭터와 연출로 보여 줍니다. <strong>자리만 보고도 누구의 일인지</strong> 알 수 있게 했습니다.</p>
+    <div class="rows" style="margin-top:22px"><div><span>왼쪽 위</span><span>모두의 순위인 점령 현황</span></div><div><span>위 가운데</span><span>남은 시간</span></div><div><span>오른쪽 위</span><span>나의 룬 코인</span></div><div><span>크로스헤어 아래</span><span>내가 버는 순간의 점수</span></div><div><span>왼쪽 아래</span><span>나의 상태</span></div><div><span>오른쪽 아래</span><span>나의 스킬</span></div></div>
+  </div>
+  <div class="corner bl"><span class="btn ghost" style="height:42px">크게 보기</span></div>
+  <div class="corner br" style="display:flex;gap:14px"><span class="btn ghost" style="height:42px">이전 의도</span><span class="btn" style="height:42px">다음 의도</span></div>
+</div>
+<script src="switcher.js"></script></body></html>

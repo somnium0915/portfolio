@@ -1,0 +1,115 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I. 갈래 지도</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap">
+<style>
+/* I. 갈래 지도: 사이트 전체가 한 장의 동선도. 보는 사람마다 다른 갈래로 들어가고, 고른 곳으로 카메라가 옮겨 간다 */
+:root { --bg:#111419; --line:#2a303c; --path:#3a4356; --white:#f4f6fa; --text:#d3d8e1; --sub:#9aa3b2; --blue:#82b4f2; --act:#f2b661; --ink:#1a1306; }
+* { box-sizing:border-box; } html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans KR',sans-serif; }
+p { margin:0; } strong { color:var(--white); font-weight:600; }
+.view { position:fixed; inset:0; overflow:hidden;
+  background-image:radial-gradient(circle, #232936 1px, transparent 1.2px); background-size:32px 32px; }
+.world { position:absolute; left:0; top:0; width:3000px; height:1800px; transform-origin:0 0; transition:transform .9s cubic-bezier(.65,0,.25,1); }
+svg.routes { position:absolute; inset:0; width:3000px; height:1800px; overflow:visible; }
+svg.routes path { fill:none; stroke:var(--path); stroke-width:2; stroke-dasharray:5 8; transition:stroke .4s; }
+svg.routes path.lit { stroke:var(--blue); stroke-dasharray:none; }
+/* 지점 */
+.pt { position:absolute; transform:translate(-50%,-50%); }
+.pin { display:inline-flex; align-items:center; gap:10px; height:42px; padding:0 18px 0 14px; border-radius:21px; border:0; cursor:pointer; font:600 15px 'IBM Plex Sans KR',sans-serif; background:var(--act); color:var(--ink); white-space:nowrap; box-shadow:0 0 0 6px var(--bg); }
+.pin::before { content:''; width:9px; height:9px; border-radius:50%; background:var(--ink); }
+.pin:focus-visible { outline:2px solid var(--white); outline-offset:4px; }
+.pt.here > .pin { background:var(--white); }
+.pin.small { height:34px; font-size:14px; font-weight:500; }
+/* 지점에 도착하면 펼쳐지는 내용 */
+.box { position:absolute; left:50%; top:34px; transform:translateX(-50%); width:620px; opacity:0; pointer-events:none; transition:opacity .4s .5s; }
+.pt.here .box { opacity:1; pointer-events:auto; }
+.pt.here { z-index:3; } .box { background:var(--bg); padding:0 24px 24px; box-shadow:0 0 0 1px var(--line); border-radius:6px; }
+.box img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:4px; display:block; margin-top:18px; }
+.box .k { color:var(--blue); font-size:14px; margin-top:16px; }
+.box h2 { color:var(--white); font-size:30px; font-weight:600; letter-spacing:-.02em; margin:6px 0 10px; }
+.box p.t { font-size:16px; line-height:1.75; }
+/* 출발점 */
+.start { width:760px; text-align:left; transform:translate(-50%,-50%); }
+.start .name { font-size:120px; font-weight:600; color:var(--white); letter-spacing:-.04em; line-height:1; }
+.start .slog { font-size:32px; font-weight:300; color:var(--white); line-height:1.4; margin-top:20px; }
+.start .intro { font-size:17px; line-height:1.8; color:var(--sub); margin-top:18px; }
+.start .hint { font-size:15px; color:var(--blue); margin-top:30px; }
+/* 고정 HUD */
+.hud { position:fixed; z-index:5; }
+.hud.tl { left:32px; top:26px; } .hud.tr { right:32px; top:26px; display:flex; gap:12px; align-items:center; }
+.me { color:var(--white); font-weight:600; font-size:17px; } .me span { color:var(--sub); font-weight:400; font-size:14px; margin-left:8px; }
+.crumb { font-size:14px; color:var(--sub); margin-top:4px; } .crumb b { color:var(--blue); font-weight:500; }
+.btn { display:inline-flex; white-space:nowrap; flex:none; align-items:center; height:40px; padding:0 16px; border-radius:4px; font:600 14px 'IBM Plex Sans KR',sans-serif; cursor:pointer; border:0; background:var(--act); color:var(--ink); }
+.btn.ghost { background:rgba(17,20,25,.85); color:var(--act); box-shadow:inset 0 0 0 1.5px var(--act); }
+.mail { color:var(--white); font-size:15px; text-decoration:underline; text-decoration-color:var(--act); text-underline-offset:5px; text-decoration-thickness:2px; margin-right:8px; }
+.mini { position:fixed; right:32px; bottom:28px; width:200px; height:120px; border:1px solid var(--line); border-radius:4px; background:rgba(17,20,25,.9); z-index:5; }
+.mini i { position:absolute; width:8px; height:8px; border-radius:50%; background:var(--act); transform:translate(-50%,-50%); cursor:pointer; border:0; padding:0; }
+.mini i.on { background:var(--white); box-shadow:0 0 0 3px rgba(244,246,250,.25); }
+.mini .cap { position:absolute; left:10px; top:-24px; font-size:12px; color:var(--sub); }
+.note { position:fixed; left:32px; bottom:24px; font-size:12px; color:#6f7888; z-index:5; }
+@media (prefers-reduced-motion:reduce) { .world, .box { transition:none; } }
+</style></head><body>
+<div class="view"><div class="world" id="world">
+  <svg class="routes" id="routes"></svg>
+</div></div>
+
+<div class="hud tl"><p class="me">원성민<span>게임 기획</span></p><p class="crumb" id="crumb"><b>출발점</b></p></div>
+<div class="hud tr"><a class="mail" href="#">dnjstjdals0915@gmail.com</a><button class="btn ghost" data-go="home">출발점으로</button></div>
+<div class="mini" id="mini"><span class="cap">전체 지도</span></div>
+<p class="note">I. 갈래 지도 (시안). 지점 버튼, 미니맵, 방향키로 이동</p>
+
+<script>
+const IMG = '../public/images/';
+// 지점: id, x, y, 이름, 부모, 내용
+const P = [
+  { id:'home', x:700, y:900, start:true },
+  { id:'ramp', x:1500, y:420, label:'R.A.M.P', parent:'home', k:'2026.09 ~ 2026.11, 팀 TRILLION', h:'4인 온라인 파티 난투', t:'5인 기획자 팀에서 UI/UX 기획을 맡아, 게임을 켜서 결과를 볼 때까지 유저가 거치는 <strong>모든 화면을 설계</strong>했습니다.', img:'projects/ramp/play-1r.webp' },
+  { id:'r-hud', x:2300, y:220, label:'적게 보여 주고, 자리로 읽히게', parent:'ramp', small:true, k:'R.A.M.P, 직관성', h:'적게 보여 주고, 자리로 읽히게', t:'늘 보이는 정보는 꼭 필요한 것만 남기고, 나머지는 캐릭터와 연출로 보여 줍니다. <strong>자리만 보고도 누구의 일인지</strong> 알 수 있게 했습니다.', img:'projects/ramp/hud-zones.webp' },
+  { id:'r-door', x:2350, y:640, label:'안내는 글이 아니라 공간과 사물로', parent:'ramp', small:true, k:'R.A.M.P, 몰입감', h:'안내는 글이 아니라 공간과 사물로', t:'여는 조건은 그대로 두고, <strong>왜 잠겼는지를 문 자체가 말하게</strong> 했습니다. 설문 "문을 열고 나가는 과정을 알기 쉬웠다" M2 3.23에서 M3 3.93.', img:'projects/ramp/door-after.webp' },
+  { id:'axis', x:1500, y:1300, label:'AXIS7', parent:'home', k:'2026.07 ~ 2026.08, NAN 2026 AI 해커톤', h:'7키 리듬게임', t:'6키 가운데에 스페이스바 레인을 더한 7키 리듬게임. 2인 팀에서 <strong>시스템 기획부터 개발, 웹 배포까지</strong> 맡았습니다.', img:'projects/axis7/song-select.webp' },
+  { id:'a-lane', x:2300, y:1160, label:'미끄러지는 손맛을 키보드로', parent:'axis', small:true, k:'AXIS7', h:'미끄러지는 손맛을 키보드로', t:'모바일 리듬게임의 슬라이드 노트를 키보드로 옮겼습니다.', img:'projects/axis7/lane-space.webp' },
+  { id:'a-proto', x:2350, y:1560, label:'만들기 전에 손맛부터 확인', parent:'axis', small:true, k:'AXIS7', h:'만들기 전에 손맛부터 확인', t:'본 개발 전에 HTML 프로토타입으로 손맛을 먼저 확인했습니다.', img:'projects/axis7/proto-html.webp' },
+  { id:'ana', x:1100, y:1600, label:'분석서 5편', parent:'home', k:'출시된 게임을 뜯어 본 문서', h:'분석서', t:'Big Walk 월드 내 UI, How to Fish 상호작용, 몬길: STAR DIVE UI, 신데리아 전투 시스템, 쿠키런 크럼블.', img:'how-to-fish.webp' },
+];
+const byId = Object.fromEntries(P.map(p => [p.id, p]));
+const world = document.getElementById('world'), svg = document.getElementById('routes'), mini = document.getElementById('mini'), crumb = document.getElementById('crumb');
+// 길: 확정된 길(부모에서 자식)과, 이어지지 않은 다른 갈래 몇 개
+const extra = [[1120,900,1250,180],[1120,900,1900,900],[1500,420,1900,60],[1500,1300,1950,1750]];
+function curve(x1,y1,x2,y2){ const mx = (x1+x2)/2; return `M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`; }
+svg.innerHTML = extra.map(e => `<path d="${curve(...e)}"/>`).join('') + P.filter(p=>p.parent).map(p => `<path data-to="${p.id}" d="${curve(byId[p.parent].x + (byId[p.parent].start ? 420 : 0), byId[p.parent].y, p.x, p.y)}"/>`).join('');
+for (const p of P) {
+  const el = document.createElement('div'); el.className = 'pt'; el.id = 'pt-'+p.id; el.style.left = p.x+'px'; el.style.top = p.y+'px';
+  if (p.start) { el.classList.add('start');
+    el.innerHTML = `<p style="color:var(--blue);font-size:15px">게임 기획</p><p class="name">원성민</p><p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p><p class="intro">플레이어는 <strong>주체적으로 한 행동이 결과로 돌아올 때</strong> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p><p class="hint">보고 싶은 갈래를 골라 주세요</p><div style="display:flex;gap:12px;margin-top:14px"><button class="pin" data-go="ramp">R.A.M.P</button><button class="pin" data-go="axis">AXIS7</button><button class="pin" data-go="ana">분석서</button></div>`;
+  } else {
+    const kids = P.filter(c => c.parent === p.id);
+    el.innerHTML = `<button class="pin${p.small?' small':''}" data-go="${p.id}">${p.label}</button><div class="box"><p class="k">${p.k}</p><h2>${p.h}</h2><p class="t">${p.t}</p><img src="${IMG+p.img}" alt="">${kids.length?`<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${kids.map(c=>`<button class="pin small" data-go="${c.id}">${c.label}</button>`).join('')}</div>`:''}</div>`;
+  }
+  world.appendChild(el);
+  const m = document.createElement('i'); m.dataset.go = p.id; m.title = p.label || '출발점'; m.style.left = (p.x/3000*100)+'%'; m.style.top = (p.y/1800*100)+'%'; mini.appendChild(m);
+}
+const order = P.map(p => p.id); let cur = 'home';
+function go(id){
+  cur = id; const p = byId[id]; const vw = innerWidth, vh = innerHeight;
+  const s = p.start ? Math.min(.85, vw/1900) : Math.min(1, vh/1000, vw/1100);
+  // 내용 상자가 아래로 펼쳐지므로 지점을 화면 위쪽에 둔다
+  const ty = p.start ? vh/2 : vh*0.16;
+  world.style.transform = `translate(${(p.start ? vw*.3 : vw/2) - p.x*s}px, ${ty - p.y*s}px) scale(${s})`;
+  document.querySelectorAll('.pt').forEach(e => e.classList.toggle('here', e.id === 'pt-'+id));
+  // 지나온 길만 밝힌다
+  const lit = new Set(); for (let q = p; q && q.parent; q = byId[q.parent]) lit.add(q.id);
+  svg.querySelectorAll('path[data-to]').forEach(e => e.classList.toggle('lit', lit.has(e.dataset.to)));
+  mini.querySelectorAll('i').forEach(e => e.classList.toggle('on', e.dataset.go === id));
+  const trail = []; for (let q = p; q; q = byId[q.parent]) trail.unshift(q.start ? '출발점' : q.label);
+  crumb.innerHTML = trail.map((t,i) => i === trail.length-1 ? `<b>${t}</b>` : t).join(', ');
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+document.addEventListener('keydown', e => { const i = order.indexOf(cur);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(order[Math.min(order.length-1, i+1)]);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(order[Math.max(0, i-1)]);
+  if (e.key === 'Escape') go('home'); });
+addEventListener('resize', () => go(cur));
+// 버튼에 초점이 가면 브라우저가 상자를 몰래 스크롤하므로 막는다 (카메라는 transform만 쓴다)
+const view = document.querySelector('.view'); view.addEventListener('scroll', () => { view.scrollTop = 0; view.scrollLeft = 0; });
+world.style.transition = 'none'; go('home'); requestAnimationFrame(() => requestAnimationFrame(() => world.style.transition = ''));
+</script>
+<script src="switcher.js"></script></body></html>

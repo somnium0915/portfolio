@@ -1,0 +1,366 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T. 한 줄 동선</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* T. 한 줄 동선: 소개에서 출구까지 길은 하나. 크게 확대해 주변만 보인다. '앞으로' 버튼에 마우스를 올려 두면 걷고, 길 위에서 장치들을 마주친다. 관 문 앞에서는 들어가 R처럼 관람한다 */
+:root { --paper:#e9ebe7; --wall:#f6f6f3; --floor:#fbfbf9; --ink:#1b1d1b; --sub:#5f645f; --act:#ff5a1f; }
+* { box-sizing:border-box; } html,body { margin:0; height:100%; overflow:hidden; background:var(--paper); color:var(--ink); font-family:Pretendard,sans-serif; }
+p { margin:0; } b { font-weight:700; }
+.btn { display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 18px; border-radius:4px; border:0; background:var(--act); color:#fff; font:700 15px Pretendard,sans-serif; cursor:pointer; white-space:nowrap; text-decoration:none; }
+.btn.line { background:transparent; color:var(--act); box-shadow:inset 0 0 0 2px var(--act); }
+.btn.sm { height:34px; font-size:13px; padding:0 12px; }
+.btn:focus-visible, .linkbtn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.mail { color:var(--ink); font-weight:700; text-decoration:underline; text-decoration-color:var(--act); text-decoration-thickness:2px; text-underline-offset:5px; }
+
+#view { position:fixed; inset:0; overflow:hidden; transition:opacity .45s; }
+body.inroom #view { opacity:0; pointer-events:none; }
+#world { position:absolute; left:0; top:0; width:5200px; height:4300px; transform-origin:0 0; will-change:transform;
+  background-image:linear-gradient(#dfe2dd 2px,transparent 2px),linear-gradient(90deg,#dfe2dd 2px,transparent 2px); background-size:80px 80px; }
+#world > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.w { position:absolute; }
+
+/* 소개 */
+.intro { background:var(--floor); border:12px solid var(--ink); padding:48px 52px; display:flex; flex-direction:column; justify-content:center; }
+.intro .k { font-size:18px; color:var(--sub); font-weight:600; }
+.intro .name { font-size:110px; font-weight:800; letter-spacing:-.05em; line-height:1; margin-top:6px; }
+.intro .slog { font-size:29px; font-weight:600; letter-spacing:-.02em; line-height:1.45; margin-top:18px; }
+.intro .mail { margin-top:28px; font-size:18px; align-self:start; }
+
+/* 걷기 버튼: 버튼처럼 생겼지만 올려 두기만 하면 걷는다 */
+#walk { position:fixed; z-index:8; left:0; top:0; transform:translate(-50%,-50%); display:flex; align-items:center; gap:10px; height:56px; padding:0 22px 0 18px; border-radius:28px; background:var(--act); color:#fff; font:700 18px Pretendard,sans-serif; box-shadow:0 10px 24px rgba(255,90,31,.32); cursor:pointer; user-select:none; white-space:nowrap; transition:background .2s, box-shadow .2s, padding .2s; }
+#walk svg { width:24px; height:24px; transition:transform .25s; }
+#walk.going { background:#1b1d1b; box-shadow:0 0 0 6px rgba(255,90,31,.35); }
+#walk .ring { position:absolute; left:0; bottom:-8px; height:4px; width:0; background:var(--act); border-radius:2px; }
+#walk.door { border-radius:6px; }
+#walk.hide { display:none; }
+#pass { position:fixed; z-index:8; left:0; top:0; transform:translate(-50%,0); background:none; border:0; font:600 14px Pretendard,sans-serif; color:var(--sub); text-decoration:underline; cursor:pointer; display:none; }
+#pass.on { display:block; }
+#idle { position:fixed; z-index:8; left:0; top:0; transform:translate(-50%,0); font-size:14px; color:var(--sub); font-weight:600; opacity:0; transition:opacity .5s; pointer-events:none; white-space:nowrap; }
+
+/* 길 위의 장치들 */
+.word { font-size:62px; font-weight:800; letter-spacing:-.045em; color:var(--ink); white-space:nowrap; clip-path:inset(0 100% 0 0); transition:clip-path 1.8s cubic-bezier(.3,0,.2,1); }
+.word.met { clip-path:inset(0 0 0 0); }
+.scroll { width:330px; }
+.scroll .rod { height:18px; background:var(--ink); border-radius:9px; margin:0 -14px; position:relative; z-index:1; }
+.scroll .paper { height:0; overflow:hidden; background:#fff6ec; border-left:3px solid var(--ink); border-right:3px solid var(--ink); transition:height 1.3s cubic-bezier(.3,0,.2,1); }
+.scroll.met .paper { height:200px; }
+.scroll .paper div { padding:22px 24px; font-size:19px; line-height:1.6; }
+.scroll .paper b { display:block; font-size:24px; margin-bottom:8px; }
+.door { background:var(--floor); overflow:hidden; }
+.door i { position:absolute; background:var(--ink); transition:transform 1s cubic-bezier(.6,0,.2,1); }
+.door.v i { left:4px; right:4px; height:50%; } .door.v i:first-child { top:0; } .door.v i:last-child { bottom:0; }
+.door.open.v i:first-child { transform:translateY(-100%); } .door.open.v i:last-child { transform:translateY(100%); }
+.plate { font-size:22px; font-weight:800; letter-spacing:-.02em; background:var(--ink); color:#fff; padding:10px 16px; border-radius:3px; white-space:nowrap; }
+.plate span { font-weight:500; color:#c9ccc6; margin-left:10px; font-size:17px; }
+.lanes { display:grid; grid-template-columns:1fr 1fr 1fr 1.5fr 1fr 1fr 1fr; background:#1b1d1b; }
+.lanes > div { position:relative; overflow:hidden; border-left:2px solid #34373a; }
+.lanes .nt { position:absolute; left:6px; right:6px; height:16px; top:-20px; background:#f2f2ee; border-radius:2px; animation:fall 2.6s linear infinite; }
+.lanes > div:nth-child(4) .nt { background:var(--act); }
+@keyframes fall { to { transform:translateY(1100px); } }
+.lanes .judge { position:absolute; left:0; right:0; height:8px; background:var(--act); }
+.lanes .key { position:absolute; left:50%; transform:translateX(-50%); color:#fff; font-weight:800; font-size:22px; }
+.perfect { font-size:64px; font-weight:900; letter-spacing:-.02em; color:var(--act); opacity:0; transform:scale(.6); transition:opacity .2s, transform .35s cubic-bezier(.2,1.6,.4,1); text-align:center; text-shadow:0 0 0 #fff; }
+.perfect small { display:block; font-size:22px; color:#fff; font-weight:700; letter-spacing:0; }
+.perfect.met { opacity:1; transform:scale(1); }
+.note { width:330px; font-size:19px; line-height:1.6; opacity:.25; transition:opacity .6s; }
+.note.met { opacity:1; }
+.note b { display:block; font-size:26px; letter-spacing:-.02em; margin-bottom:6px; }
+.note .rows div { display:grid; grid-template-columns:1fr auto; padding:7px 0; border-top:1px solid #d6d9d3; } .note .rows div span:last-child { font-weight:800; }
+.doc { width:190px; transform-origin:50% 100%; transform:perspective(700px) rotateX(82deg); transition:transform .7s cubic-bezier(.2,1.3,.4,1); background:#fff; border:3px solid var(--ink); padding:8px; }
+.doc.met { transform:perspective(700px) rotateX(0); }
+.doc img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; }
+.doc p { font-size:17px; font-weight:800; margin-top:8px; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hallfloor h2 { margin:0; font-size:64px; font-weight:800; letter-spacing:-.04em; }
+.hallfloor p { font-size:22px; color:var(--sub); margin-top:6px; }
+.hallfloor .thumbs { display:flex; gap:16px; margin-top:28px; }
+.hallfloor img { width:200px; aspect-ratio:16/9; object-fit:cover; border:3px solid var(--ink); }
+.endcard { background:var(--floor); border:12px solid var(--ink); padding:40px 48px; text-align:center; }
+.endcard .k { font-size:18px; color:var(--sub); font-weight:600; }
+.endcard .name { font-size:72px; font-weight:800; letter-spacing:-.05em; margin-top:6px; }
+.endcard .mail { display:inline-block; margin-top:16px; font-size:22px; }
+.endcard .btn { margin-top:26px; height:54px; font-size:18px; }
+
+.mini { position:fixed; z-index:7; right:20px; top:18px; background:rgba(255,255,255,.94); padding:10px; border-radius:6px; box-shadow:0 0 0 1px #d6d9d3; }
+.mini p { font-size:12px; color:var(--sub); margin:0 0 6px 2px; font-weight:600; }
+.mini svg { display:block; width:200px; height:auto; cursor:pointer; }
+
+/* 관 안 (R과 같은 동작) */
+#room { position:fixed; inset:0; opacity:0; pointer-events:none; transition:opacity .5s .15s; background:var(--wall); overflow:hidden; }
+body.inroom #room { opacity:1; pointer-events:auto; }
+#strip { position:absolute; left:0; top:0; height:100%; transform-origin:0 0; will-change:transform; }
+.floor { position:absolute; left:-100vw; width:800vw; height:2px; background:var(--ink); }
+.skirt { position:absolute; left:-100vw; width:800vw; height:14vh; background:repeating-linear-gradient(90deg,#e4e5e0 0 2px,transparent 2px 120px); }
+.work { position:absolute; transition:opacity .35s; }
+.work .frame { border:6px solid var(--ink); background:#fff; padding:2.2%; box-shadow:0 18px 30px rgba(0,0,0,.12); }
+.work img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; }
+.work .tag { margin-top:22px; display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:baseline; transition:opacity .3s; }
+.work .tag i { font-style:normal; font-size:13px; color:var(--sub); grid-row:span 2; border:1.5px solid var(--sub); border-radius:50%; width:26px; height:26px; display:grid; place-items:center; }
+.work .tag b { font-size:20px; letter-spacing:-.02em; } .work .tag span { font-size:14px; color:var(--sub); }
+.work .near { height:3px; background:#e0e2dd; margin-top:14px; overflow:hidden; } .work .near i { display:block; height:100%; width:0; background:var(--act); }
+.roomtitle { position:absolute; font-size:15px; color:var(--sub); font-weight:600; transition:opacity .3s; }
+.roomtitle b { display:block; font-size:44px; color:var(--ink); letter-spacing:-.04em; font-weight:800; }
+body.focus .work .tag { opacity:0; } body.focus .work:not(.on) { opacity:0; }
+body.focus .floor, body.focus .skirt, body.focus .roomtitle { opacity:0; }
+.edge { position:fixed; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:.18; transition:opacity .15s; }
+.edge.l, .edge.r { top:0; bottom:0; width:15vw; }
+.edge.l { left:0; background:linear-gradient(90deg,rgba(255,90,31,.16),transparent); } .edge.r { right:0; background:linear-gradient(270deg,rgba(255,90,31,.16),transparent); }
+.edge.t { left:15vw; right:15vw; top:0; height:11vh; background:linear-gradient(180deg,rgba(27,29,27,.08),transparent); }
+.edge p { font-size:14px; font-weight:700; color:var(--act); display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.edge.t p { color:var(--ink); flex-direction:row; }
+.edge svg { width:34px; height:34px; }
+.edge .fill { width:80px; height:3px; background:#d5d7d2; display:block; } .edge .fill i { display:block; height:100%; width:0; background:currentColor; }
+body.focus .edge.t { display:none; } body.focus .edge p { visibility:hidden; }
+.read { position:fixed; z-index:3; right:4vw; top:50%; width:34vw; transform:translate(30px,-50%); opacity:0; transition:opacity .45s, transform .45s; pointer-events:none; }
+body.focus .read { opacity:1; transform:translate(0,-50%); pointer-events:auto; }
+.read .k { font-size:14px; color:var(--sub); font-weight:600; }
+.read h2 { font-size:clamp(30px,2.8vw,46px); font-weight:800; letter-spacing:-.04em; line-height:1.15; margin:8px 0 14px; }
+.read .t { font-size:16px; line-height:1.8; }
+.read .rows div { display:grid; grid-template-columns:7.5em 1fr; gap:12px; padding:9px 0; border-top:1px solid #dcdfd9; font-size:14px; } .read .rows div span:first-child { color:var(--sub); }
+.score { display:grid; grid-template-columns:34px 1fr 46px; gap:10px; align-items:center; font-size:14px; font-weight:700; margin-top:6px; }
+.score i { height:9px; background:#e3e5e1; } .score i::after { content:''; display:block; height:100%; width:var(--w); background:var(--c,#b9bdb7); }
+.where { position:fixed; z-index:5; left:20px; top:18px; display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.92); padding:8px 8px 8px 14px; border-radius:6px; box-shadow:0 0 0 1px #d6d9d3; }
+.where p { font-size:14px; } .where p span { color:var(--sub); margin-left:8px; }
+.rhint { position:fixed; z-index:6; left:50%; bottom:84px; transform:translateX(-50%); background:var(--ink); color:#fff; border-radius:8px; padding:12px 18px; font-size:15px; font-weight:700; line-height:1.5; text-align:center; transition:opacity .4s; }
+.rhint span { display:block; font-size:13px; font-weight:500; color:#ffb08f; }
+body:not(.inroom) .where, body:not(.inroom) .rhint, body:not(.inroom) .edge { display:none; }
+body.inroom #walk, body.inroom #pass, body.inroom #idle { display:none; }
+@media (prefers-reduced-motion:reduce){ #view,#room,.read,.word,.scroll .paper,.doc,.door i { transition:none; } .lanes .nt { animation:none; } }
+</style></head><body>
+
+<section id="view"><div id="world"><svg id="wsvg" viewBox="0 0 5200 4300"></svg></div></section>
+<div id="walk" role="button" tabindex="0" aria-label="앞으로 걷기. 올려 두거나 누르고 있으면 걷습니다"><span id="wlabel">앞으로</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" id="warrow"><path d="M5 12h13M12 6l6 6-6 6"/></svg><span class="ring" id="wring"></span></div>
+<button id="pass">들어가지 않고 지나가기</button>
+<p id="idle">올려 두기만 하면 됩니다</p>
+<div class="mini"><p id="mtitle">동선</p><svg viewBox="0 0 5200 4300" id="msvg"></svg></div>
+
+<section id="room"><div id="strip"></div></section>
+<div class="read" id="read"></div>
+<div class="edge l" id="el"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>이전 작품 쪽으로 걷기</p></div>
+<div class="edge r" id="er"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span id="ertxt">다음 작품 쪽으로 걷기</span><span class="fill"><i id="erf"></i></span></p></div>
+<div class="edge t" id="et"><p>여기 머물면 복도로 나갑니다 <span class="fill"><i id="etf"></i></span></p></div>
+<div class="where"><p id="wtxt"></p><button class="btn sm line" id="tocor">다음 길로 나가기</button></div>
+<div class="rhint" id="rhint">마우스를 화면 오른쪽 끝으로 가져가 보세요<span>그쪽으로 걸어갑니다. 작품 앞에서 가운데로 돌아오면 멈춰서 다가갑니다</span></div>
+
+<script>
+const IMG = '../public/images/';
+const WW = 5200, WH = 4300, COR = 360;
+// 길은 하나: 소개 → R.A.M.P관 → AXIS7관 → 분석서관 → 출구
+const ROUTE = [[1300,1300],[2900,1300],[4100,1300],[4800,1300],[4800,2700],[4100,2700],[2900,2700],[1700,2700],[1100,2700],[1100,3100],[1100,3640]];
+const CORS = [[[1180,1300],[2900,1300]], [[4100,1300],[4800,1300],[4800,2700],[4100,2700]], [[2900,2700],[1700,2700]], [[1100,3100],[1100,3760]]];
+const HALLS = [
+  { id:'ramp', name:'R.A.M.P관', sub:'4인 온라인 파티 난투, UI/UX 기획', rect:[2900,800,1200,1000], inI:1, outI:2, door:[2900,1300,'v'], exitD:[4100,1300,'v'], works:[
+    { img:'projects/ramp/play-1r.webp', title:'R.A.M.P', cap:'2026.09 ~ 2026.11, 팀 TRILLION', k:'프로젝트 개요', h:'4인 온라인 파티 난투', t:'마법사 넷이 서로를 기절시키고 날려 버리는 3인칭 난투. 5인 기획자 팀에서 UI/UX 기획을 맡아, 게임을 켜서 결과를 볼 때까지 유저가 거치는 <b>모든 화면을 설계</b>했습니다.', x:'<div class="rows" style="margin-top:16px"><div><span>맡은 일</span><span>UI/UX 기획 (화면 설계부터 게임 적용까지)</span></div><div><span>팀</span><span>TRILLION (기획자 5인)</span></div></div>' },
+    { img:'projects/ramp/hud-zones.webp', title:'자리로 읽히게', cap:'직관성', k:'R.A.M.P, 직관성', h:'적게 보여 주고, 자리로 읽히게', t:'늘 보이는 정보는 꼭 필요한 것만 남기고, 나머지는 캐릭터와 연출로 보여 줍니다. <b>자리만 보고도 누구의 일인지</b> 알 수 있게 했습니다.', x:'<div class="rows" style="margin-top:14px"><div><span>왼쪽 위</span><span>모두의 순위인 점령 현황</span></div><div><span>오른쪽 위</span><span>나의 룬 코인</span></div><div><span>크로스헤어 아래</span><span>내가 버는 순간의 점수</span></div><div><span>왼쪽 아래</span><span>나의 상태</span></div></div>' },
+    { img:'projects/ramp/door-after.webp', title:'문이 말하게', cap:'몰입감', k:'R.A.M.P, 몰입감', h:'안내는 글이 아니라 공간과 사물로', t:'멀티 세션에 들어가야 문이 열린다는 걸 알기 어려웠습니다. 여는 조건은 그대로 두고, <b>왜 잠겼는지를 문 자체가 말하게</b> 했습니다.', x:'<p class="k" style="margin-top:16px">설문 "문을 열고 나가는 과정을 알기 쉬웠다"</p><div class="score"><span>M2</span><i style="--w:64.6%"></i><span>3.23</span></div><div class="score"><span>M3</span><i style="--w:78.6%;--c:var(--act)"></i><span>3.93</span></div>' },
+    { img:'projects/ramp/lobby-practice.webp', title:'수련장 두루마리', cap:'몰입감', k:'R.A.M.P, 몰입감', h:'화면 힌트 대신 가는 길의 두루마리', t:'테스터들이 강공격이 있는 줄 몰랐습니다. 화면에 힌트를 띄우는 대신 가는 길의 수련장에 두루마리를 세웠습니다. 안내판은 세운 판, 바닥 그림, 두루마리 <b>세 안을 플레이어 자리에서 비교해</b> 정했습니다.', x:'<p class="k" style="margin-top:16px">설문 "로비 튜토리얼로 플레이 방법을 잘 알 수 있었다"</p><div class="score"><span>M3</span><i style="--w:80%;--c:var(--act)"></i><span>4.00</span></div>' },
+    { img:'projects/ramp/uidoc-1.webp', title:'UI 기획서', cap:'문서', k:'R.A.M.P, 문서', h:'팀이 기준으로 삼은 UI 기획서', t:'화면 흐름, HUD 배치, 설정, 예외 상황 안내까지 담았고, 결정마다 날짜를 적고 <b>바뀐 결정은 지운 줄로 남겨</b> 이유를 추적할 수 있게 했습니다.', x:'' },
+  ]},
+  { id:'axis', name:'AXIS7관', sub:'7키 리듬게임, 시스템 기획과 개발', rect:[2900,2250,1200,900], inI:5, outI:6, door:[4100,2700,'v'], exitD:[2900,2700,'v'], works:[
+    { img:'projects/axis7/song-select.webp', title:'AXIS7', cap:'2026.07 ~ 2026.08, NAN 2026 AI 해커톤', k:'프로젝트 개요', h:'7키 리듬게임', t:'6키 가운데에 스페이스바 레인을 더하고, 모바일 리듬게임의 슬라이드 노트를 키보드로 옮긴 7키 리듬게임. 2인 팀에서 <b>시스템 기획부터 개발, 웹 배포까지</b> 맡았습니다.', x:'' },
+    { img:'projects/axis7/lane-space.webp', title:'미끄러지는 손맛', cap:'키 배치', k:'AXIS7', h:'미끄러지는 손맛을 키보드로', t:'가운데 레인은 이미 여러 게임에 있었습니다. 각 방식이 어디서 불편했는지 보고 <b>스페이스바 하나로</b> 정했습니다. 양손 엄지 어느 쪽으로도 칠 수 있습니다.', x:'' },
+    { img:'projects/axis7/proto-html.webp', title:'HTML 프로토타입', cap:'검증', k:'AXIS7', h:'만들기 전에 손맛부터 확인', t:'판정, 롱노트, 슬라이드, 배속을 쳐 보며 확인했습니다. 슬라이드 간격을 바꿔 가며 직접 쳐 보니, <b>간격이 아주 짧아야 긁는 느낌</b>이 났습니다.', x:'' },
+  ]},
+  { id:'ana', name:'분석서관', sub:'출시된 게임을 뜯어 본 문서 5편', rect:[500,2300,1200,800], inI:7, outI:9, door:[1700,2700,'v'], exitD:[1100,3100,'h'], works:[
+    { img:'notion/big-walk-월드-내-ui-설계-분석/img-1.png', title:'Big Walk', cap:'UI', k:'분석서', h:'Big Walk 월드 내 UI 설계 분석', t:'협동 어드벤처 Big Walk의 디제틱 UI 분석. 화면 UI 대신 월드 사물로 조작, 할 일, 진행을 전달하는 방식과 그 한계.', x:'' },
+    { img:'notion/how-to-fish-상호작용-설계-분석/img-1.png', title:'How to Fish', cap:'상호작용', k:'분석서', h:'How to Fish 상호작용 설계 분석', t:'물리 기반 협동 낚시 게임의 월드 상호작용 분석. 조작마다 축약, 현실, 과장으로 현실감을 조절한 방식.', x:'' },
+    { img:'notion/몬길-star-dive-ui-분석/img-1.jpg', title:'몬길: STAR DIVE', cap:'UI', k:'분석서', h:'몬길: STAR DIVE UI 분석', t:'수집형 RPG의 화면 구성과 UI 흐름 분석. 로비, 강화, 전투, 가챠.', x:'' },
+    { img:'notion/신데리아-컨셉-전투-시스템-분석/img-1.png', title:'신데리아', cap:'시스템', k:'분석서', h:'신데리아 컨셉과 전투 시스템 분석', t:'2.5D 액션 로그라이트 신데리아의 전투 시스템 분석. 컨셉과 시스템의 결합을 중심으로.', x:'' },
+    { img:'notion/쿠키런-크럼블-분석/img-1.png', title:'쿠키런 크럼블', cap:'장르', k:'분석서', h:'쿠키런 크럼블 분석', t:'키우기(방치형) 게임 장르 정리. 키우기 게임이 흥행하는 이유와 장단점 분석.', x:'' },
+  ]},
+];
+const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+const pd = pts => 'M' + pts.map(p => p.join(' ')).join(' L');
+// 길 길이와 위치
+const CUM = [0]; for (let i = 1; i < ROUTE.length; i++) CUM.push(CUM[i-1] + Math.hypot(ROUTE[i][0]-ROUTE[i-1][0], ROUTE[i][1]-ROUTE[i-1][1]));
+const TOTAL = CUM[CUM.length - 1];
+function at(u){ u = Math.max(0, Math.min(TOTAL, u)); let i = 1; while (i < CUM.length - 1 && CUM[i] < u) i++; const a = ROUTE[i-1], b = ROUTE[i], L = CUM[i] - CUM[i-1], t = (u - CUM[i-1]) / L; return { x:a[0] + (b[0]-a[0])*t, y:a[1] + (b[1]-a[1])*t, tx:(b[0]-a[0])/L, ty:(b[1]-a[1])/L }; }
+function proj(p){ let best = 0, bd = 1e9; for (let i = 1; i < ROUTE.length; i++) { const a = ROUTE[i-1], b = ROUTE[i], dx = b[0]-a[0], dy = b[1]-a[1], L2 = dx*dx + dy*dy, t = Math.max(0, Math.min(1, ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / L2)), d = Math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dy); if (d < bd) { bd = d; best = CUM[i-1] + t * Math.sqrt(L2); } } return best; }
+HALLS.forEach(h => { h.inU = CUM[h.inI]; h.outU = CUM[h.outI]; h.done = false; h.passed = false; });
+
+// ── 지도 그리기 ──
+function drawMap(svg, mini){
+  HALLS.forEach(h => { const [x, y, w, hh] = h.rect; el('rect', { x, y, width:w, height:hh, fill:mini ? '#fff' : 'var(--wall)', stroke:'var(--ink)', 'stroke-width':mini ? 40 : 14, 'data-mr':h.id }, svg); });
+  CORS.forEach(c => { el('path', { d:pd(c), fill:'none', stroke:'var(--ink)', 'stroke-width':COR + 28 }, svg); el('path', { d:pd(c), fill:'none', stroke:mini ? '#fff' : 'var(--floor)', 'stroke-width':COR }, svg); });
+  // 첫 복도의 두루마리 자리(벽감)
+  if (!mini) el('rect', { x:1990, y:880, width:400, height:262, fill:'var(--floor)', stroke:'none' }, svg);
+  if (!mini) { el('path', { d:'M1976 1106 V866 H2404 V1106', fill:'none', stroke:'var(--ink)', 'stroke-width':28 }, svg); }
+  // 문틈 (출구 쪽은 열린 채)
+  HALLS.forEach(h => [h.door, h.exitD].forEach(([x, y, o]) => el('rect', o === 'v' ? { x:x - 16, y:y - COR/2, width:32, height:COR, fill:mini ? '#fff' : 'var(--floor)' } : { x:x - COR/2, y:y - 16, width:COR, height:32, fill:mini ? '#fff' : 'var(--floor)' }, svg)));
+  // 관 안을 지나는 길은 점선
+  HALLS.forEach(h => el('path', { d:pd(ROUTE.slice(h.inI, h.outI + 1)), fill:'none', stroke:mini ? '#c9ccc6' : '#d3d6d0', 'stroke-width':mini ? 40 : 6, 'stroke-dasharray':mini ? '' : '10 22' }, svg));
+  if (mini) {
+    el('rect', { x:520, y:1040, width:700, height:520, fill:'#fff', stroke:'var(--ink)', 'stroke-width':40 }, svg);
+    el('rect', { x:700, y:3640, width:800, height:460, fill:'#fff', stroke:'var(--ink)', 'stroke-width':40 }, svg);
+    const lab = (x, y, t) => { const e = el('text', { x, y, 'text-anchor':'middle', 'font-size':230, 'font-weight':800, 'font-family':'Pretendard', fill:'var(--ink)', 'pointer-events':'none' }, svg); e.textContent = t; };
+    lab(870, 1380, '소개'); lab(3500, 1380, 'R.A.M.P'); lab(3500, 2780, 'AXIS7'); lab(1100, 2560, '분석서'); lab(1100, 3950, '출구');
+  }
+  el('path', { d:pd(ROUTE), fill:'none', stroke:'var(--act)', 'stroke-width':mini ? 70 : 12, 'stroke-linecap':'round', 'stroke-linejoin':'round', class:'trail', 'stroke-dasharray':`0 ${TOTAL + 10}` }, svg);
+  el('circle', { r:mini ? 110 : 18, fill:'var(--act)', stroke:'#fff', 'stroke-width':mini ? 30 : 8, class:'me' }, svg);
+}
+drawMap($('wsvg'), false); drawMap($('msvg'), true);
+
+// ── 길 위의 것들 (세계 좌표로 놓는다) ──
+const world = $('world');
+function put(cls, x, y, html, extra = {}){ const d = document.createElement('div'); d.className = 'w ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px'; Object.assign(d.style, extra); d.innerHTML = html; world.appendChild(d); return d; }
+put('intro', 520, 1040, `<p class="k">게임 기획</p><p class="name">원성민</p><p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p><a class="mail" href="#">dnjstjdals0915@gmail.com</a>`, { width:'700px', height:'520px' });
+// 마주치는 장치: u에 닿으면 met
+const MEET = [];
+const meet = (node, u) => { MEET.push({ node, u }); return node; };
+meet(put('word', 1290, 1150, '플레이어의 눈으로 찾고,'), 200);
+meet(put('word', 2060, 1380, '기획자의 언어로 완성합니다'), 950);
+meet(put('scroll', 2025, 905, `<div class="rod"></div><div class="paper"><div><b>안내는 가는 길에</b>R.A.M.P 수련장에서는 화면에 힌트를 띄우는 대신 가는 길에 두루마리를 세웠습니다.</div></div><div class="rod"></div>`), 760);
+// 관 문과 문패
+HALLS.forEach(h => { const [x, y] = h.door; h.doorEl = put('door v', x - 14, y - COR/2, '<i></i><i></i>', { width:'28px', height:COR + 'px' });
+  const right = x > h.rect[0] + h.rect[2] / 2; put('plate', right ? x + 40 : x - 40, y - COR/2 - 70, `${h.name}<span>작품 ${h.works.length}점</span>`, { transform:right ? '' : 'translateX(-100%)' });
+  const [rx, ry, rw] = h.rect; put('hallfloor', rx + 60, ry + 60, `<h2>${h.name}</h2><p>${h.sub}</p><div class="thumbs">${h.works.slice(0, 4).map(w => `<img src="${IMG + w.img}" alt="">`).join('')}</div>`);
+});
+// 둘째 복도: 7레인. 노트가 같은 방향으로 떨어지고, 판정선을 지나면 PERFECT
+const KEYS = ['S','D','F','␣','K','L',';'];
+put('lanes', 4620, 1520, KEYS.map((k, i) => `<div>${[0, 1, 2].map(j => `<span class="nt" style="animation-delay:${-(((i*7 + j*11) % 13) / 13 * 2.6).toFixed(2)}s"></span>`).join('')}<span class="judge" style="top:820px"></span><span class="key" style="top:850px">${k === '␣' ? 'Space' : k}</span></div>`).join(''), { width:COR + 'px', height:'960px' });
+meet(put('perfect', 4620, 2170, 'PERFECT<small>±42ms</small>', { width:COR + 'px', zIndex:2 }), CUM[3] + 1040);
+meet(put('note', 4230, 1560, `<b>같은 열, 같은 손</b>슬라이드는 손가락을 미끄러뜨리는 맛이 핵심입니다. 키보드에서는 S D F, K L ; 처럼 같은 손이 미끄러지는 자리에 두고, 가운데는 스페이스바 하나로 정했습니다.`, { transform:'translateX(-100%)' }), CUM[3] + 200);
+meet(put('note', 4230, 2080, `<b>정직한 판정</b><div class="rows"><div><span>Perfect</span><span>±42ms</span></div><div><span>롱노트 끝</span><span>±70ms</span></div><div><span>숨긴 보정</span><span>0ms</span></div></div>`, { transform:'translateX(-100%)' }), CUM[3] + 900);
+// 셋째 복도: 바닥에 놓인 문서 다섯 장이 지나가면 일어선다
+HALLS[2].works.forEach((w, i) => { const x = 2620 - i * 220; meet(put('doc', x - 95, 2440, `<img src="${IMG + w.img}" alt=""><p>${w.title}</p>`), proj([x + 60, 2700])); });
+put('endcard', 700, 3700, `<p class="k">관람 끝</p><p class="name">원성민</p><a class="mail" href="#">dnjstjdals0915@gmail.com</a><br><button class="btn" id="again">처음으로</button>`, { width:'800px' });
+
+// 지나온 선과 내 위치는 길 위 장치들보다 위에
+const topsvg = el('svg', { viewBox:`0 0 ${WW} ${WH}`, style:'pointer-events:none' }); world.appendChild(topsvg);
+$('wsvg').querySelectorAll('.trail, .me').forEach(n => topsvg.appendChild(n));
+// ── 걷기 ──
+const trailW = topsvg.querySelector('.trail'), trailM = $('msvg').querySelector('.trail'), meW = topsvg.querySelector('.me'), meM = $('msvg').querySelector('.me');
+const vw = () => innerWidth, vh = () => innerHeight, scale = () => Math.max(.55, Math.min(vw() / 1100, vh() / 650));
+let u = 0, vel = 0, maxU = 0, cam = null, mpos = null, held = false, keyDir = 0, dwell = 0, idleT = 0, bpos = null, jump = null, lastT = 0;
+const walk = $('walk');
+function gateAhead(){ for (const h of HALLS) if (!h.done && !h.passed && h.inU >= u - 1) return h; return null; }
+function lowBound(){ let lo = 0; HALLS.forEach(h => { if (h.done) lo = Math.max(lo, h.outU); }); return lo; }
+function corridor(dt){
+  const s = scale(), g = gateAhead(), limit = g ? g.inU : TOTAL;
+  const r = walk.getBoundingClientRect(), pad = 26;
+  const over = mpos && mpos[0] > r.left - pad && mpos[0] < r.right + pad && mpos[1] > r.top - pad && mpos[1] < r.bottom + pad;
+  const atDoor = g && u >= g.inU - 2, atEnd = u >= TOTAL - 2;
+  // 버튼에 올려 두면(또는 누르고 있으면) 걷는다. 가속과 감속은 부드럽게
+  const want = (!atDoor && !atEnd && (over || held)) ? 1 : keyDir;
+  const target = jump ? 0 : want * 430;
+  vel += (target - vel) * Math.min(1, dt * (target ? 2.2 : 3.5));
+  if (jump) { u += (jump - u) * Math.min(1, dt * 3); if (Math.abs(jump - u) < 2) { u = jump; jump = null; } }
+  else u += vel * dt;
+  u = Math.max(lowBound(), Math.min(limit, u)); if (u >= limit - .5 && vel > 0) vel *= .5;
+  maxU = Math.max(maxU, u);
+  // 문: 다가가면 열린다
+  HALLS.forEach(h => h.doorEl.classList.toggle('open', h.done || h.passed || (u > h.inU - 520 && u <= h.inU + 5)));
+  MEET.forEach(m => { if (maxU >= m.u) m.node.classList.add('met'); });
+  // 문 앞: 버튼이 '들어가서 보기'로 바뀌고 잠깐 올려 두면 들어간다
+  walk.classList.toggle('door', !!atDoor); walk.classList.toggle('hide', atEnd);
+  $('wlabel').textContent = atDoor ? `${g.name} 들어가서 보기` : (Math.abs(vel) > 40 ? '걷는 중' : '앞으로');
+  walk.classList.toggle('going', !atDoor && Math.abs(vel) > 40);
+  dwell = atDoor && over ? dwell + dt : 0; $('wring').style.width = Math.min(1, dwell / .8) * 100 + '%';
+  if (dwell >= .8) { dwell = 0; enter(HALLS.indexOf(g)); }
+  // 카메라: 걷는 방향을 조금 앞서 본다. 처음엔 소개가 보이게 뒤로
+  const p = at(u), lead = -310 + Math.min(1, u / 700) * 470 + vel * .25;
+  const tgt = { x:p.x + p.tx * lead, y:p.y + p.ty * lead };
+  if (!cam) cam = { ...tgt }; cam.x += (tgt.x - cam.x) * Math.min(1, dt * 3); cam.y += (tgt.y - cam.y) * Math.min(1, dt * 3);
+  world.style.transform = `translate(${vw()/2 - cam.x*s}px, ${vh()/2 - cam.y*s}px) scale(${s})`;
+  // 버튼 자리: 길을 따라 260 앞, 문 앞이면 문에
+  const bu = atDoor ? g.inU : Math.min(limit, u + 230), b = at(bu), off = atDoor ? 0 : 0;
+  const bx = vw()/2 + (b.x - cam.x) * s, by = vh()/2 + (b.y - cam.y) * s + (atDoor ? -80 * s : off);
+  bpos = bpos ? [bpos[0] + (bx - bpos[0]) * Math.min(1, dt * 7), bpos[1] + (by - bpos[1]) * Math.min(1, dt * 7)] : [bx, by];
+  walk.style.left = bpos[0] + 'px'; walk.style.top = bpos[1] + 'px';
+  $('warrow').style.transform = `rotate(${Math.atan2(b.ty, b.tx)}rad)`;
+  $('pass').classList.toggle('on', !!atDoor); $('pass').style.left = bpos[0] + 'px'; $('pass').style.top = (bpos[1] + 40) + 'px';
+  idleT = maxU < 30 ? idleT + dt : 99; $('idle').style.opacity = idleT > 3.5 && idleT < 90 ? 1 : 0; $('idle').style.left = bpos[0] + 'px'; $('idle').style.top = (bpos[1] + 40) + 'px';
+  for (const [t, m] of [[trailW, meW], [trailM, meM]]) { t.setAttribute('stroke-dasharray', `${maxU} ${TOTAL + 10}`); m.setAttribute('cx', p.x); m.setAttribute('cy', p.y); }
+}
+
+// ── 관 안 ──
+const strip = $('strip'), read = $('read');
+let hall = null, camX = 0, k = 1, focus = -1, mouse = null, armed = null, still = 0, topWait = 0, outWait = 0, walked = 0, ax = null, ay = null;
+const slot = () => innerWidth * .56, fw = () => innerWidth * .36;
+function enter(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; still = topWait = outWait = 0; mouse = null; armed = null; ax = ay = null;
+  document.body.classList.remove('focus'); build(); document.body.classList.add('inroom'); $('mtitle').textContent = hall.name + ' 안'; }
+function leave(){ if (!hall) return; hall.done = true; u = maxU = Math.max(maxU, hall.outU); u = hall.outU; const p = at(u); cam = { x:p.x + p.tx * 160, y:p.y + p.ty * 160 }; bpos = null;
+  document.body.classList.remove('inroom', 'focus'); focus = -1; hall = null; $('mtitle').textContent = '동선'; }
+function build(){
+  const S = slot(), W = fw(), top = innerHeight * .2;
+  strip.innerHTML = `<div class="floor" style="top:${innerHeight*.86}px"></div><div class="skirt" style="top:${innerHeight*.86}px"></div>
+    <div class="roomtitle" style="left:${-S*.9}px;top:${top}px">지금 보는 곳<b>${hall.name}</b>${hall.sub}</div>` +
+    hall.works.map((w, i) => `<div class="work" style="left:${i*S - W/2}px;top:${top}px;width:${W}px"><div class="frame"><img src="${IMG + w.img}" alt=""></div>
+      <div class="tag"><i>${i+1}</i><b>${w.title}</b><span>${w.cap}</span></div><div class="near"><i></i></div></div>`).join('');
+}
+function showRead(i){ const w = hall.works[i]; read.innerHTML = `<p class="k">${w.k}</p><h2>${w.h}</h2><p class="t">${w.t}</p>${w.x}<p style="margin-top:22px;font-size:13px;color:var(--sub)">가장자리로 가면 뒤로 물러나 다음 작품으로 걷습니다</p>`; }
+function unfocus(){ focus = -1; document.body.classList.remove('focus'); }
+function inRoom(dt){
+  const S = slot(), last = hall.works.length - 1, max = last * S, W = vw(), H = vh(), EDGE = W * .15;
+  let edgeL = 0, edgeR = 0, inTop = false;
+  if (mouse) { const [mx, my] = mouse; if (mx < EDGE) edgeL = 1 - mx / EDGE; else if (mx > W - EDGE) edgeR = 1 - (W - mx) / EDGE; inTop = my < H * .11 && !edgeL && !edgeR && focus < 0; }
+  let v = edgeR - edgeL; v = Math.sign(v) * Math.pow(Math.abs(v), 1.3) * S * 1.6;
+  if (v && focus >= 0) unfocus();
+  camX = Math.max(-S * .6, Math.min(max + S * .6, camX + v * dt)); walked += Math.abs(v * dt);
+  const ni = Math.max(0, Math.min(last, Math.round(camX / S))), target = ni * S;
+  if (!v) camX += (target - camX) * Math.min(1, dt * 5);
+  const centered = Math.abs(camX - target) < 6 && !v && mouse && !inTop;
+  still = centered && focus < 0 ? still + dt : 0;
+  strip.querySelectorAll('.work').forEach((w, i) => w.classList.toggle('on', i === focus));
+  strip.querySelectorAll('.work .near i').forEach((b, i) => b.style.width = (i === ni ? Math.min(1, still / .9) * 100 : 0) + '%');
+  if (still >= .9) { focus = ni; showRead(ni); document.body.classList.add('focus'); still = 0; }
+  // 마지막 작품에서 오른쪽 끝을 더 밀면 다음 길로
+  const atLast = camX > max + S * .4; $('ertxt').textContent = ni === last ? '다음 길로 나가기' : '다음 작품 쪽으로 걷기';
+  outWait = atLast && edgeR > 0 ? outWait + dt : 0; $('erf').style.width = Math.min(1, outWait / .6) * 100 + '%';
+  if (outWait >= .6) { leave(); return; }
+  topWait = inTop ? topWait + dt : 0; $('etf').style.width = Math.min(1, topWait / .8) * 100 + '%';
+  if (topWait >= .8) { leave(); return; }
+  const tk = focus >= 0 ? 1.45 : 1; k += (tk - k) * Math.min(1, dt * 6);
+  const fy = H * .2 + fw() * 9/16 / 2, tx = focus >= 0 ? W * .32 : W / 2, ty = focus >= 0 ? H * .5 : fy;
+  ax = ax == null ? tx : ax + (tx - ax) * Math.min(1, dt * 6); ay = ay == null ? ty : ay + (ty - ay) * Math.min(1, dt * 6);
+  strip.style.transform = `translate(${ax - camX * k}px, ${ay - fy * k}px) scale(${k})`;
+  $('el').style.opacity = camX <= -S*.5 ? .05 : .18 + edgeL * .82; $('er').style.opacity = .18 + edgeR * .82;
+  $('et').style.opacity = inTop ? 1 : .35;
+  $('wtxt').innerHTML = `<b>${hall.name}</b><span>작품 ${ni + 1} / ${hall.works.length}${focus >= 0 ? ', 가까이 보는 중' : ''}</span>`;
+  $('rhint').style.opacity = walked > S * .8 ? 0 : 1;
+  const [rx, ry, rw, rh] = hall.rect; meM.setAttribute('cx', rx + 150 + (rw - 300) * Math.max(0, Math.min(1, max ? camX / max : .5))); meM.setAttribute('cy', ry + rh / 2);
+}
+
+// ── 입력 ──
+addEventListener('mousemove', e => {
+  mpos = [e.clientX, e.clientY];
+  if (hall && !mouse) { if (!armed) { armed = [e.clientX, e.clientY]; return; } if (Math.hypot(e.clientX - armed[0], e.clientY - armed[1]) < 30) return; }
+  armed = null; mouse = [e.clientX, e.clientY];
+});
+document.addEventListener('mouseleave', () => { mpos = null; mouse = null; });
+// 터치나 키보드 사용자는 누르고 있으면 걷는다
+walk.addEventListener('pointerdown', e => { held = true; walk.setPointerCapture(e.pointerId); });
+walk.addEventListener('pointerup', () => { held = false; }); walk.addEventListener('pointercancel', () => { held = false; });
+walk.addEventListener('click', () => { const g = gateAhead(); if (g && u >= g.inU - 2) enter(HALLS.indexOf(g)); });
+walk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const g = gateAhead(); if (g && u >= g.inU - 2) enter(HALLS.indexOf(g)); else held = true; } });
+walk.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') held = false; });
+$('pass').onclick = () => { const g = gateAhead(); if (g) g.passed = true; };
+$('tocor').onclick = leave;
+world.addEventListener('click', e => { if (e.target.id === 'again') { HALLS.forEach(h => { h.done = h.passed = false; }); jump = .01; } });
+$('msvg').addEventListener('click', e => { if (hall) return; const r = $('msvg').getBoundingClientRect(), p = [(e.clientX - r.left) / r.width * WW, (e.clientY - r.top) / r.height * WH];
+  // 미니맵으로 건너뛰면 지나친 관은 지나간 것으로 둔다
+  let to = proj(p); const h = HALLS.find(h => p[0] > h.rect[0] && p[0] < h.rect[0] + h.rect[2] && p[1] > h.rect[1] && p[1] < h.rect[1] + h.rect[3]); if (h) to = h.inU - 1;
+  HALLS.forEach(x => { if (x.inU < to) x.passed = true; else if (!x.done) x.passed = false; }); jump = Math.max(.01, to); });
+addEventListener('keydown', e => {
+  if (hall) {
+    if (e.key === 'Escape') focus >= 0 ? unfocus() : leave();
+    if (e.key === 'Enter' && focus < 0) { focus = Math.round(camX / slot()); showRead(focus); document.body.classList.add('focus'); }
+    if (e.key === 'ArrowRight') { unfocus(); camX = Math.min((hall.works.length-1)*slot(), Math.round(camX/slot()+1)*slot()); }
+    if (e.key === 'ArrowLeft') { unfocus(); camX = Math.max(0, Math.round(camX/slot()-1)*slot()); }
+    return;
+  }
+  if (e.target === walk) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') keyDir = 1; if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') keyDir = -1;
+});
+addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) keyDir = 0; });
+addEventListener('resize', () => hall && build());
+
+function frame(t){
+  const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
+  if (hall) inRoom(dt); else corridor(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+<script src="switcher.js"></script>
+</body></html>

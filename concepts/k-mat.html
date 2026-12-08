@@ -1,0 +1,116 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K. 커팅 매트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* K. 커팅 매트: 건축 작업대. 초록 커팅 매트 위에 흰 폼보드 카드, 반투명 트레이싱지. 누르는 것은 빨간 색 하나 */
+:root { --mat:#2d5a47; --grid:#3b6c57; --grid2:#4f8169; --paper:#f6f7f3; --ink:#1d2320; --sub:#5d655f; --graphite:#7a817c; --act:#e4412b; }
+* { box-sizing:border-box; } html,body { margin:0; }
+body { font-family:Pretendard,sans-serif; color:var(--ink); background-color:var(--mat);
+  background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:200px 200px,200px 200px,20px 20px,20px 20px; background-position:-1px -1px; }
+p { margin:0; } strong { font-weight:700; }
+.top { display:flex; justify-content:space-between; align-items:center; padding:22px 48px; color:#e8efe9; font-size:15px; }
+.top b { font-size:17px; } .top nav { display:flex; gap:28px; } .top a { color:inherit; text-decoration:none; opacity:.8; } .top a.on { opacity:1; border-bottom:2px solid #e8efe9; padding-bottom:3px; }
+.scr { min-height:calc(100vh - 70px); display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr); gap:56px; align-items:center; padding:24px 48px 64px; }
+/* 폼보드: 두께가 있는 흰 판 */
+.board { background:var(--paper); border-radius:2px; padding:48px 48px 44px; position:relative;
+  box-shadow:0 1px 0 #dfe1db, 0 2px 0 #d4d7d0, 0 3px 0 #c9ccc4, 0 4px 0 #bfc2ba, 0 5px 0 #b5b8b0, 0 18px 30px rgba(0,0,0,.35); }
+.board .ruler { position:absolute; left:48px; right:48px; top:20px; height:8px; background:repeating-linear-gradient(90deg,var(--graphite) 0 1px,transparent 1px 10px); opacity:.45; }
+.name { font-size:clamp(64px,7vw,112px); font-weight:800; letter-spacing:-.05em; line-height:1; }
+.role { font-size:15px; color:var(--sub); margin-bottom:12px; }
+.slog { font-size:clamp(21px,1.8vw,28px); font-weight:500; line-height:1.45; margin-top:22px; letter-spacing:-.02em; }
+.intro { font-size:16px; line-height:1.8; color:var(--sub); margin-top:16px; }
+.acts { display:flex; flex-wrap:wrap; gap:14px 24px; align-items:center; margin-top:30px; }
+.btn { display:inline-flex; white-space:nowrap; flex:none; align-items:center; height:48px; padding:0 22px; border:0; border-radius:2px; background:var(--act); color:#fff; font:700 15px Pretendard,sans-serif; cursor:pointer; text-decoration:none; box-shadow:0 3px 0 #a72a19; }
+.btn:active { transform:translateY(2px); box-shadow:0 1px 0 #a72a19; }
+.btn.line { background:transparent; color:var(--act); box-shadow:inset 0 0 0 2px var(--act); }
+.btn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.mail { color:var(--ink); font-size:17px; font-weight:600; text-decoration:underline; text-decoration-color:var(--act); text-decoration-thickness:2px; text-underline-offset:5px; }
+/* 트레이싱지 겹치기 */
+.desk { position:relative; }
+.shot { position:relative; aspect-ratio:16/9; border-radius:2px; overflow:hidden; box-shadow:0 16px 30px rgba(0,0,0,.35); user-select:none; }
+.shot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; -webkit-user-drag:none; }
+.trace { position:absolute; inset:0; clip-path:inset(0 0 0 var(--cut,62%)); }
+.trace::before { content:''; position:absolute; inset:0; background:rgba(246,247,243,.28); z-index:1; pointer-events:none; }
+.trace img { filter:saturate(.75); }
+.edge { position:absolute; top:-14px; bottom:-14px; left:var(--cut,62%); width:0; z-index:3; }
+.edge::before { content:''; position:absolute; top:0; bottom:0; left:-1px; width:2px; background:rgba(246,247,243,.9); }
+.grip { position:absolute; top:50%; left:0; transform:translate(-50%,-50%); width:44px; height:44px; border-radius:50%; background:var(--act); border:0; cursor:ew-resize; box-shadow:0 3px 0 #a72a19, 0 8px 16px rgba(0,0,0,.3); }
+.grip::before, .grip::after { content:''; position:absolute; top:50%; width:0; height:0; border:6px solid transparent; transform:translateY(-50%); }
+.grip::before { left:7px; border-right-color:#fff; } .grip::after { right:7px; border-left-color:#fff; }
+.grip:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.tape { position:absolute; width:96px; height:26px; background:rgba(236,226,190,.82); z-index:4; box-shadow:0 1px 2px rgba(0,0,0,.15); }
+.cap { display:flex; justify-content:space-between; gap:16px; color:#e8efe9; font-size:14px; margin-top:16px; }
+.cap b { font-weight:600; }
+/* 상세: 판 한 장 */
+.sheet { margin:0 48px 72px; background:var(--paper); border-radius:2px; padding:44px 48px; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:44px; box-shadow:0 1px 0 #dfe1db,0 2px 0 #d4d7d0,0 3px 0 #c9ccc4,0 4px 0 #bfc2ba,0 18px 30px rgba(0,0,0,.35); }
+.sheet .k { font-size:14px; color:var(--graphite); font-weight:600; }
+.sheet h2 { font-size:36px; font-weight:800; letter-spacing:-.04em; margin:8px 0 16px; line-height:1.2; }
+.sheet .t { font-size:16px; line-height:1.8; }
+.mark { position:relative; align-self:start; }
+.mark .pin { position:absolute; transform:translate(-50%,-50%); width:28px; height:28px; border-radius:50%; border:2px solid var(--act); background:rgba(255,255,255,.85); color:var(--act); font:800 13px Pretendard; display:grid; place-items:center; cursor:pointer; padding:0; }
+.mark .pin.on { background:var(--act); color:#fff; }
+.notes { margin-top:18px; display:grid; }
+.notes button { all:unset; cursor:pointer; display:grid; grid-template-columns:28px 1fr; gap:12px; padding:10px 0; border-top:1px dashed #c6cac3; font-size:15px; }
+.notes button i { font-style:normal; width:24px; height:24px; border-radius:50%; border:2px solid var(--act); color:var(--act); font-weight:800; font-size:12px; display:grid; place-items:center; }
+.notes button.on i { background:var(--act); color:#fff; }
+.notes button b { display:block; font-weight:700; } .notes button span { color:var(--sub); }
+.notes button:focus-visible { outline:2px solid var(--act); }
+.note { position:fixed; right:12px; bottom:10px; font-size:12px; color:#cfe0d6; }
+@media (max-width:900px){ .scr,.sheet{ grid-template-columns:1fr; } }
+</style></head><body>
+<header class="top"><b>원성민</b><nav><a class="on" href="#">홈</a><a href="#">프로젝트</a><a href="#">분석서</a><a href="#">소개</a></nav></header>
+<section class="scr">
+  <div class="board"><div class="ruler"></div>
+    <p class="role">게임 기획</p><p class="name">원성민</p>
+    <p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p>
+    <p class="intro">플레이어는 <strong>주체적으로 한 행동이 결과로 돌아올 때</strong> 성취감을 느낍니다. 저는 이 과정을 게임의 핵심 재미로 봅니다.</p>
+    <div class="acts"><a class="btn" href="#sheet">대표 작업 보기</a><a class="mail" href="#">dnjstjdals0915@gmail.com</a></div>
+  </div>
+  <div class="desk">
+    <span class="tape" style="left:-24px;top:-8px;transform:rotate(-24deg)"></span>
+    <span class="tape" style="right:-22px;bottom:30px;transform:rotate(-18deg)"></span>
+    <div class="shot" id="shot">
+      <img src="../public/images/projects/ramp/play-1r.webp" alt="R.A.M.P 1R 플레이 화면">
+      <div class="trace"><img src="../public/images/projects/ramp/hud-zones.webp" alt="같은 화면 위에 그린 HUD 자리"></div>
+      <div class="edge"><button class="grip" id="grip" aria-label="트레이싱지 밀기"></button></div>
+    </div>
+    <div class="cap"><span><b>R.A.M.P 1R 화면.</b> 빨간 손잡이를 끌면 트레이싱지 위에 그린 자리가 보입니다.</span><span>왼쪽 플레이어, 오른쪽 기획자</span></div>
+  </div>
+</section>
+<section class="sheet" id="sheet">
+  <div class="mark">
+    <img src="../public/images/projects/ramp/play-1r.webp" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:2px">
+    <button class="pin" data-n="0" style="left:10%;top:15%">1</button><button class="pin" data-n="1" style="left:50%;top:22%">2</button><button class="pin" data-n="2" style="left:91%;top:16%">3</button><button class="pin" data-n="3" style="left:50%;top:69%">4</button><button class="pin" data-n="4" style="left:22%;top:89%">5</button><button class="pin" data-n="5" style="left:88%;top:80%">6</button>
+  </div>
+  <div>
+    <p class="k">R.A.M.P, 직관성</p><h2>적게 보여 주고,<br>자리로 읽히게</h2>
+    <p class="t">늘 보이는 정보는 꼭 필요한 것만 남기고, 나머지는 캐릭터와 연출로 보여 줍니다. <strong>자리만 보고도 누구의 일인지</strong> 알 수 있게 했습니다.</p>
+    <div class="notes" id="notes">
+      <button data-n="0"><i>1</i><p><b>왼쪽 위</b><span>모두의 순위인 점령 현황</span></p></button>
+      <button data-n="1"><i>2</i><p><b>위 가운데</b><span>남은 시간</span></p></button>
+      <button data-n="2"><i>3</i><p><b>오른쪽 위</b><span>나의 룬 코인</span></p></button>
+      <button data-n="3"><i>4</i><p><b>크로스헤어 아래</b><span>내가 버는 순간의 점수</span></p></button>
+      <button data-n="4"><i>5</i><p><b>왼쪽 아래</b><span>나의 상태</span></p></button>
+      <button data-n="5"><i>6</i><p><b>오른쪽 아래</b><span>나의 스킬</span></p></button>
+    </div>
+    <div style="margin-top:22px"><a class="btn line" href="#">UI 기획서 원문 보기</a></div>
+  </div>
+</section>
+<p class="note">K. 커팅 매트 (시안)</p>
+<script>
+const shot = document.getElementById('shot'), grip = document.getElementById('grip');
+const setCut = v => shot.style.setProperty('--cut', Math.max(0, Math.min(100, v)) + '%');
+let drag = false, v = 62;
+grip.addEventListener('pointerdown', e => { drag = true; grip.setPointerCapture(e.pointerId); });
+grip.addEventListener('pointermove', e => { if (!drag) return; const b = shot.getBoundingClientRect(); v = (e.clientX - b.left) / b.width * 100; setCut(v); });
+grip.addEventListener('pointerup', () => drag = false);
+grip.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') setCut(v -= 5); if (e.key === 'ArrowRight') setCut(v += 5); });
+// 처음 한 번: 트레이싱지가 왼쪽으로 밀려 들어왔다 돌아간다
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { let t0; const run = t => { t0 ??= t; const p = Math.min(1, (t - t0) / 1800); v = 62 - Math.sin(p * Math.PI) * 50; setCut(v); if (p < 1 && !drag) requestAnimationFrame(run); }; setTimeout(() => requestAnimationFrame(run), 600); }
+// 번호 표시와 목록이 서로를 가리킨다
+const all = document.querySelectorAll('[data-n]');
+const pick = n => all.forEach(e => e.classList.toggle('on', e.dataset.n === n));
+all.forEach(e => { e.addEventListener('mouseenter', () => pick(e.dataset.n)); e.addEventListener('focus', () => pick(e.dataset.n)); e.addEventListener('click', () => pick(e.dataset.n)); });
+</script>
+<script src="switcher.js"></script></body></html>
