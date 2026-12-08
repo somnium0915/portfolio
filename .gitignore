@@ -4,6 +4,7 @@ node_modules/
 # build output
 dist/
 .astro/
+pdf/
 
 # 참고: public/images/notion/ 는 이제 커밋됩니다 (import-once 문서의 이미지를 보존해야 함).
 #       CI 가 새로 가져온 문서와 함께 되커밋합니다.
