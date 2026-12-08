@@ -136,3 +136,12 @@ node scripts/make-pdf.mjs http://localhost:4321/portfolio/   # 미리보기 기�
 - 이미지는 `width`, `height`를 적어 로딩 전후 높이가 같게 한다. 등장 연출은 `transform`만 써서 자리 높이가 바뀌지 않게 한다.
 - 상세 페이지를 새로 만들면 `scripts/make-pdf.mjs`의 `DETAILS` 목록에 넣는다.
 - 화면을 고친 뒤에는 PDF를 다시 뽑아 잘리거나 비어 보이는 쪽이 없는지 본다.
+
+## 9. 미술관 사이트 (`/portfolio/gallery/`, 2026-12-09)
+
+기존 사이트(`/portfolio/`)는 그대로 두고, concepts 브랜치의 W 시안(낮은 조도의 미술관)을 같은 저장소의 하위 주소로 연다.
+
+- 페이지: `public/gallery/index.html`. concepts 브랜치 `concepts/w-gallery.html`을 옮긴 것이고, 이후 수정은 이 파일에 한다. 시안과 달라진 점은 네 가지: 글과 그림 경로, 페이지 제목, 메일 링크(mailto), 시안 전환 버튼 제거. 그리고 오른쪽 위에 "목록으로 보기"(기존 사이트) 링크를 더했다.
+- 글: 따로 복사하지 않는다. 빌드할 때 `src/pages/gallery/data/`가 `src/content/` md와 `src/data/site.json`을 `/portfolio/gallery/data/` 아래로 그대로 내보낸다. 웹 편집기에서 고치면 두 사이트에 같이 반영된다.
+- 그림: 기존 사이트와 같은 `/portfolio/images/`를 쓴다.
+- 확인: `npm run dev`에서는 `/portfolio/gallery/index.html`로 열어야 한다(개발 서버는 폴더 주소를 index.html로 잇지 않는다). 배포와 같은 조건은 `npm run build` 뒤 `npm run preview`에서 `/portfolio/gallery/`.
