@@ -1365,7 +1365,7 @@ body {
 
 .doc-head h1 {
   margin: 0;
-  font-weight: 300;
+  font-weight: 600;
   font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem);
   line-height: 1.2;
   letter-spacing: -0.03em;
@@ -1627,6 +1627,20 @@ body {
 .prose td {
   padding: 0.65rem 0.8rem 0.65rem 0;
   vertical-align: top;
+  word-break: keep-all;
+}
+
+/* 넓은 화면: 표를 본문 폭에 맞춰 같은 너비로 두고, 첫 칸(항목 이름)이 두 줄로 꺾이지 않게 */
+@media (min-width: 720px) {
+  .prose table {
+    display: table;
+    overflow: visible;
+  }
+
+  .prose td:first-child,
+  .prose th:first-child {
+    min-width: 8.5em;
+  }
 }
 
 .prose td {
@@ -3211,5 +3225,48 @@ body {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   나란히 (2026-12-08)
+   한 절이 가로 한 화면(PDF 한 쪽)에 들어가게, 그림과 그 설명 덩어리를 옆으로 놓는다.
+   넓은 화면에서만 본문 오른쪽 빈자리까지 넓혀 쓰고, 좁은 화면에서는 위아래로 쌓는다.
+   ============================================================ */
+.prose .pair > * + * {
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 1280px) {
+  .prose .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 1.1rem 2rem;
+    align-items: start;
+    width: calc(var(--measure) + min(24rem, (100vw - var(--measure)) / 2 - var(--gutter)));
+  }
+  .prose .pair > * + *,
+  .prose .pair > .change {
+    margin-top: 0;
+  }
+  .prose .pair > figure {
+    margin: 0;
+  }
+  .prose .pair > .pair__lead {
+    grid-column: 1 / -1;
+  }
+  .prose .pair .change > li {
+    grid-template-columns: minmax(0, 1fr) 1.2rem minmax(0, 1.25fr);
+    gap: 0.6rem;
+  }
+
+  /* 글로만 된 순서 단계는 2열로 (1 2 / 3 4) */
+  .prose .seq--text {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+  .prose .seq--text > li:nth-last-child(2) {
+    border-bottom: 1px solid var(--line-soft);
   }
 }

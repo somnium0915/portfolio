@@ -108,11 +108,11 @@ stack:
 
 <p class="why">"내가 때렸다, 내가 맞았다, 저 사람은 지금 날릴 수 있다." 이 세 가지가 0.1초 안에 읽혀야 하는 게임입니다.</p>
 
+<div class="pair">
 <figure class="fig">
   <img src="/portfolio/images/projects/ramp/play-1r.webp" alt="R.A.M.P 1라운드 플레이 화면" loading="lazy" />
   <figcaption>1R 점령전. 기절시킨 상대를 날리자 크로스헤어 아래에 점수가 바로 뜹니다.</figcaption>
 </figure>
-
 <ul class="change">
   <li>
     <div class="from"><small>문제</small>데미지와 기절 직전이 같은 빨간 그림이라 구별이 약했다</div>
@@ -131,6 +131,7 @@ stack:
   </li>
   <li class="is-kept">검토했지만 하지 않은 것: 기절 게이지를 화면 가운데로 옮기는 안. 지금 방식이 낫다고 판단했습니다.</li>
 </ul>
+</div>
 
 ### 적게 보여 주고, 자리로 읽히게
 
@@ -138,6 +139,7 @@ stack:
 
 <p class="why">늘 보이는 정보는 꼭 필요한 것만 남기고, 나머지는 캐릭터와 연출로 보여 줍니다. 그리고 화면의 자리마다 뜻을 정해, 자리만 보고도 누구의 일인지 알 수 있게 했습니다.</p>
 
+<div class="pair">
 <figure class="fig">
   <img src="/portfolio/images/projects/ramp/hud-zones.webp" alt="R.A.M.P 1라운드 화면에서 점령 현황, 남은 시간, 룬 코인, 버는 순간의 점수, 날아간 횟수, 기절 게이지, 구르기 쿨타임, 버프 설명, 스킬 칸을 밝게 강조한 그림" loading="lazy" />
   <figcaption>1R 화면. 화면에 늘 보이는 정보와 그 자리를 밝게 표시했습니다.</figcaption>
@@ -153,6 +155,8 @@ stack:
 | 왼쪽 아래 | 나의 상태: 기절 게이지, 날아간 횟수, 구르기 쿨타임 |
 | 오른쪽 아래 | 나의 스킬 |
 | 스킬 칸 왼쪽 | 버프 설명. 마법은 단순하고 직관적인 스킬로 구성해 이름과 그림만 봐도 알 수 있지만, 버프는 로직이 복잡해 설명이 필요해서 설명 칸을 따로 둠 |
+
+</div>
 
 | HUD에서 뺀 것 | 대신 보여 주는 곳 |
 | --- | --- |
@@ -238,11 +242,11 @@ stack:
 
 <p class="why">스킬 칸의 자리는 플레이어의 손과 눈에 맞아야 합니다. 누르는 손과 칸의 위치가 어긋나거나 칸이 흩어져 있으면 인지할 것이 늘어납니다.</p>
 
+<div class="pair">
 <figure class="fig">
   <img src="/portfolio/images/projects/ramp/skill-slots.webp" alt="R.A.M.P 2라운드 화면에서 오른쪽 아래 스킬 칸만 밝게 강조한 그림" loading="lazy" />
   <figcaption>스킬 칸은 오른쪽 아래 한곳에 모았습니다. 왼쪽부터 Q(버프), 우클릭(마법), 다음 칸입니다.</figcaption>
 </figure>
-
 <ul class="change">
   <li>
     <div class="from"><small>처음 배치</small>Q(버프) 칸이 오른쪽, 우클릭(마법) 칸이 왼쪽에 있었다</div>
@@ -255,6 +259,7 @@ stack:
     <div class="to"><small>바꾼 것</small>스킬 칸을 오른쪽 아래 한곳에 모아 한눈에 보이게 한 뒤, 그 안에서도 Q는 왼쪽, 우클릭은 오른쪽에 둠. 버프 칸도 마법 칸과 같은 크기로, Tab 말풍선은 위치 대신 그림으로 짝을 찾게</div>
   </li>
 </ul>
+</div>
 
 ## UI 밖에서 짚은 문제
 

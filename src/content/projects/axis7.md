@@ -88,13 +88,12 @@ Unity 구현에는 Claude Code를 도구로 썼고, 버그는 직접 플레이�
   <p class="keys__note">그래서 슬라이드는 한 손 안에서만 미끄러집니다. <b>가운데 스페이스바를 건너가는 슬라이드는 없습니다.</b></p>
 </div>
 
-가운데 레인은 이미 여러 게임에 있었습니다. 각 방식이 어디서 불편했는지 보고 스페이스바 하나로 정했습니다.
-
+<div class="pair">
+<div class="pair__lead">가운데 레인은 이미 여러 게임에 있었습니다. 각 방식이 어디서 불편했는지 보고 스페이스바 하나로 정했습니다.</div>
 <figure class="fig">
   <img src="/portfolio/images/projects/axis7/lane-space.webp" alt="가운데 붉은 레인이 스페이스바인 플레이 화면" loading="lazy" />
   <figcaption>가운데 붉은 레인이 스페이스바입니다.</figcaption>
 </figure>
-
 <ul class="change">
   <li>
     <div class="from"><small>DJMAX 5키 레이저</small>가운데를 두 키(D, L)에 나눠, 노트마다 칠 손을 정해야 한다</div>
@@ -107,6 +106,7 @@ Unity 구현에는 Claude Code를 도구로 썼고, 버그는 직접 플레이�
     <div class="to"><small>AXIS7</small>엄지로 통일해 손만으로 친다</div>
   </li>
 </ul>
+</div>
 
 ### 숙련자가 믿을 수 있는 정직한 판정
 

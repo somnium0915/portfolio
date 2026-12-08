@@ -40,7 +40,8 @@ const shot = async () => (await send('Page.captureScreenshot', { format: 'jpeg',
 
 // 화면 y 위치로 이동하고, coverFrom(화면 안 y)부터 아래를 배경색으로 가린 뒤 찍기
 const capture = async (y, coverFrom = null, coverTop = null) => {
-  await js(`(async () => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, ${y}); await new Promise(r => setTimeout(r, 900));
+  // reveal-ready를 떼면 홈 04, 05 등장 연출이 끝난 모습으로 찍힌다
+  await js(`(async () => { document.documentElement.style.scrollBehavior = 'auto'; document.documentElement.classList.remove('reveal-ready'); scrollTo(0, ${y}); await new Promise(r => setTimeout(r, 900));
     document.querySelectorAll('img').forEach(i => i.loading = 'eager');
     await Promise.all([...document.images].filter(i => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
     document.querySelectorAll('.__cover').forEach(e => e.remove());
@@ -82,12 +83,20 @@ for (const path of DETAILS) {
     // 한 화면보다 큰 덩어리는 안쪽 자식 단위로 쪼갬
     const baseFont = parseFloat(getComputedStyle(document.querySelector('#doc-body')).fontSize);
     // 그림 설명(작은 글씨)은 바로 위 덩어리와 붙여 둠
-    const isCaption = (e) => e.tagName === 'FIGCAPTION' || (parseFloat(getComputedStyle(e).fontSize) < baseFont - 0.5 && e.previousElementSibling && e.previousElementSibling.querySelector?.('img, svg, canvas, table, [class*=bar], [class*=stat]'));
+    const isCaption = (e) => e.tagName === 'FIGCAPTION' || (e.tagName === 'P' && parseFloat(getComputedStyle(e).fontSize) < baseFont - 0.5 && e.previousElementSibling && e.previousElementSibling.querySelector?.('img, svg, canvas, table, [class*=bar], [class*=stat]'));
     const add = (e, depth) => { if (!e.offsetHeight) return;
       if (e.tagName !== 'FIGURE' && e.offsetHeight > ${H} - 160 && depth < 3 && e.children.length > 1) { [...e.children].forEach(c => add(c, depth + 1)); return; }
-      list.push({ top: t(e), bottom: t(e) + e.offsetHeight, keep: /^H[2-4]$/.test(e.tagName) || e.classList.contains('intent-tag'), stick: !!isCaption(e) }); };
+      list.push({ top: t(e), bottom: t(e) + e.offsetHeight, keep: /^H[2-4]$/.test(e.tagName) || e.classList.contains('intent-tag') || e.classList.contains('why'), stick: !!isCaption(e) }); };
     document.querySelectorAll('#doc-body > *').forEach(e => add(e, 0));
+    // 절(제목부터 다음 제목 전까지)의 끝. 한 쪽에 들어가는 절은 쪽 중간에서 시작하지 않게 쓴다
+    const heads = [...document.querySelectorAll('#doc-body > h2, #doc-body > h3')];
+    const body = document.querySelector('#doc-body');
     list.sort((a, b) => a.top - b.top);
+    const ends = heads.map((h, k) => { const from = t(h), to = k + 1 < heads.length ? t(heads[k + 1]) : Infinity;
+      return Math.max(...list.filter(x => x.top >= from && x.top < to).map(x => x.bottom)); });
+    // 제목만 있는 절(바로 아래 소제목이 오는 경우)은 다음 절과 한 덩어리로 본다
+    for (let k = heads.length - 2; k >= 0; k--) if (ends[k] - t(heads[k]) <= heads[k].offsetHeight + 1) ends[k] = ends[k + 1];
+    heads.forEach((h, k) => { const b = list.find(x => x.top === t(h)); if (b) b.secEnd = ends[k]; });
     return list.map(b => ({ ...b, top: Math.round(b.top), bottom: Math.round(b.bottom) }));
   })()`);
   const PADT = 28, PADB = 20, usable = H - headerH - PADT - PADB;
@@ -97,6 +106,9 @@ for (const path of DETAILS) {
     const limit = y + H - PADB;
     let j = i;
     while (j < blocks.length && blocks[j].bottom <= limit) j++;
+    // 한 쪽에 다 들어가는 절이 이 쪽에서 잘리면 그 절은 다음 쪽에서 시작
+    // (그 앞에 제목만 남는 경우는 빼고)
+    for (let k = i + 1; k < j; k++) { const b = blocks[k]; if (b.secEnd && b.secEnd - b.top <= usable && b.secEnd > limit && blocks.slice(i, k).some(x => !x.keep)) { j = k; break; } }
     // 제목이 쪽 맨 아래에 홀로 남지 않게
     while (j > i + 1 && blocks[j - 1].keep) j--;
     // 다음 쪽이 그림 설명으로 시작하지 않게 그림까지 같이 넘김
