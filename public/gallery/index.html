@@ -181,12 +181,17 @@ body.focus .edge.t { display:none; } body.focus .edge p { visibility:hidden; }
 /* 가까이 보는 중에만: 아래 가장자리로 가면 액자에서 물러난다 */
 .edge.b { left:15vw; right:15vw; bottom:0; height:11vh; background:linear-gradient(0deg,rgba(0,0,0,.4),transparent); display:none; }
 body.focus .edge.b { display:flex; } body.focus .edge.b p { visibility:visible; flex-direction:row; }
-/* 가까이 보기: 벽에 붙인 해설 패널 */
-.read { position:fixed; z-index:3; right:4.5vw; top:50%; width:38vw; max-height:84vh; overflow:auto; padding:34px 36px 30px; background:rgba(239,235,226,.96); color:#22211e; box-shadow:0 30px 60px -20px rgba(0,0,0,.6); transform:translate(30px,-50%); opacity:0; transition:opacity .45s, transform .45s; pointer-events:none; }
+/* 가까이 보기: 미술관 작품 옆 벽에 나사로 고정한 캡션판. 바깥은 투명한 아크릴, 가운데에만 종이가 끼워져 있다 (원성민 결정) */
+.read { position:fixed; z-index:3; right:4.5vw; top:50%; width:38vw; max-height:84vh; display:flex; overflow:hidden; padding:26px; color:#22211e; border-radius:4px; background:radial-gradient(circle at 13px 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at 13px calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 45%, rgba(255,255,255,.10)); backdrop-filter:blur(2px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 1px rgba(0,0,0,.25), 7px 9px 0 -3px rgba(0,0,0,.28), 0 34px 60px -34px rgba(0,0,0,.8), 0 -30px 160px 10px rgba(232,220,194,.10); transform:translate(30px,-50%); opacity:0; transition:opacity .45s, transform .45s; pointer-events:none; }
 body.focus .read { opacity:1; transform:translate(0,-50%); pointer-events:auto; }
 .read .evid { margin-bottom:18px; padding:14px 16px; background:rgba(138,106,47,.09); border-left:2px solid #8a6a2f; }
 .read .evid p { font-size:14px; line-height:1.7; color:#33312d; } .read .evid .ek { font-size:13px; font-weight:700; color:#7a5a1f; margin-bottom:4px; } .read .evid b { color:#151412; }
 .read .k { font-size:13px; color:#6f6b63; font-weight:600; }
+/* 설명판 머리: 작품 번호와 제목. 읽으며 내려가도 위에 붙어 있다 */
+.read .rin { flex:1; min-width:0; overflow:auto; padding:0 34px 30px; background:linear-gradient(180deg,#fbfaf6,#f1eee6); box-shadow:0 1px 4px rgba(0,0,0,.35); }
+.read .lbl { position:sticky; top:0; z-index:1; display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:start; margin:0 -34px 22px; padding:30px 34px 16px; background:#fbfaf6; border-bottom:2px solid #151412; }
+.read .lbl .no { min-width:42px; height:42px; padding:0 8px; display:grid; place-items:center; background:#151412; color:#f3f0e8; font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:4px; }
+.read .lbl h2 { margin:4px 0 0; }
 .read h2 { font-size:clamp(26px,2.4vw,40px); font-weight:800; letter-spacing:-.04em; line-height:1.2; margin:8px 0 16px; color:#151412; }
 .read .t { font-size:16px; line-height:1.85; color:#33312d; }
 .read .rows div { display:grid; grid-template-columns:7.5em 1fr; gap:12px; padding:9px 0; border-top:1px solid rgba(0,0,0,.12); font-size:14px; } .read .rows div span:first-child { color:#6f6b63; }
@@ -202,35 +207,46 @@ body:not(.inroom) .where, body:not(.inroom) .rhint, body:not(.inroom) .edge { di
 body.inroom #ring, body.inroom #arrive, body.inroom #beacon, body.inroom #start, body.inroom #toast { display:none; }
 
 /* 자세히 읽기 */
-#reader { position:fixed; inset:0; z-index:20; background:var(--night); overflow-y:auto; opacity:0; pointer-events:none; transform:translateY(20px); transition:opacity .35s, transform .35s; }
-body.reading #reader { opacity:1; pointer-events:auto; transform:none; }
-#reader header { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:18px; padding:14px 32px; background:rgba(18,20,19,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
-#reader header p { font-size:15px; font-weight:600; color:var(--sub); }
-.rdwrap { display:grid; grid-template-columns:240px minmax(0,700px); gap:64px; justify-content:center; padding:48px 32px 140px; }
-.rdwrap nav { position:sticky; top:90px; align-self:start; }
-.rdwrap nav p { font-size:13px; color:var(--sub); font-weight:600; margin-bottom:10px; }
-.rdwrap nav ol { margin:0; padding-left:20px; font-size:14px; line-height:1.6; color:var(--sub); } .rdwrap nav li { margin-bottom:8px; }
-.rdwrap nav a { color:var(--sub); text-decoration:none; } .rdwrap nav a:hover, .rdwrap nav a.cur { color:var(--light); }
-#rdBody { font-size:17px; line-height:1.85; color:#d6d3ca; }
-#rdBody h2, #rdBody h3 { color:var(--text); scroll-margin-top:80px; }
-#rdBody h2 { font-size:34px; letter-spacing:-.035em; line-height:1.25; margin:64px 0 16px; padding-top:18px; border-top:1px solid var(--dim); }
-#rdBody h2:first-child { margin-top:0; }
+/* 자세히 읽기: 다른 화면으로 넘어가지 않고 관이 비치는 채로 팜플렛을 펼쳐 읽는다 (원성민 결정)
+   왼쪽 면은 표지 안쪽(관, 제목, 목차), 오른쪽 면은 본문 한 단. 접혀 있던 왼쪽 면이 가운데 접는 선을 축으로 넘어가며 펼쳐진다 */
+#reader { position:fixed; inset:0; z-index:20; background:rgba(8,9,8,.74); opacity:0; pointer-events:none; transition:opacity .35s; cursor:zoom-out; display:flex; align-items:center; justify-content:center; padding:56px 32px 32px; }
+body.reading #reader { opacity:1; pointer-events:auto; }
+#reader header { position:fixed; top:16px; right:24px; z-index:2; }
+.spread { display:grid; grid-template-columns:minmax(0,320px) minmax(0,780px); width:min(1100px,100%); height:min(860px,calc(100vh - 88px)); perspective:2200px; cursor:auto; }
+.pg { position:relative; box-shadow:0 40px 80px -30px rgba(0,0,0,.9); }
+.pg-l { transform-origin:100% 50%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.35,.1,.25,1) .15s; }
+body:not(.reading) .pg-l { transform:rotateY(180deg); transition:none; }
+.face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; padding:40px 32px; overflow:hidden; }
+.face.front { background:linear-gradient(270deg, rgba(0,0,0,.14), rgba(0,0,0,0) 34px), var(--grain), linear-gradient(175deg,#e7e2d6,#ddd7ca); color:#2a2825; display:flex; flex-direction:column; }
+.face.back { transform:rotateY(180deg); background:linear-gradient(90deg, rgba(0,0,0,.14), rgba(0,0,0,0) 34px), var(--grain), linear-gradient(175deg,#2a2d2a,#1d201e); color:var(--text); display:flex; flex-direction:column; justify-content:flex-end; padding:48px 52px; }
+.face.back .ck { font-size:14px; font-weight:600; color:var(--light); margin-bottom:10px; } .face.back b { font-size:clamp(28px,2.6vw,42px); font-weight:800; letter-spacing:-.04em; line-height:1.2; }
+.face.front .rdk { font-size:13px; font-weight:700; color:#6a665e; } .face.front h3 { margin:8px 0 26px; font-size:26px; font-weight:800; letter-spacing:-.035em; line-height:1.25; color:#151412; }
+.face.front nav { flex:1; min-height:0; overflow:auto; border-top:1px solid #c9c2b2; padding-top:16px; }
+.face.front nav p { font-size:13px; color:#6a665e; font-weight:700; margin-bottom:10px; }
+.face.front nav ol { margin:0; padding-left:20px; font-size:14px; line-height:1.6; color:#4f4b44; } .face.front nav li { margin-bottom:8px; }
+.face.front nav a { color:#4f4b44; text-decoration:none; } .face.front nav a:hover, .face.front nav a.cur { color:#151412; text-decoration:underline; text-decoration-color:#8a5a12; text-underline-offset:3px; }
+.sheet { overflow-y:auto; background:linear-gradient(90deg, rgba(0,0,0,.12), rgba(0,0,0,0) 30px), var(--grain), linear-gradient(175deg,#ece7dc,#e2ddd1); color:#2a2825; padding:48px 60px 72px; }
+#rdBody { --bg:#efebe2; --surface:#e3ded3; --line:#cdc6b6; --line-soft:#d8d2c5; --white:#151412; --text:#2a2825; --sub:#4f4b44; --faint:#6a665e; --accent:#2c5a94; --warm:#8a5a12; --on-warm:#fff; --ground:#e3ded3; --dim:#bdb5a4; --light:#8a5a12;
+  font-size:17px; line-height:1.85; color:#2a2825; }
+#rdBody h2, #rdBody h3, #rdBody h4 { color:#151412; scroll-margin-top:40px; }
+#rdBody h2 { font-size:32px; letter-spacing:-.035em; line-height:1.25; margin:60px 0 16px; padding-top:18px; border-top:1px solid #bdb5a4; }
+#rdBody h2:first-child { margin-top:0; border-top:0; padding-top:0; }
 #rdBody h3 { font-size:23px; letter-spacing:-.02em; margin:44px 0 10px; } #rdBody h4 { font-size:19px; margin:28px 0 8px; }
-#rdBody h3.target, #rdBody h2.target { color:var(--light); }
+#rdBody h3.target, #rdBody h2.target { color:#8a5a12; }
 #rdBody p { margin:0 0 16px; } #rdBody ul, #rdBody ol { padding-left:22px; margin:0 0 16px; }
-#rdBody img { max-width:100%; display:block; border:1px solid var(--line); }
-#rdBody figure { margin:28px 0 20px; } #rdBody figcaption, #rdBody p.cap { font-size:14px; color:var(--sub); margin-top:8px; }
-#rdBody blockquote { margin:0 0 24px; padding:18px 22px; background:var(--ground); border-left:2px solid var(--dim); }
+#rdBody img { max-width:100%; display:block; border:1px solid #cdc6b6; }
+#rdBody figure { margin:28px 0 20px; } #rdBody figcaption, #rdBody p.cap { font-size:14px; color:#4f4b44; margin-top:8px; }
+#rdBody blockquote { margin:0 0 24px; padding:18px 22px; background:#e3ded3; border-left:2px solid #bdb5a4; }
 #rdBody blockquote p, #rdBody blockquote ul { margin-bottom:6px; }
-#rdBody table { width:100%; border-collapse:collapse; margin:0 0 24px; font-size:15px; } #rdBody th, #rdBody td { text-align:left; padding:8px 10px; border-top:1px solid var(--line); vertical-align:top; } #rdBody th { color:var(--text); border-top:1px solid var(--dim); }
-#rdBody a { color:var(--text); text-decoration-color:var(--light); }
-#rdBody code { background:var(--ground); padding:1px 5px; border-radius:3px; font-size:.92em; }
+#rdBody table { width:100%; border-collapse:collapse; margin:0 0 24px; font-size:15px; } #rdBody th, #rdBody td { text-align:left; padding:8px 10px; border-top:1px solid #cdc6b6; vertical-align:top; } #rdBody th { color:#151412; border-top:1px solid #bdb5a4; }
+#rdBody a { color:#151412; text-decoration-color:#8a5a12; }
+#rdBody code { background:#e3ded3; padding:1px 5px; border-radius:3px; font-size:.92em; }
 #rdBody hr { border:0; height:0; margin:8px 0; }
 #rdBody .figs, #rdBody .pair { display:grid; grid-template-columns:repeat(var(--cols,2),1fr); gap:14px; }
 #rdBody .figs figure { margin:0; }
-#rdBody .loading { color:var(--sub); }
-@media (max-width:900px){ .rdwrap { grid-template-columns:1fr; gap:24px; } .rdwrap nav { position:static; } .read { width:42vw; } }
-@media (prefers-reduced-motion:reduce){ #view,#room,.read,#reader,.word span,.scroll .paper,.doc,.note,.tools li.askew.met, .work .cue { animation:none; } .lanes .nt { animation:none; } #start { animation:none; box-shadow:0 0 40px rgba(232,220,194,.35); } }
+#rdBody .loading { color:#6a665e; }
+@media (max-width:900px){ .spread { grid-template-columns:1fr; } .pg-l { display:none; } .sheet { padding:36px 28px 56px; } .read { width:42vw; } }
+@media (prefers-reduced-motion:reduce){ .pg-l { transition:none !important; } #view,#room,.read,#reader,.word span,.scroll .paper,.doc,.note,.tools li.askew.met, .work .cue { animation:none; } .lanes .nt { animation:none; } #start { animation:none; box-shadow:0 0 40px rgba(232,220,194,.35); } }
 /* 기존 사이트(목록형)로 가는 길. 걸을 여유가 없는 사람을 위해 늘 오른쪽 위에 둔다 */
 /* 관람 안내: 첫 자리에 세운 안내판. 어디에 무엇이 있는지 보고 바로 간다 */
 .guide { width:330px; padding:20px 24px 16px; background:rgba(25,28,26,.94); box-shadow:0 0 0 1px var(--line), 0 30px 50px -20px rgba(0,0,0,.8); border-radius:4px; }
@@ -389,8 +405,8 @@ body.reading #reader { opacity:1; pointer-events:auto; transform:none; }
 <div class="where"><p id="wtxt"></p><button class="btn sm line" id="tocor">다음 길로 나가기</button></div>
 <div class="rhint" id="rhint">마우스를 화면 오른쪽 끝으로 가져가 보세요<span>그쪽으로 걸어갑니다. 액자 앞에서 가운데로 돌아오면 멈춰서 다가갑니다</span></div>
 <section id="reader" aria-label="자세히 읽기">
-  <header><button class="btn sm line" id="rdClose">관으로 돌아가기</button><p id="rdTitle"></p></header>
-  <div class="rdwrap"><nav><p>목차</p><ol id="rdToc"></ol></nav><article id="rdBody" class="mdx"></article></div>
+  <header><button class="btn sm" id="rdClose">팜플렛 덮기</button></header>
+  <div class="spread"><div class="pg pg-l"><div class="face front"><p class="rdk" id="rdTitle"></p><h3 id="rdHead"></h3><nav><p>목차</p><ol id="rdToc"></ol></nav></div><div class="face back"><p class="ck" id="rdCk"></p><b id="rdCover"></b></div></div><div class="pg sheet" id="rdScroll"><article id="rdBody" class="mdx"></article></div></div>
 </section>
 
 <script>
@@ -487,13 +503,13 @@ function mdHtml(md){
 let readerOn = false;
 async function openDoc(w){
   readerOn = true; document.body.classList.add('reading');
-  const rd = $('reader'); $('rdTitle').textContent = hall ? hall.name + (w.anchor ? ', ' + w.anchor : ', ' + w.h) : w.h; $('rdBody').innerHTML = '<p class="loading">불러오는 중</p>'; $('rdToc').innerHTML = ''; rd.scrollTop = 0;
+  const rd = $('rdScroll'); $('rdTitle').textContent = $('rdCk').textContent = hall ? hall.name : ''; $('rdHead').textContent = $('rdCover').textContent = w.h; $('rdBody').innerHTML = '<p class="loading">불러오는 중</p>'; $('rdToc').innerHTML = ''; rd.scrollTop = 0;
   const raw = await loadRaw(w.md).catch(() => null);
   if (!raw) { $('rdBody').innerHTML = '<p class="loading">문서를 불러오지 못했습니다. 로컬 서버에서 열었는지 확인해 주세요.</p>'; return; }
   const { html, toc, heads } = mdHtml(bodyOf(raw)); $('rdBody').innerHTML = html;
   $('rdToc').innerHTML = toc.map(([id, t]) => `<li><a href="#${id}">${t.replace(/^\d+\.\s*/, '')}</a></li>`).join('');
   $('rdToc').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior:'smooth', block:'start' }); });
-  if (w.anchor) { const hd = heads.find(x => x[1] === w.anchor); if (hd) { const t = $(hd[0]); t.classList.add('target'); requestAnimationFrame(() => rd.scrollTop = t.offsetTop - 70); } }
+  if (w.anchor) { const hd = heads.find(x => x[1] === w.anchor); if (hd) { const t = $(hd[0]); t.classList.add('target'); requestAnimationFrame(() => rd.scrollTop = t.getBoundingClientRect().top - rd.getBoundingClientRect().top + rd.scrollTop - 40); } }
 }
 function closeDoc(){ readerOn = false; document.body.classList.remove('reading'); }
 
@@ -686,9 +702,9 @@ function build(){
       <div class="tag"><i>${i+1}</i><div><b>${w.title}</b><span>${w.cap}</span>${core(w.t) ? `<p class="core">${core(w.t)}</p>` : ''}${w.evid ? `<em>일하는 방식, ${w.evid.step}의 근거</em>` : ''}</div></div></div>`)).join('');
 }
 function showRead(i){ const w = hall.works[i];
-  read.innerHTML = (w.evid ? `<div class="evid"><p class="ek">${w.evid.label} ${w.evid.n}, ${w.evid.step}. 이 작업이 근거입니다</p><p>${emph(w.evid.text)}</p></div>` : '') + `<p class="k">${w.k}</p><h2>${w.h}</h2>${w.full && w.full.length < 9000 && !(w.pr && w.pr.length) ? `<div class="mdx">${mdHtml(w.full).html}</div>` : `<p class="t">${w.t}</p>${w.x || ''}`}` +
+  read.innerHTML = `<div class="rin"><div class="lbl"><span class="no">${i + 1}</span><div><p class="k">${w.k}</p><h2>${w.h}</h2></div></div>` + (w.evid ? `<div class="evid"><p class="ek">${w.evid.label} ${w.evid.n}, ${w.evid.step}. 이 작업이 근거입니다</p><p>${emph(w.evid.text)}</p></div>` : '') + `${w.full && w.full.length < 9000 && !(w.pr && w.pr.length) ? `<div class="mdx">${mdHtml(w.full).html}</div>` : `<p class="t">${w.t}</p>${w.x || ''}`}` +
     (w.md ? `<p class="more"><button class="link" id="openDoc">${w.whole ? '이 분석서 읽기' : '이 부분 자세히 읽기'}</button></p>` : '') +
-    `<p class="back">가장자리로 가면 뒤로 물러나 다음 액자로 걷습니다</p>`;
+    `<p class="back">가장자리로 가면 뒤로 물러나 다음 액자로 걷습니다</p></div>`;
   if (w.md) $('openDoc').onclick = () => openDoc(w);
 }
 function unfocus(){ focus = -1; document.body.classList.remove('focus'); }
@@ -749,7 +765,7 @@ $('arein').onclick = () => { if (reH && !entering) { reH.done = reH.passed = fal
 $('apass').onclick = () => { const g = gateAhead(); if (g) { g.passed = true; waitT = 0; SEEN.push([g.c[0], g.c[1], 700]); } };
 strip.addEventListener('click', e => { const w = e.target.closest('.work.here'); if (!w || focus >= 0 || !hall) return;
   focus = [...strip.querySelectorAll('.work')].indexOf(w); showRead(focus); document.body.classList.add('focus'); seenFocus = true; });
-$('tocor').onclick = leave; $('rdClose').onclick = closeDoc;
+$('tocor').onclick = leave; $('rdClose').onclick = closeDoc; $('reader').addEventListener('click', e => { if (!e.target.closest('.spread, header')) closeDoc(); });   // 팜플렛 바깥을 누르면 덮는다
 world.addEventListener('click', e => { if (e.target.id === 'again') { HALLS.forEach(h => { h.done = h.passed = false; }); jump = .01; } });
 addEventListener('keydown', e => {
   if (readerOn) { if (e.key === 'Escape') closeDoc(); return; }
