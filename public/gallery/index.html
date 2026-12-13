@@ -402,6 +402,8 @@ const BASE = '/portfolio/', DATA = BASE + 'gallery/data/', IMG = BASE + 'images/
   x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`); }
 const WW = 5200, WH = 4400, R = 400;
 const WAY = [[1300,1340],[1760,1200],[2260,1440],[2760,1270],[3350,1180],[3950,990],[4450,1170],[4680,1560],[4680,1900],[4680,2350],[4680,2860],[4470,3240],[3800,3300],[3200,3440],[2690,3190],[2160,3340],[1550,3150],[1120,3440],[960,3860]];
+// 분석서 썸네일: 보통은 문서 첫 이미지. 몬길은 첫 이미지가 개요 표라서 직접 넣어 둔 썸네일(md의 cover)을 쓴다
+const anaImg = slug => slug.startsWith('몬길') ? IMG + 'unnamed11.jpg' : IMG + 'notion/' + slug + '/img-1.png';
 const ANA = [
   ['Big Walk', 'big-walk-월드-내-ui-설계-분석'], ['How to Fish', 'how-to-fish-상호작용-설계-분석'], ['몬길: STAR DIVE', '몬길-star-dive-ui-분석'],
   ['신데리아', '신데리아-컨셉-전투-시스템-분석'], ['쿠키런 크럼블', '쿠키런-크럼블-분석'],
@@ -459,7 +461,7 @@ async function buildWorks(){
     { const j = h.works.findIndex(w => w.pr && w.pr.length); if (j > 1) h.works.splice(1, 0, h.works.splice(j, 1)[0]); }   // 기획 의도는 개요 바로 다음, 두 번째 액자 (원성민 결정)
   }
   for (const [title, slug] of ANA) { const raw = await loadRaw('analyses/' + slug + '.md'), fm = fmOf(raw);
-    HALLS[2].works.push({ title, cap:(fm.tags || '').replace(/[\[\]"]/g, '').split(',')[0] || '분석서', k:'분석서', h:fm.title || title, t:fm.summary || '', img:IMG + 'notion/' + slug + '/img-1.' + (slug.startsWith('몬길') ? 'jpg' : 'png'), md:'analyses/' + slug + '.md', whole:true }); }
+    HALLS[2].works.push({ title, cap:(fm.tags || '').replace(/[\[\]"]/g, '').split(',')[0] || '분석서', k:'분석서', h:fm.title || title, t:fm.summary || '', img:anaImg(slug), md:'analyses/' + slug + '.md', whole:true }); }
 }
 
 // ── md → HTML (자세히 읽기 화면) ──
@@ -558,7 +560,7 @@ meet(put('perfect', LX, LY + 400, 'PERFECT<small>±42ms</small>', { width:'300px
 meet(put('note', LX - 60, LY + 20, `<b>같은 열, 같은 손</b>슬라이드는 손가락을 미끄러뜨리는 맛이 핵심입니다. 키보드에서는 S D F, K L ; 처럼 같은 손이 미끄러지는 자리에 두고, 가운데는 스페이스바 하나로 정했습니다.`, { transform:'translateX(-100%)' }), proj([4680, LY]) - 250);
 meet(put('note', LX - 60, LY + 380, `<b>정직한 판정</b><div class="rows"><div><span>Perfect</span><span>±42ms</span></div><div><span>롱노트 끝</span><span>±70ms</span></div><div><span>숨긴 보정</span><span>0ms</span></div></div>`, { transform:'translateX(-100%)' }), proj([4680, LY + 340]));
 ANA.forEach(([title, slug], i) => { const u = HALLS[1].outU + 220 + i * (HALLS[2].inU - HALLS[1].outU - 440) / 4, side = i % 2 ? 1 : -1;
-  const n = meet(put('doc', 0, 0, `<img src="${IMG}notion/${slug}/img-1.${slug.startsWith('몬길') ? 'jpg' : 'png'}" alt=""><p>${title}</p>`, { '--r':(side > 0 ? 4 : -3) + 'deg' }), u - 200), w = n.offsetWidth, hh = n.offsetHeight;
+  const n = meet(put('doc', 0, 0, `<img src="${anaImg(slug)}" alt=""><p>${title}</p>`, { '--r':(side > 0 ? 4 : -3) + 'deg' }), u - 200), w = n.offsetWidth, hh = n.offsetHeight;
   for (let off = 120; off < 600; off += 10) { const [x, y] = along(u, side * off); if (gap(x - w / 2, y - hh / 2, w, hh) >= CLEAR) { n.style.left = (x - w / 2) + 'px'; n.style.top = (y - hh / 2) + 'px'; break; } } });
 const endP = at(TOTAL);
 put('endcard', endP.x - 360, endP.y + 90, `<p class="k">관람 끝</p><p class="name">원성민</p><a class="mail" href="mailto:dnjstjdals0915@gmail.com">dnjstjdals0915@gmail.com</a><br><button class="btn" id="again">처음으로</button>`);
@@ -644,7 +646,7 @@ function walkFrame(dt){
 
 // ── 관 안 ──
 const strip = $('strip'), read = $('read');
-let botWait = 0, overRead = false, backWait = 0, reH = null, seenFocus = false, hall = null, camX = 0, k = 1, focus = -1, mouse = null, armedR = null, still = 0, topWait = 0, outWait = 0, walked = 0, ax = null, ay = null;
+let fresh = false, freshI = -1, botWait = 0, overRead = false, backWait = 0, reH = null, seenFocus = false, hall = null, camX = 0, k = 1, focus = -1, mouse = null, armedR = null, still = 0, topWait = 0, outWait = 0, walked = 0, ax = null, ay = null;
 const slot = () => innerWidth * .5, fw = () => innerWidth * .34;
 // 입장 연출. 움직임 줄이기 설정이면 이름만 짧게 보여 준다
 let door = null;
@@ -664,7 +666,7 @@ async function openDoor(h){ const cur = $('curtain'), R = Math.hypot(vw(), vh())
   requestAnimationFrame(() => { cur.classList.add('out'); document.body.classList.add('lit'); });
   setTimeout(() => { cur.classList.remove('show', 'on', 'out'); }, 520);
   setTimeout(() => { document.body.classList.remove('arrive', 'lit'); strip.querySelectorAll('.cone, .work').forEach(e => e.style.removeProperty('--d')); door = null; }, 2600); }
-function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; still = topWait = outWait = 0; mouse = null; armedR = null; ax = ay = null;
+function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; fresh = true; freshI = -1; still = topWait = outWait = 0; mouse = null; armedR = null; ax = ay = null;
   document.body.classList.remove('focus'); build(); document.body.classList.add('inroom');
   if (pend && pend.h === hall && pend.i != null) camX = pend.i * slot(); pend = null; markToc(); }
 // 첫 액자에서 더 뒤로 가면 관 입구 앞의 길로 나간다
@@ -704,7 +706,9 @@ function inRoom(dt){
   const onFrame = !!(mouse && rc && mouse[0] >= rc.left && mouse[0] <= rc.right && mouse[1] >= rc.top && mouse[1] <= rc.bottom);
   const centered = Math.abs(camX - target) < 6 && !v && onFrame && !inTop;
   document.body.classList.toggle('onframe', onFrame && focus < 0);
-  still = centered && focus < 0 ? still + dt : 0;
+  // 들어올 때 마우스가 이미 액자 위에 있었다면, 한 번 액자 밖으로 나갔다 와야 다가간다 (들어가자마자 확대되는 것 방지)
+  if (fresh && freshI < 0) freshI = ni; if (fresh && ((mouse && !onFrame) || ni !== freshI)) { fresh = false; freshI = -1; }   // 다른 액자로 옮겨 가도 풀린다
+  still = centered && focus < 0 && !fresh ? still + dt : 0;
   strip.querySelectorAll('.work').forEach((w, i) => { w.classList.toggle('on', i === focus); w.classList.toggle('here', i === ni);
     const v = w.querySelector('video'); if (v) { const near = Math.abs(i - ni) <= 1 && !RM; if (near && v.paused) v.play().catch(() => {}); else if (!near && !v.paused) v.pause(); } });   // 움직이는 이미지: 보이는 액자만 바로 재생
   strip.querySelectorAll('.work .cue').forEach((c, i) => c.style.setProperty('--p', i === ni ? Math.min(1, still / .9) : 0)); document.body.classList.toggle('walking', !!v);
