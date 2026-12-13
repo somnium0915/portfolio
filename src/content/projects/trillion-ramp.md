@@ -256,7 +256,9 @@ stack:
   </li>
 </ul>
 
-## UI 밖에서 짚은 문제
+## 테스트 전에 예측한 문제
+
+### 1R 열리는 바닥 (UI 밖의 문제)
 
 1R 점령지에는 바닥이 열려 플레이어를 떨어뜨리는 레벨 기믹이 있었습니다. UI 담당이었지만 M1 테스트 전에 이 기믹이 플레이어에게 불쾌감을 줄 것이라고 팀에 우려를 전했습니다. 점령지라는 목표를 플레이어가 통제할 수 없는 기믹이 빼앗는 구조였기 때문입니다.
 
@@ -280,6 +282,34 @@ M1 설문에서 같은 문제가 나왔습니다. "싸우고 싶은데 자꾸 �
   </div>
 </div>
 <p class="predict__note">설문 중 "맵 기믹이 불쾌할 정도로 불편했다"에 4~5점을 준 비율. M2 문항은 1R과 3R을 함께 물었고, 바닥 기믹을 꼽은 응답은 없었습니다.</p>
+
+### 2R 진행 방향
+
+2R 레이스는 다음 체크포인트와 그 위에 띄운 화살표로 길을 알려 주는 방식이었습니다. M3 전에 이것만으로는 유저가 가야 할 방향을 모를 가능성이 높다고 예측했습니다. M3 설문 주관식에서 같은 문제가 나왔고, 그 뒤 다음 체크포인트 쪽을 가리키는 화살표를 화면 위 가운데에 HUD로 더했습니다.
+
+<figure class="fig">
+  <img src="/portfolio/images/projects/ramp/r2-arrow.webp" alt="R.A.M.P 2라운드 레이스 화면. 남은 시간 아래의 빨간 화살표가 다음 체크포인트 빛기둥을 가리킨다" loading="lazy" />
+  <figcaption>2R 레이스. 남은 시간 아래의 빨간 화살표가 다음 체크포인트를 가리킵니다.</figcaption>
+</figure>
+
+<div class="predict">
+  <div class="predict__step">
+    <p class="predict__when">M3 전</p>
+    <p class="predict__big">예측</p>
+    <p class="predict__text">체크포인트와 그 위 화살표만으로는 가야 할 방향을 모를 것</p>
+  </div>
+  <div class="predict__step">
+    <p class="predict__when">M3</p>
+    <p class="predict__big">길을 모름</p>
+    <p class="predict__text">"어디로 가야할지 모르겠습니다", "2라운드 길만 알려주세요"</p>
+  </div>
+  <div class="predict__step is-after">
+    <p class="predict__when">M3 뒤</p>
+    <p class="predict__big">HUD 화살표</p>
+    <p class="predict__text">다음 체크포인트 쪽을 화면 위 가운데에서 가리킴</p>
+  </div>
+</div>
+<p class="predict__note">M3 응답 13명 중 2명이 주관식에 길을 모르겠다고 직접 적었습니다. HUD 화살표를 넣은 뒤에는 아직 플레이테스트를 하지 못했습니다.</p>
 
 ## 세부 UI 기획서
 

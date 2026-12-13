@@ -436,17 +436,17 @@ const isVid = u => /\.(mp4|webm)(\?|#|$)/i.test(u || '');
 const media = u => isVid(u) ? `<video src="${u}" muted loop playsinline preload="metadata"></video>` : `<img src="${u}" alt="" loading="lazy">`;
 // 핵심 한 줄: 발췌의 첫 문장 (md 글 그대로)
 const core = t => { const m = (t || '').match(/^.*?다\./); return m ? m[0] : ''; };
-// 프로젝트 md → 목차마다 액자 하나. '의도를 구현한 방법'은 그 아래 소제목마다 하나씩
+// 프로젝트 md → 목차마다 액자 하나. '의도를 구현한 방법'과 '예측한 문제'는 그 아래 소제목마다 하나씩
 function sectionsOf(body){
   const L = body.split('\n'), secs = []; let cur = null, parent = '';
   L.forEach(l => { const m = l.match(/^(#{2,3}) (.+)/);
     if (m && m[1] === '##') { parent = m[2]; cur = { h:m[2], lv:2, parent:'', lines:[] }; secs.push(cur); return; }
-    if (m && m[1] === '###' && /구현한 방법/.test(parent)) { cur = { h:m[2], lv:3, parent, lines:[] }; secs.push(cur); return; }
+    if (m && m[1] === '###' && /구현한 방법|예측한 문제/.test(parent)) { cur = { h:m[2], lv:3, parent, lines:[] }; secs.push(cur); return; }
     if (cur) cur.lines.push(l); });
-  return secs.filter(s => !(s.lv === 2 && /구현한 방법/.test(s.h) && s.lines.join('').trim().length < 40)).map(s => ({ ...s, text:s.lines.join('\n') }));
+  return secs.filter(s => !(s.lv === 2 && /구현한 방법|예측한 문제/.test(s.h) && s.lines.join('').trim().length < 40)).map(s => ({ ...s, text:s.lines.join('\n') }));
 }
-// 미술관에서만 움직이는 이미지로 바꿔 보여 줄 액자 (본 사이트 md는 그대로). 플레이 녹화 1번에서 잘라 냄
-const VID = { '난전 속에서도 0.1초 안에 읽혀야 한다':'ramp-brawl', '돈이 오가는 순간이 바로 보이게':'ramp-coin', '안내는 글이 아니라 공간과 사물로':'ramp-door' };
+// 미술관에서만 움직이는 이미지로 바꿔 보여 줄 액자 (본 사이트 md는 그대로). 플레이 녹화 1번, 2번에서 잘라 냄
+const VID = { '난전 속에서도 0.1초 안에 읽혀야 한다':'ramp-brawl', '돈이 오가는 순간이 바로 보이게':'ramp-coin', '안내는 글이 아니라 공간과 사물로':'ramp-door', '1R 열리는 바닥 (UI 밖의 문제)':'ramp-floor', '2R 진행 방향':'ramp-r2-arrow' };
 async function buildWorks(){
   for (const h of HALLS.filter(h => h.md)) {
     const raw = await loadRaw(h.md), fm = fmOf(raw), body = bodyOf(raw);
