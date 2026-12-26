@@ -1785,6 +1785,12 @@ body {
   background: var(--surface);
 }
 
+/* 칸 사이가 투명한 그림: 배경색이 비쳐 옅은 테두리로 보이지 않게 */
+.prose .fig img[src*="skill-layout"] {
+  background: none;
+  border-radius: 0;
+}
+
 .prose figcaption,
 .prose .cap {
   margin-top: 0.6rem;
@@ -2627,9 +2633,9 @@ body {
 
 .prose .criteria__def {
   margin: 0.45rem 0 0;
-  font-size: 0.92rem;
-  line-height: 1.65;
-  color: var(--sub);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text);
   word-break: keep-all;
 }
 
