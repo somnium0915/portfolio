@@ -551,7 +551,7 @@ function put(cls, x, y, html, st = {}){ const d = document.createElement('div');
 function gap(x, y, w, h){ let d = 1e12; for (const p of PTS) { const dx = Math.max(x - p[0], 0, p[0] - x - w), dy = Math.max(y - p[1], 0, p[1] - y - h), q = dx*dx + dy*dy; if (q < d) d = q; } return Math.sqrt(d); }
 const CLEAR = 70;
 const along = (u, off) => { const p = at(u); return [p.x - p.ty * off, p.y + p.tx * off, Math.atan2(p.ty, p.tx) * 180 / Math.PI]; };
-put('intro', 480, 850, `<p class="k">게임 기획</p><p class="name">원성민</p><p class="slog">플레이어의 눈으로 찾고,<br>기획자의 언어로 완성합니다</p><p class="hi" id="heroIntro"></p><a class="mail" href="mailto:dnjstjdals0915@gmail.com">dnjstjdals0915@gmail.com</a>`);
+put('intro', 480, 850, `<p class="k">게임 기획</p><p class="name">원성민</p><p class="slog">유저의 한 발 앞을<br>설계하는 게임 기획자</p><p class="hi" id="heroIntro"></p><a class="mail" href="mailto:dnjstjdals0915@gmail.com">dnjstjdals0915@gmail.com</a>`);
 const MEET = [], meet = (node, u) => { MEET.push({ node, u }); return node; };
 // 걷기 시작하면 길 위쪽에 관람 안내, 아래쪽에 쓰는 도구가 보인다
 meet(put('guide late', 1440, 780, `<h3>관람 안내</h3><ol id="tocList"></ol><p class="how">마우스 쪽으로 걸어갑니다. 내 주변 원 안에 마우스를 두면 멈춥니다. 휠을 내리면 빠르게 앞으로, 올리면 뒤로 갑니다.</p>`), 60);
