@@ -56,10 +56,6 @@ body.inroom #view { opacity:0; pointer-events:none; }
 .perfect { font-size:58px; font-weight:900; color:var(--light); opacity:0; transform:scale(.7); transition:opacity .25s, transform .4s cubic-bezier(.2,1.5,.4,1); text-align:center; z-index:2; letter-spacing:.02em; }
 .perfect small { display:block; font-size:21px; color:var(--text); font-weight:600; letter-spacing:0; }
 .perfect.met { opacity:1; transform:scale(1); }
-.note { width:340px; font-size:19px; line-height:1.65; color:#cfccc3; opacity:0; transform:translateY(14px); transition:opacity .8s, transform .8s; }
-.note.met { opacity:1; transform:none; }
-.note b { display:block; font-size:26px; letter-spacing:-.02em; margin-bottom:6px; color:var(--text); }
-.note .rows div { display:grid; grid-template-columns:1fr auto; padding:7px 0; border-top:1px solid var(--line); } .note .rows div span:last-child { font-weight:800; color:var(--light); }
 .doc { width:200px; background:#1c1f1d; border:1px solid var(--dim); padding:8px; transform-origin:50% 100%; transform:perspective(700px) rotateX(84deg) rotate(var(--r)); transition:transform .9s cubic-bezier(.2,1.3,.4,1); }
 .doc.met { transform:perspective(700px) rotateX(0) rotate(var(--r)); }
 .doc img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; opacity:.85; }
@@ -297,7 +293,7 @@ body:not(.reading) .pg-l { transform:rotateY(180deg); transition:none; }
 #rdBody .figs figure { margin:0; }
 #rdBody .loading { color:#6a665e; }
 @media (max-width:900px){ .spread { grid-template-columns:1fr; } .pg-l { display:none; } .sheet { padding:36px 28px 56px; } .read { width:42vw; } }
-@media (prefers-reduced-motion:reduce){ .pg-l { transition:none !important; } #view,#room,.read,#reader,.word span,.scroll .paper,.doc,.note, .work .cue { animation:none; } .lanes .nt { animation:none; }   .down svg { animation:none; } .rhint .demo svg { animation:none; transform:translateX(62px); } #start { animation:none; box-shadow:0 0 40px rgba(232,220,194,.35); } }
+@media (prefers-reduced-motion:reduce){ .pg-l { transition:none !important; } #view,#room,.read,#reader,.word span,.scroll .paper,.doc, .work .cue { animation:none; } .down svg { animation:none; } .rhint .demo svg { animation:none; transform:translateX(62px); } #start { animation:none; box-shadow:0 0 40px rgba(232,220,194,.35); } }
 /* 기존 사이트(목록형)로 가는 길. 걸을 여유가 없는 사람을 위해 늘 오른쪽 위에 둔다 */
 /* 관람 안내: 첫 자리에 세운 안내판. 어디에 무엇이 있는지 보고 바로 간다 */
 .guide { width:330px; padding:20px 24px 16px; background:rgba(25,28,26,.94); box-shadow:0 0 0 1px var(--line), 0 30px 50px -20px rgba(0,0,0,.8); border-radius:4px; }
@@ -700,8 +696,6 @@ HALLS.forEach(h => put('pav', h.c[0] - 320, h.c[1] - 70, `<h2>${h.name}</h2><p>$
 const KEYS = ['S','D','F','Space','K','L',';'], LX = 4680 + SX - 150, LY = 1960;   // 레인 가운데(스페이스) 줄을 길이 지난다. 높이 640이면 16:9 한 화면(세계 기준 약 760)에 다 들어온다
 put('lanes', LX, LY, KEYS.map((k, i) => `<div>${[0,1,2].map(j => `<span class="nt" style="animation-delay:${-(((i*7 + j*11) % 13) / 13 * 2.8).toFixed(2)}s"></span>`).join('')}<span class="judge" style="top:560px"></span><span class="key" style="top:584px">${k}</span></div>`).join(''), { width:'300px', height:'640px' });
 meet(put('perfect', LX, LY + 400, 'PERFECT<small>±42ms</small>', { width:'300px' }), proj([4680 + SX, LY + 560]));
-meet(put('note', LX - 60, LY + 20, `<b>같은 열, 같은 손</b>슬라이드는 손가락을 미끄러뜨리는 맛이 핵심입니다. 키보드에서는 S D F, K L ; 처럼 같은 손이 미끄러지는 자리에 두고, 가운데는 스페이스바 하나로 정했습니다.`, { transform:'translateX(-100%)' }), proj([4680 + SX, LY]) - 250);
-meet(put('note', LX - 60, LY + 380, `<b>정직한 판정</b><div class="rows"><div><span>Perfect</span><span>±42ms</span></div><div><span>롱노트 끝</span><span>±70ms</span></div><div><span>숨긴 보정</span><span>0ms</span></div></div>`, { transform:'translateX(-100%)' }), proj([4680 + SX, LY + 340]));
 ANA.forEach(([title, slug], i) => { const u = hallOf('axis').outU + 220 + i * (hallOf('ana').inU - hallOf('axis').outU - 440) / 4, side = i % 2 ? 1 : -1;
   const n = meet(put('doc', 0, 0, `<img src="${anaImg(slug)}" alt=""><p>${title}</p>`, { '--r':(side > 0 ? 4 : -3) + 'deg' }), u - 200), w = n.offsetWidth, hh = n.offsetHeight;
   for (let off = 120; off < 600; off += 10) { const [x, y] = along(u, side * off); if (gap(x - w / 2, y - hh / 2, w, hh) >= CLEAR) { n.style.left = (x - w / 2) + 'px'; n.style.top = (y - hh / 2) + 'px'; break; } } });
@@ -822,19 +816,19 @@ const fw = () => Math.min(Math.max(innerWidth * .34, Math.min(560, innerWidth * 
 // 넓은 마지막 벽(설계 과정에서 정립한 기준)은 앞 작품과 겹치지 않게 그만큼 더 떨어뜨린다. i번째 작품의 위치와, 어떤 위치에서 가장 가까운 작품
 const wideW = () => Math.min(innerWidth * .68, 1360), posOf = i => i * slot() + (i > 0 && i === hall.works.length - 1 && hall.works[i].wide ? (wideW() - fw()) / 2 : 0);
 const nearI = x => { const L = hall.works.length - 1; return L > 0 && x > (posOf(L - 1) + posOf(L)) / 2 ? L : Math.max(0, Math.min(Math.max(0, L - 1), Math.round(x / slot()))); };
-// 입장 연출. 움직임 줄이기 설정이면 이름만 짧게 보여 준다
+// 입장 연출. 움직임 줄이기 설정과 상관없이 항상 그대로 보여 준다 (원성민 결정)
 let door = null;
 const tween = (ms, f) => new Promise(res => { const t0 = performance.now(); const step = n => { const t = Math.min(1, (n - t0) / ms); f(t); if (t < 1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
-async function openDoor(h){ const cur = $('curtain'), R = Math.hypot(vw(), vh()) / 2 + 40, slow = !RM; door = h;
+async function openDoor(h){ const cur = $('curtain'), R = Math.hypot(vw(), vh()) / 2 + 40; door = h;
   cur.querySelector('.cn').textContent = h.name; cur.querySelector('.cs').textContent = h.sub;
   // 1) 길에서: 가운데서 원이 퍼지며 그 안에 바로 관 이름 화면이 보인다
   cur.classList.remove('out'); cur.classList.add('show', 'on', 'now'); cur.style.clipPath = 'circle(0px at 50% 50%)';
-  await tween(slow ? 650 : 150, t => cur.style.clipPath = `circle(${(ease(t) * R).toFixed(1)}px at 50% 50%)`);
+  await tween(650, t => cur.style.clipPath = `circle(${(ease(t) * R).toFixed(1)}px at 50% 50%)`);
   cur.style.clipPath = 'none'; cur.classList.remove('now');
   // 2) 관 이름을 잠시 보여 주는 동안 뒤에서 관을 준비한다 (길 화면이 비치지 않게)
   document.body.classList.add('arrive'); enterRoom(HALLS.indexOf(h));
-  await new Promise(r => setTimeout(r, slow ? 1000 : 300));
+  await new Promise(r => setTimeout(r, 1000));
   // 3) 들어서기: 이름이 걷히며 관이 한 걸음 다가오고 가운데부터 조명이 켜진다 (기존과 같음)
   const c = vw() / 2; strip.querySelectorAll('.cone, .work').forEach(e => { const q = e.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - c) / vw(); e.style.setProperty('--d', (d * .9).toFixed(2) + 's'); });
   requestAnimationFrame(() => { cur.classList.add('out'); document.body.classList.add('lit'); });
@@ -910,7 +904,7 @@ function inRoom(dt){
   if (fresh && freshI < 0) freshI = ni; if (fresh && ((mouse && !onFrame) || ni !== freshI)) { fresh = false; freshI = -1; }   // 다른 액자로 옮겨 가도 풀린다
   still = centered && focus < 0 && !fresh ? still + dt : 0;
   strip.querySelectorAll('.work').forEach((w, i) => { w.classList.toggle('on', i === focus); w.classList.toggle('here', i === ni);
-    const v = w.querySelector('video'); if (v) { const near = Math.abs(i - ni) <= 1 && !RM; if (near && v.paused) v.play().catch(() => {}); else if (!near && !v.paused) v.pause(); } });   // 움직이는 이미지: 보이는 액자만 바로 재생
+    const v = w.querySelector('video'); if (v) { const near = Math.abs(i - ni) <= 1; if (near && v.paused) v.play().catch(() => {}); else if (!near && !v.paused) v.pause(); } });   // 움직이는 이미지: 보이는 액자만 바로 재생. 길의 노트와 함께 움직임 줄이기 설정과 상관없이 재생한다 (원성민 결정)
   strip.querySelectorAll('.work').forEach((w, i) => { const c = w.querySelector('.cue'); if (c) c.style.setProperty('--p', i === ni ? Math.min(1, still / .9) : 0); }); document.body.classList.toggle('walking', !!v);
   if (still >= .9) zoomTo(ni);
   const atLast = camX > max + S * .4; $('ertxt').textContent = ni === last ? '관에서 나가기' : '다음 작품';
@@ -966,7 +960,10 @@ strip.addEventListener('click', e => { const w = e.target.closest('.work.here:no
   if (performance.now() - focusAt < 500) return;   // 마우스를 올려 막 확대된 순간의 클릭은 축소로 받지 않는다
   unfocus(); fresh = true; freshI = i; });   // 축소한 뒤에는 마우스가 액자 밖으로 나갔다 와야 다시 저절로 확대된다
 $('tocor').onclick = leave; $('rdClose').onclick = closeDoc; $('reader').addEventListener('click', e => { if (!e.target.closest('.spread, header')) closeDoc(); });   // 팜플렛 바깥을 누르면 덮는다
-world.addEventListener('click', e => { if (e.target.id === 'again') { HALLS.forEach(h => { h.done = h.passed = false; }); jump = .01; } });
+// 처음으로: 걸어온 흔적과 관람 기록까지 모두 지우고 걸어 보기 화면부터 다시 시작한다 (원성민 결정). 어두워진 뒤 페이지를 새로 연다
+world.addEventListener('click', e => { if (e.target.id !== 'again' || e.target.disabled) return; e.target.disabled = true;
+  const go0 = () => location.reload(); if (RM) { go0(); return; }
+  document.body.animate([{ opacity:1 }, { opacity:0 }], { duration:450, easing:'ease-in', fill:'forwards' }).onfinish = go0; });
 addEventListener('keydown', e => {
   if (readerOn) { if (e.key === 'Escape') closeDoc(); return; }
   if (hall) {
