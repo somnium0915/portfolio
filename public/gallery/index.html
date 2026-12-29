@@ -176,7 +176,7 @@ body.onframe .work.here .frame.wallt { box-shadow:none; outline:1px solid rgba(1
 .work .tag .tk { display:flex; justify-content:space-between; gap:12px; font-size:13px; font-weight:600; color:#57534a; margin:0 0 3px; }
 .work .tag b { display:block; font-size:20px; font-weight:800; letter-spacing:-.035em; line-height:1.3; }
 .work .tag .core { margin:5px 0 0; font-size:15.5px; line-height:1.5; color:#1c1b19; word-break:keep-all; }
-.work .tag .info { display:flex; flex-wrap:wrap; gap:3px 24px; margin:10px 0 0; padding-top:9px; border-top:1px solid #bdb7aa; } .work .tag .info div { display:flex; gap:8px; font-size:14px; line-height:1.5; } .work .tag .info dt { font-weight:700; color:#0f0e0d; white-space:nowrap; }
+.work .tag .info { display:flex; flex-wrap:wrap; gap:3px 24px; margin:10px 0 0; padding-top:9px; border-top:1px solid #bdb7aa; } .work .tag .info div { display:flex; gap:8px; font-size:14px; line-height:1.5; } .work .tag .info a { color:inherit; text-decoration:underline; text-underline-offset:3px; } .work .tag .info dt { font-weight:700; color:#0f0e0d; white-space:nowrap; }
 .work .cue { position:absolute; left:0; top:-58px; transform:translateY(4px); display:flex; align-items:center; gap:10px; padding:9px 20px 9px 9px; border-radius:40px; background:rgba(22,21,19,.92); color:#fffaf0; font-size:17px; font-weight:700; outline:1px solid rgba(241,238,230,.35); line-height:1.35; white-space:nowrap; box-shadow:0 8px 24px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .35s, transform .35s; }
 .work .cue i { width:28px; height:28px; border-radius:50%; flex:none; background:conic-gradient(#f1eee6 calc(var(--p,0) * 1turn), rgba(241,238,230,.18) 0); -webkit-mask:radial-gradient(circle, transparent 10px, #000 11px); mask:radial-gradient(circle, transparent 10px, #000 11px); }
 .work .cue span small { display:block; font-size:12px; font-weight:500; color:#bdb8ad; }
@@ -237,9 +237,9 @@ body.focus .read { opacity:1; transform:translate(0,-50%); pointer-events:auto; 
 #tip i { display:none; width:18px; height:18px; border-radius:50%; background:conic-gradient(#fff calc(var(--p,0) * 1turn), rgba(255,255,255,.28) 0); -webkit-mask:radial-gradient(circle, transparent 5.5px, #000 6.5px); mask:radial-gradient(circle, transparent 5.5px, #000 6.5px); } #tip.wait i { display:block; }
 .where { position:fixed; z-index:5; left:22px; top:18px; display:flex; gap:12px; align-items:center; }
 .where p { font-size:16px; font-weight:600; } .where p span { color:var(--sub); margin-left:8px; }
-.rhint { position:fixed; z-index:6; left:50%; bottom:18px; transform:translateX(-50%); background:rgba(25,28,26,.95); box-shadow:0 0 0 1px var(--line); border-radius:4px; padding:12px 22px; font-size:16px; font-weight:700; line-height:1.45; display:flex; align-items:center; gap:20px; transition:opacity .4s; pointer-events:none; }
+.rhint { position:fixed; z-index:6; left:50%; bottom:18px; width:max-content; max-width:calc(100vw - 230px); box-sizing:border-box; word-break:keep-all; transform:translateX(-50%); background:rgba(25,28,26,.95); box-shadow:0 0 0 1px var(--line); border-radius:4px; padding:12px 22px; font-size:16px; font-weight:700; line-height:1.45; display:flex; align-items:center; gap:20px; transition:opacity .4s; pointer-events:none; }
 /* 마우스를 오른쪽 끝으로 옮기는 시범 */
-.rhint .demo { position:relative; width:84px; height:26px; border-right:3px solid #fff; } .rhint .demo svg { position:absolute; left:0; top:1px; width:24px; height:24px; animation:demoMove 2.4s cubic-bezier(.5,0,.2,1) infinite; }
+.rhint .demo { position:relative; flex:none; width:84px; height:26px; border-right:3px solid #fff; } .rhint .demo svg { position:absolute; left:0; top:1px; width:24px; height:24px; animation:demoMove 2.4s cubic-bezier(.5,0,.2,1) infinite; }
 @keyframes demoMove { 0%,12% { transform:none; opacity:0; } 22% { opacity:1; } 62%,88% { transform:translateX(62px); opacity:1; } 100% { transform:translateX(62px); opacity:0; } }
 .rhint span { display:block; font-size:15px; font-weight:500; color:var(--sub); }
 body:not(.inroom) .where, body:not(.inroom) .rhint, body:not(.inroom) .edge, body:not(.inroom) #tip, body.arrive #tip, body.arrive .rhint { display:none; }
@@ -511,7 +511,7 @@ function sectionsOf(body){
   return secs.filter(s => !(s.lv === 2 && /구현한 방법|예측한 문제/.test(s.h) && s.lines.join('').trim().length < 40)).map(s => ({ ...s, text:s.lines.join('\n') }));
 }
 // 미술관에서만 움직이는 이미지로 바꿔 보여 줄 액자 (본 사이트 md는 그대로). 플레이 녹화 1번, 2번에서 잘라 냄
-const VID = { '피격 상태별 화면 테두리':'ramp-hit-edge', '룬 코인 획득과 손실 표시':'ramp-coin', '의상실 문 잠금 안내':'ramp-door', '수련장 두루마리 튜토리얼':'ramp-scroll', '로비 스킬 도감':'ramp-codex', '1R 열리는 바닥 (UI 밖의 문제)':'ramp-floor', '2R 진행 방향':'ramp-r2-arrow' };
+const VID = { '피격 상태별 화면 테두리':'ramp-hit-edge', '룬 코인 획득과 손실 표시':'ramp-coin', '의상실 문 잠금 안내':'ramp-door', '수련장 두루마리 튜토리얼':'ramp-scroll', '로비 스킬 도감':'ramp-codex', '1R 열리는 바닥 (UI 밖의 문제)':'ramp-floor', '2R 진행 방향':'ramp-r2-arrow', '슬라이드 궤적과 이펙트':'axis7-slide', '3 + 1 + 3 키 배치':'axis7-space', '계단 패턴과의 구분':'axis7-stairs', '첫 실행 키 안내':'axis7-tutorial', '채보 에디터':'axis7-editor' };
 // 명판의 한 줄 소개: 논문 소제목처럼 명사로 끊어 무엇을 다룬 작품인지 바로 알게 한다 (원성민 결정)
 const LINE = {
   'trillion-ramp': {
@@ -530,15 +530,34 @@ const LINE = {
     '스킬 칸 배치':'조작하는 손의 방향에 맞춘 스킬 칸 위치 조정',
     '1R 열리는 바닥 (UI 밖의 문제)':'전투를 끊는 바닥 기믹의 불쾌감 예측과 개선',
     '2R 진행 방향':'레이스 중 길 찾기 문제 예측과 방향 화살표 추가',
-    '설계 과정에서 정립한 기준':'의도 공유부터 검증까지의 판단 기준' } };
+    '설계 과정에서 정립한 기준':'의도 공유부터 검증까지의 판단 기준' },
+  'axis7': {
+    '개요':'스페이스바 레인과 키보드 슬라이드를 더한 리듬게임',
+    '맡은 역할':'시스템 기획부터 웹 배포까지의 전체 과정',
+    '시스템 기획서':'조작 방식과 노트 종류와 판정 수치 정의',
+    '3 + 1 + 3 키 배치':'양손의 슬라이드와 가운데 스페이스바로 나눈 구조',
+    '계단 패턴과의 구분':'간격 조정으로 살린 긁는 느낌',
+    '슬라이드 궤적과 이펙트':'손의 움직임과 화면을 잇는 시각 효과',
+    '첫 실행 키 안내':'곡을 플레이하며 익히는 7키 배치',
+    '노트별 판정 규칙':'누르고 넘기고 떼는 동작에 따른 판정 범위',
+    '채보 에디터':'기획 규칙을 반영한 채보 제작 도구',
+    '설계 과정에서 정립한 기준':'핵심 재미의 의심부터 검증까지의 판단 기준' } };
 // 맡은 역할은 벽에 줄글 대신 기획 의도처럼 제목과 설명으로 나눠 쓴다. 설명판에서는 벽과 겹치는 첫 문단을 뺀다
 const ROLE = { 'trillion-ramp':[
   { n:'UI/UX 기획', d:'5인 기획자 팀에서 UI/UX 파트를 맡아 게임을 켜서 결과를 볼 때까지 유저가 거치는 화면 전체를 기획했습니다.' },
   { n:'프로토타입 제작', d:'눈싸움 프로토타입 두 개를 만들었고 제가 기획한 규칙이 팀의 최종 프로토타입에 반영됐습니다.' }] };
+// 직접 해 볼 수 있는 게임은 첫 액자 설명표에 링크를 둔다
+const PLAY = { 'axis7':'https://somnium0915.github.io/AXIS7/' };
 // 갤러리에 걸지 않는 부분: UI 기획서 액자가 같은 내용을 원본 그림으로 보여 준다
 const SKIP = ['세부 UI 기획서'];
 // 긴 설명을 나누는 소제목: [그 문단의 첫머리, 소제목]. 본문 글은 바꾸지 않는다
 const STEP = {
+  '3 + 1 + 3 키 배치':[['모바일 리듬게임의','미끄러뜨리는 동작의 키보드 변환'],['긁는 느낌이','한 손에 세 키를 배치한 이유'],['슬라이드는 한','한 손 안에서만 이어지는 규칙'],['가운데 레인은 영향을','EZ2DJ 발판에서 출발한 가운데 레인'],['구조를 정한','다른 게임의 가운데 레인 비교'],['슬라이드가 양쪽','양손을 나누는 축의 역할']],
+  '계단 패턴과의 구분':[['규칙을 정하던','계단 패턴과 비슷하다는 의심'],['두 노트는','규칙보다 체감의 차이를 택한 이유'],['해결 방법은','프로토타입에서 확인한 노트 간격'],['이 결과를','긁는 느낌이 나는 간격 기준'],['오투잼을 해','리듬게임 유저의 테스트 평가']],
+  '노트별 판정 규칙':[['기본이 되는','기본 판정 범위의 기준'],['슬라이드는 레인을','슬라이드를 넘길 때의 판정'],['반대로 중간에','중간에 손을 뗐을 때의 판정'],['슬라이드를 계단','풀어 치는 플레이에 대한 선택권'],['롱노트의 끝에서','떼는 동작의 판정 범위 확대'],['직접 플레이하면서','플레이로 찾은 떼기 판정 오류']],
+  '슬라이드 궤적과 이펙트':[['슬라이드를 칠','밀리는 이펙트를 구상한 이유'],['노트의 색만','노트 사이를 잇는 궤적'],['누르고 있는','누르고 있는 동안 이어지는 효과']],
+  '첫 실행 키 안내':[['스페이스바를 가운데에','유저마다 다른 7키 경험'],['그래서 처음','플레이하며 익히는 튜토리얼'],['튜토리얼은 처음','한 번만 나오는 튜토리얼']],
+  '채보 에디터':[['채보를 만들','에디터를 만든 이유'],['슬라이드가 한','에디터에 반영한 슬라이드 규칙'],['직접 써','사용하면서 개선한 기능']],
   '피격 상태별 화면 테두리':[['사람이 또렷하게','화면 테두리를 선택한 이유'],['처음에는 맞았을 때와','피격과 CC와 기절 직전의 구분'],['가장 큰 문제는','피격 테두리의 크기 확대'],['맞은 방향을','맞은 방향 표시를 넣지 않은 이유']],
   '화면 위치별 정보 구분':[['서로 싸우는','종류별로 묶은 화면 정보'],['생존과 관련된','생존 정보와 공격 정보의 위치'],['라운드마다 승리','라운드마다 달라지는 순위 표시'],['미션은 모두가','미션 알림의 위치 이동'],['새로운 정보를','새로운 정보를 추가하는 순서']],
   '룬 코인 획득과 손실 표시':[['게임을 하면서','룬 코인 공개 방식의 변화'],['화면에는 남은','점수 팝업의 위치를 선택한 이유'],['처음에는 킬을','이득과 손해의 색 구분'],['글자 크기는','글자 크기를 키운 이유']],
@@ -550,7 +569,9 @@ const STEP = {
 const slugOf = md => (md || '').split('/').pop().replace('.md', '');
 // 글 맨 앞에 있던 그림이 설명하는 소제목의 순서 (0부터)
 // 액자에 거는 그림을 따로 정한 작품. UI 기획서는 문서의 맨 윗부분을 건다 (원성민 결정)
-const COVER = { 'UI 기획서':'/portfolio/images/projects/ramp/uidoc/cover.webp' };
+// 어느 의도에도 속하지 않는 작품의 분류. 의도 이름이 붙는 곳에 대신 보여 준다
+const KIND = { '첫 실행 키 안내':'튜토리얼', '채보 에디터':'제작 도구' };
+const COVER = { 'UI 기획서':'/portfolio/images/projects/ramp/uidoc/cover.webp', '시스템 기획서':'/portfolio/images/projects/axis7/spec-cover.webp' };
 const PIC = { '피격 상태별 화면 테두리':1, '의상실 문 잠금 안내':3, '수련장 두루마리 튜토리얼':1, '로비 스킬 도감':1 };
 // 작품 하나의 글. 기준 이름(직관성 등)은 머리로 올린다. 가까이 보기에서는 옆 벽에 걸린 그림을 한 번 더 보여 주지 않는다
 function workBody(w, near){
@@ -572,9 +593,9 @@ async function buildWorks(){
   for (const h of HALLS.filter(h => h.md)) {
     const raw = await loadRaw(h.md), fm = fmOf(raw), body = bodyOf(raw);
     h.cover = fm.cover ? fm.cover.replace('/portfolio/images/', IMG) : null;
-    h.works.push({ flat:true, info:[['맡은 일', fm.role], ['팀', fm.team], ['기간', fm.period]].filter(r => r[1]), title:'개요', cap:fm.period || '', k:h.name, h:(fm.title || '').split(/—|-/).pop().trim() || h.name, t:fm.summary || '', img:h.cover });
+    h.works.push({ flat:true, info:[['맡은 일', fm.role], ['플레이', PLAY[slugOf(h.md)] && `<a href="${PLAY[slugOf(h.md)]}" target="_blank" rel="noopener">웹에서 직접 해 보기</a>`], ['팀', fm.team], ['기간', fm.period]].filter(r => r[1]), title:'개요', cap:fm.period || '', k:h.name, h:(fm.title || '').split(/—|-/).pop().trim() || h.name, t:fm.summary || '', img:h.cover });
     sectionsOf(body).filter(s => !SKIP.includes(s.h)).forEach(s => { const pr = /기획 의도/.test(s.h) ? intentsOf(s.text) : []; h.works.push({ flat:!!pr.length, title:s.h, cap:s.parent || '', k:h.name + (s.parent ? ', ' + s.parent : ''), h:s.h, ...wideOf(s), t:excerpt(s.text).replace(/ ?(사례|칸)을?를? 누르면[^.]*이동합니다\./, ''), img:pr.length ? null : COVER[s.h] || firstImg(s.text), pr, x:prinHTML(pr, 'prin rd'), full:s.text, md:h.md, anchor:s.h }); });
-    const sl = slugOf(h.md); h.works.forEach(w => { w.line = (LINE[sl] || {})[w.title]; if (w.title === '맡은 역할') w.role = ROLE[sl]; const tg = (w.full || '').match(/class="intent-tag">([^<]+)</); if (tg) { w.k = h.name + ', ' + tg[1]; w.cap = tg[1]; } });   // 명판의 작은 글씨는 어떤 의도의 사례인지 보여 준다 (원성민 결정)
+    const sl = slugOf(h.md); h.works.forEach(w => { w.line = (LINE[sl] || {})[w.title]; if (w.title === '맡은 역할') w.role = ROLE[sl]; const tg = ((w.full || '').match(/class="intent-tag">([^<]+)</) || [])[1] || KIND[w.title]; if (tg) { w.k = h.name + ', ' + tg; w.cap = tg; } });   // 명판의 작은 글씨는 어떤 의도의 사례인지 보여 준다 (원성민 결정)
     h.works.forEach(w => { if (VID[w.title]) w.img = location.pathname.replace(/[^/]*$/, '') + 'media/' + VID[w.title] + '.mp4'; });
     { const j = h.works.findIndex(w => w.pr && w.pr.length); if (j > 1) h.works.splice(1, 0, h.works.splice(j, 1)[0]); }   // 기획 의도는 개요 바로 다음, 두 번째 액자 (원성민 결정)
   }
@@ -859,7 +880,7 @@ function stepTo(d, open){ const S = slot(), last = hall.works.length - 1, at = g
   unfocus(); walked += S; fresh = true; freshI = -1; sideWait = 0;
   if (to > last) { go = null; leave(); } else if (to < 0) { go = null; leaveBack(); } else go = { from:camX, to, t:0, open:!!open }; }
 let focusAt = 0;
-function zoomTo(i){ focus = i; focusAt = performance.now(); still = 0; showRead(i); document.body.classList.add('focus'); seenFocus = true; }
+function zoomTo(i){ go = null; focus = i; focusAt = performance.now(); still = 0; showRead(i); document.body.classList.add('focus'); seenFocus = true; }
 function unfocus(){ focus = -1; document.body.classList.remove('focus'); }
 function inRoom(dt){
   const S = slot(), last = hall.works.length - 1, max = posOf(last), W = vw(), H = vh(), EDGE = W * .15;
