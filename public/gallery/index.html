@@ -17,18 +17,24 @@ p { margin:0; } b { font-weight:700; }
 
 #view { position:fixed; inset:0; overflow:hidden; transition:opacity .5s; }
 body.inroom #view { opacity:0; pointer-events:none; }
-#world { position:absolute; left:0; top:0; width:5200px; height:4400px; transform-origin:0 0; will-change:transform; }
+#world { position:absolute; left:0; top:0; width:5900px; height:4400px; transform-origin:0 0; will-change:transform; }
 #world > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 #dark { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .w { position:absolute; }
 
 /* 첫 화면: 소개만 가운데. 관람 안내와 쓰는 도구는 걷기 시작해야 보인다 */
-.intro { width:720px; padding:10px 0 0 44px; border-left:2px solid var(--dim); }
+.intro { width:720px; padding:10px 0 0 44px; }
 .intro .k { font-size:18px; color:var(--sub); font-weight:600; }
 .intro .name { font-size:116px; font-weight:800; letter-spacing:-.055em; line-height:.95; margin-top:12px; }
 .intro .slog { font-size:28px; font-weight:500; letter-spacing:-.02em; line-height:1.5; margin-top:24px; color:#cfccc3; }
 .intro .hi { font-size:19px; line-height:1.8; color:#bdb9af; margin-top:22px; max-width:600px; } .intro .hi b { color:var(--text); font-weight:700; }
 .intro .mail { display:inline-block; margin-top:30px; font-size:18px; }
+.foot { fill:#5d615b; opacity:0; transition:opacity .5s, fill .6s; }
+.foot.ahead { fill:var(--light); opacity:.85; } .foot.past { opacity:.9; }
+/* R.A.M.P관 가는 길: 앞을 막은 마법사를 방망이로 쳐서 날린다. 그림은 게임의 출발 마법진 아이콘과 방망이 크로스헤어를 미술관 색으로 바꾼 것 */
+#fx { position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; pointer-events:none; } #fx > * { position:absolute; left:0; top:0; opacity:0; will-change:transform; }
+#fx .foe { width:62px; margin:-52px 0 0 -31px; } #fx .bat { width:104px; margin:-86px 0 0 -17px; transform-origin:17px 86px; } #fx .tw { width:220px; margin:-110px 0 0 -110px; mix-blend-mode:screen; }
+#fx .kk { font-size:76px; font-weight:900; line-height:1; letter-spacing:-.04em; color:var(--light); -webkit-text-stroke:12px #181917; paint-order:stroke fill; white-space:nowrap; }
 .late { opacity:0; transition:opacity 1.2s; pointer-events:none; } .late.met { opacity:1; pointer-events:auto; }
 
 .word { font-size:56px; font-weight:800; letter-spacing:-.045em; white-space:nowrap; color:#d8d4ca; transform-origin:0 50%; }
@@ -61,7 +67,7 @@ body.inroom #view { opacity:0; pointer-events:none; }
 .pav { text-align:center; width:640px; pointer-events:none; }
 .pav h2 { margin:0; font-size:64px; font-weight:800; letter-spacing:-.045em; color:var(--text); }
 .pav p { font-size:21px; color:var(--sub); margin-top:8px; }
-.endcard { width:720px; padding:10px 0 0 44px; border-left:2px solid var(--dim); }
+.endcard { width:720px; padding:10px 0 0 44px; }
 .endcard .k { font-size:18px; color:var(--sub); font-weight:600; }
 .endcard .name { font-size:80px; font-weight:800; letter-spacing:-.05em; margin-top:8px; }
 .endcard .mail { display:inline-block; margin-top:16px; font-size:22px; }
@@ -86,11 +92,8 @@ body.armed #ring { opacity:1; }
 #beacon { position:fixed; z-index:7; left:0; top:0; display:flex; align-items:center; gap:8px; transform:translate(-50%,-50%); font-size:14px; font-weight:600; color:var(--sub); pointer-events:none; transition:opacity .5s; white-space:nowrap; }
 #beacon i { width:8px; height:8px; border-radius:50%; background:var(--light); box-shadow:0 0 12px 3px rgba(232,220,194,.35); }
 #beacon svg { width:15px; height:15px; }
-/* 바깥: 어두운 전시장 바닥. 길가의 흰 벽 패널에 기획 철학과 일하는 방식 */
+/* 바깥: 어두운 전시장 바닥 */
 #world { background:var(--grain), radial-gradient(circle at 30% 30%, #1a1b19, #121312 60%); }
-.floor { white-space:normal; word-break:keep-all; width:700px; font-size:40px; line-height:1.4; letter-spacing:-.035em; font-weight:700; color:#8f8b82; }
-.floor b { color:var(--text); font-weight:800; }
-.floor small { display:block; font-size:16px; font-weight:600; letter-spacing:0; color:var(--sub); margin-bottom:12px; }
 
 /* 관 안: 미술관의 흰 벽을 낮은 조도로. 천장 레일 조명이 액자마다 빛 웅덩이를 만들고, 광택 바닥에 빛이 번진다 */
 #room { position:fixed; inset:0; opacity:0; pointer-events:none; transition:opacity .7s .1s; overflow:hidden;
@@ -99,7 +102,6 @@ body.armed #ring { opacity:1; }
     radial-gradient(ellipse 120% 70% at 50% 40%, transparent 30%, rgba(0,0,0,.55) 100%),
     linear-gradient(#44423e 6%, #6a6761 22%, #77746d 55%, #6b6862 77.6%); }
 /* 천장과 바닥은 벽(#strip)과 함께 움직인다. 배경에 고정해 두면 액자에 다가갈 때 바닥이 액자 쪽으로 올라와 보인다 */
-#strip .band { left:-100vw; width:900vw; }
 #strip .ceil { background:linear-gradient(#1d1c1a 94.3%, #2a2926 99.5%, #44423e); }
 #strip .flr { background:linear-gradient(#2b2a27, #161514 3%, #0e0d0c 11%); }
 body.inroom #room { opacity:1; pointer-events:auto; }
@@ -117,9 +119,9 @@ body.arrive.lit #strip .cone { opacity:1; transition:opacity .7s var(--d,0s); }
 body.arrive.lit #strip .work { filter:none; transition:filter .9s var(--d,0s), opacity .35s; }
 #strip { position:absolute; left:0; top:0; height:100%; transform-origin:0 0; will-change:transform; }
 #strip > i { position:absolute; display:block; pointer-events:none; }
-.rail { position:absolute; left:-100vw; width:900vw; height:6px; background:#121211; box-shadow:0 2px 0 rgba(255,255,255,.04); }
+.rail { position:absolute; height:6px; background:#121211; box-shadow:0 2px 0 rgba(255,255,255,.04); }
 #strip .fix { width:26px; height:34px; margin-left:-13px; top:calc(5.5vh - 2px); background:linear-gradient(#232220,#0f0f0e); border-radius:3px 3px 8px 8px; box-shadow:0 10px 18px rgba(255,240,215,.18); }
-#strip .cone { clip-path:polygon(44% 0, 56% 0, 100% 100%, 0 100%); background:linear-gradient(rgba(255,244,222,.16), rgba(255,244,222,.03) 70%, transparent); mix-blend-mode:screen; }
+#strip .cone { clip-path:polygon(44% 0, 56% 0, 100% 100%, 0 100%); background:linear-gradient(rgba(255,244,222,.16), rgba(255,244,222,.03) 70%, transparent); }
 #strip .pool { background:radial-gradient(ellipse 34% 40% at 50% 44%, rgba(255,247,232,.62), rgba(255,244,224,.26) 46%, rgba(255,240,215,.06) 72%, transparent 80%); mix-blend-mode:soft-light; }
 #strip .pool::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 26% 30% at 50% 44%, rgba(255,248,236,.32), transparent 75%); }
 #strip .glow { height:16vh; background:radial-gradient(ellipse 50% 40% at 50% 10%, rgba(255,240,215,.16), transparent 75%); }
@@ -134,43 +136,47 @@ body.arrive.lit #strip .work { filter:none; transition:filter .9s var(--d,0s), o
 .work img.wide { object-fit:contain; box-shadow:none; }
 /* 칸 사이가 투명한 그림: 전체를 두르는 선이 생기지 않게 */
 .work img[src*="skill-layout"] { box-shadow:none; }
-/* 사진 없는 부분: 액자 대신 벽에 바로 쓴 글씨 */
-.work .frame.wallt { background:none; box-shadow:none; padding:3% 2%; aspect-ratio:16/10; display:flex; flex-direction:column; justify-content:center; color:#0f0e0d; }
-.wallt .wk { display:flex; gap:12px; font-size:13px; font-weight:700; color:#2b2925; } .wallt .wk i { font-style:normal; }
-.wallt b { font-size:clamp(26px,2.5vw,44px); letter-spacing:-.045em; line-height:1.2; margin:8px 0 14px; }
-.wallt .wx { font-size:clamp(14px,1.1vw,17px); line-height:1.75; color:#121110; max-width:32em; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
-.wallt .prin { list-style:none; margin:6px 0 0; padding:0; display:grid; gap:clamp(14px,1.6vw,26px); }
-.wallt .prin li { display:grid; gap:4px; padding-left:18px; border-left:4px solid #0f0e0d; }
-.wallt .prin b { font-size:clamp(28px,2.9vw,52px); margin:0; line-height:1.1; }
-.wallt .prin.long { grid-template-columns:1fr 1fr; column-gap:clamp(18px,2vw,36px); }
-.wallt .prin.long b { font-size:clamp(20px,1.75vw,32px); line-height:1.25; }
-.wallt .prin span { font-size:clamp(13px,1vw,16px); line-height:1.55; color:#2b2925; }
-.wallt .prin.para { gap:clamp(10px,.95vw,18px); }
-.wallt .prin.para li { gap:2px; }
-.wallt .prin.para b { font-size:clamp(20px,1.75vw,34px); line-height:1.2; }
-.wallt .prin.para span { font-size:clamp(13px,1.02vw,19px); line-height:1.5; color:#1f1d1a; word-break:keep-all; }
-/* 가까이 보지 않는 액자: 벽에서 바로 읽히게 크게 쓴다 */
+/* 벽 글은 실제 전시 벽 글처럼 선이나 상자 없이 글자 크기와 여백으로만 나눈다. 왼쪽 끝을 모두 맞추고, 소제목은 본문의 약 1.25배, 한 줄은 55자 이내 (캐나다 인권박물관 전시 글 기준 참고, 원성민 결정) */
+/* 그림이 없는 작품: 벽에 바로 쓴 글귀. 너비와 위아래 선은 옆 액자와 맞추고, 글씨 뒤의 벽만 조명으로 밝힌다 (원성민 결정) */
+.work .frame.wallt { box-sizing:border-box; position:relative; isolation:isolate; overflow:visible; background:none; box-shadow:none; padding:0; display:flex; flex-direction:column; justify-content:center; color:#0b0a09; }
+.wallt { --q:min(1vw,1.78vh); }
+.wallt::before { content:''; position:absolute; z-index:-1; inset:-16% -24%; background:radial-gradient(closest-side, rgba(236,231,218,.46), rgba(236,231,218,.38) 45%, rgba(236,231,218,.16) 75%, transparent); pointer-events:none; }
+.wallt .wk { display:flex; gap:12px; font-size:14px; font-weight:700; color:#1c1a17; } .wallt .wk i { font-style:normal; }
+.wallt > b { font-size:clamp(26px,max(calc(var(--q)*3.1),min(34px,2.3vh*2.00)),60px); letter-spacing:-.05em; line-height:1.15; margin:4px 0 clamp(10px,max(calc(var(--q)*1.7),min(18px,2.3vh*1.06)),32px); }
+.wallt .wx { font-size:clamp(14px,max(calc(var(--q)*1.28),min(17px,2.3vh*1.00)),24px); font-weight:500; line-height:1.7; color:#0b0a09; margin:0; word-break:keep-all; }
+.wallt .prin { list-style:none; margin:0; padding:0; display:grid; gap:clamp(10px,max(calc(var(--q)*1.7),min(18px,2.3vh*1.06)),32px); }
+.wallt .wx + .prin { margin-top:18px; }
+.wallt .prin li { display:grid; gap:2px; }
+.wallt .prin li > b { font-size:clamp(16px,max(calc(var(--q)*1.45),min(19.5px,2.3vh*1.15)),28px); font-weight:800; letter-spacing:-.04em; line-height:1.25; word-break:keep-all; }
+.wallt .prin span b, .wallt .wx b { font-weight:800; } .wallt .prin span { font-size:clamp(12.5px,max(calc(var(--q)*1.14),min(15.5px,2.3vh*0.91)),22px); font-weight:500; line-height:1.55; color:#0b0a09; word-break:keep-all; }
+/* 가까이 보지 않는 액자에는 안내를 띄우지 않는다 */
 .work.flat .cue { display:none; }
-.work.wall.flat { margin:-5vh 0 0 -4vw; } .work.wall.flat .frame { width:42vw; }
-.flat .wallt .prin b { font-size:clamp(20px,1.9vw,36px); word-break:keep-all; } .flat .wallt .prin.long { margin-top:16px; } .flat .wallt .prin.long b { font-size:clamp(18px,1.6vw,30px); } .flat .wallt .wx { font-size:clamp(14px,1.2vw,23px); line-height:1.6; max-width:none; word-break:keep-all; } .flat .wallt .prin span { font-size:clamp(14px,1.2vw,23px); line-height:1.55; color:#171512; word-break:keep-all; }
-.work.flat .tag { width:auto; max-width:none; margin-top:20px; } .work.flat .tag > div { flex:1; display:grid; grid-template-columns:1.25fr 1fr; column-gap:18px; align-items:start; }
-.work.flat .tag b { grid-column:1; } .work.flat .tag .core { grid-column:1; margin-top:4px; font-size:13px; line-height:1.45; word-break:keep-all; } .work.flat .tag .info { grid-column:2; grid-row:1 / span 2; }
+.work.here:not(.flat) .frame { cursor:zoom-in; } body.focus .work.here:not(.flat) .frame { cursor:zoom-out; }
 .info { margin:0; display:grid; gap:6px; } .info div { display:grid; grid-template-columns:3.6em 1fr; gap:6px; font-size:12.5px; line-height:1.45; } .info dt { color:#6f6b63; } .info dd { margin:0; color:#22211e; word-break:keep-all; }
 .read .prk { margin:22px 0 8px; font-size:13px; font-weight:800; color:#4a3812; }
-.read .prin.rd { list-style:none; margin:0 0 6px; padding:0; display:grid; gap:10px; }
-.read .prin.rd li { display:grid; gap:2px; padding-left:12px; border-left:3px solid #151412; }
+.read .prin.rd { list-style:none; margin:0 0 6px; padding:0; display:grid; gap:18px; }
+.read .prin.rd li { display:grid; gap:2px; }
 .read .prin.rd b { font-size:19px; letter-spacing:-.03em; color:#151412; }
 .read .prin.rd span { font-size:14px; line-height:1.55; color:#3a3833; }
-.wallt em { font-style:normal; font-size:12px; font-weight:700; color:#4a3812; margin-top:14px; }
+.wallt .prin span, .wallt .wx { text-wrap:pretty; } .wallt .wx + .wx { margin-top:.9em; }
+.wide .wallt > b { font-size:clamp(26px,calc(var(--q)*3.1),60px); margin-bottom:clamp(10px,calc(var(--q)*1.6),32px); }
+.wide .wlead { font-size:clamp(17px,calc(var(--q)*1.75),34px); font-weight:700; letter-spacing:-.035em; line-height:1.45; margin:0; max-width:34em; word-break:keep-all; text-wrap:balance; }
+.wide .wcols { display:grid; grid-template-columns:1fr 1.2fr 1.1fr; gap:clamp(24px,calc(var(--q)*3),56px); margin:clamp(14px,calc(var(--q)*2.1),40px) 0; }
+.wide .wcols b { display:block; font-size:clamp(14px,calc(var(--q)*1.28),25px); font-weight:800; letter-spacing:-.04em; line-height:1.35; margin-bottom:6px; word-break:keep-all; }
+.wide .wcols p, .wide .wend { font-size:clamp(12.5px,calc(var(--q)*1.12),22px); font-weight:500; line-height:1.65; margin:0; word-break:keep-all; text-wrap:pretty; }
+.wide .wend { font-weight:700; font-size:clamp(12.5px,calc(var(--q)*1.08),21px); text-wrap:balance; } .wide .wallt::before { inset:-14% -10%; }
+.wtools { list-style:none; margin:0; padding:0; display:grid; grid-auto-rows:1fr; grid-template-columns:1fr 1fr; gap:clamp(12px,max(calc(var(--q)*2),min(20px,2.3vh*1.18)),38px) clamp(10px,max(calc(var(--q)*1.8),min(18px,2.3vh*1.06)),34px); } .wtools li { display:flex; gap:14px; align-items:flex-start; } .work .wtools img { border:0; outline:0; box-shadow:none; background:none; width:clamp(30px,max(calc(var(--q)*2.5),min(30px,2.3vh*1.76)),46px); aspect-ratio:1; object-fit:contain; flex:none; }
+.wtools b { display:block; font-size:clamp(10px,max(calc(var(--q)*1.35),min(18px,2.3vh*1.06)),26px); font-weight:800; letter-spacing:-.04em; line-height:1.25; } .wtools span { display:block; font-size:clamp(12.5px,max(calc(var(--q)*1.05),min(14.5px,2.3vh*0.85)),20px); font-weight:500; line-height:1.5; margin-top:2px; word-break:keep-all; }
 body.onframe .work.here .frame.wallt { box-shadow:none; outline:1px solid rgba(15,14,13,.3); outline-offset:12px; }
 .work .type { aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:flex-end; padding:7%; background:#e6e2d8; color:#1e1d1b; }
 .work .type b { font-size:clamp(20px,2vw,36px); letter-spacing:-.035em; line-height:1.25; }
 .work .type span { font-size:13px; color:#6f6b63; margin-bottom:8px; }
 /* 작품 캡션: 벽에 붙은 작은 명판 */
-.work .tag { position:relative; margin:26px 0 0 auto; width:max-content; max-width:78%; display:flex; gap:12px; align-items:flex-start; padding:11px 15px 12px; background:#ece8df; color:#22211e; box-shadow:0 6px 12px -6px rgba(0,0,0,.45); transition:opacity .3s; }
-.work .tag i { font-style:normal; font-size:12px; color:#7a766d; font-weight:700; padding-top:3px; }
-.work .tag b { display:block; font-size:16px; letter-spacing:-.02em; } .work .tag span { display:block; font-size:12px; color:#6f6b63; margin-top:2px; }
-.work .tag em { display:block; font-style:normal; font-size:12px; font-weight:700; color:#8a6a2f; margin-top:6px; }
+.work .tag { position:relative; box-sizing:border-box; margin:18px 0 0; width:100%; min-height:104px; padding:14px 20px 15px; background:#f4f1ea; color:#0f0e0d; box-shadow:0 6px 12px -6px rgba(0,0,0,.45); transition:opacity .3s; }
+.work .tag .tk { display:flex; justify-content:space-between; gap:12px; font-size:13px; font-weight:600; color:#57534a; margin:0 0 3px; }
+.work .tag b { display:block; font-size:20px; font-weight:800; letter-spacing:-.035em; line-height:1.3; }
+.work .tag .core { margin:5px 0 0; font-size:15.5px; line-height:1.5; color:#1c1b19; word-break:keep-all; }
+.work .tag .info { display:flex; flex-wrap:wrap; gap:3px 24px; margin:10px 0 0; padding-top:9px; border-top:1px solid #bdb7aa; } .work .tag .info div { display:flex; gap:8px; font-size:14px; line-height:1.5; } .work .tag .info dt { font-weight:700; color:#0f0e0d; white-space:nowrap; }
 .work .cue { position:absolute; left:0; top:-58px; transform:translateY(4px); display:flex; align-items:center; gap:10px; padding:9px 20px 9px 9px; border-radius:40px; background:rgba(22,21,19,.92); color:#fffaf0; font-size:17px; font-weight:700; outline:1px solid rgba(241,238,230,.35); line-height:1.35; white-space:nowrap; box-shadow:0 8px 24px rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .35s, transform .35s; }
 .work .cue i { width:28px; height:28px; border-radius:50%; flex:none; background:conic-gradient(#f1eee6 calc(var(--p,0) * 1turn), rgba(241,238,230,.18) 0); -webkit-mask:radial-gradient(circle, transparent 10px, #000 11px); mask:radial-gradient(circle, transparent 10px, #000 11px); }
 .work .cue span small { display:block; font-size:12px; font-weight:500; color:#bdb8ad; }
@@ -179,46 +185,59 @@ body.onframe .work.here .frame.wallt { box-shadow:none; outline:1px solid rgba(1
 body.walking .work.here .cue { opacity:.8; } body.focus .work .cue { opacity:0 !important; }
 .work.here .frame { cursor:zoom-in; } .work .frame { transition:box-shadow .4s; }
 body.onframe .work.here .frame { box-shadow:0 26px 40px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,248,230,.35), 0 0 60px rgba(255,240,205,.18); }
-.roomtitle { position:absolute; z-index:1; font-size:15px; color:#2a2925; font-weight:600; line-height:1.6; transition:opacity .3s; }
-.roomtitle p { font-size:13px; color:#4b4943; }
-.roomtitle b { display:block; font-size:48px; color:#171614; letter-spacing:-.045em; font-weight:800; margin:2px 0 8px; line-height:1.1; }
 body.focus .work .tag { opacity:0; } body.focus .work:not(.on) { opacity:0; }
-body.focus .roomtitle { opacity:0; }
 .edge { position:fixed; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:.5; transition:opacity .15s; }
 .edge.l, .edge.r { top:0; bottom:0; width:15vw; }
+/* 이동 안내는 옆 액자의 글씨와 겹치지 않게 바닥 쪽에 둔다 */
+.edge.l, .edge.r { align-items:flex-end; padding-bottom:26px; box-sizing:border-box; }
 .edge.l { left:0; background:linear-gradient(90deg,rgba(0,0,0,.45),transparent); } .edge.r { right:0; background:linear-gradient(270deg,rgba(0,0,0,.45),transparent); }
-.edge.t { left:15vw; right:15vw; top:0; height:11vh; background:linear-gradient(180deg,rgba(0,0,0,.4),transparent); }
+body.focus .edge.l { background:linear-gradient(90deg,rgba(20,18,15,.72),rgba(20,18,15,.5) 55%,transparent); } body.focus .edge.r { background:linear-gradient(270deg,rgba(20,18,15,.72),rgba(20,18,15,.5) 55%,transparent); }
+.edge.t { left:0; right:0; top:0; height:11vh; background:linear-gradient(180deg,rgba(0,0,0,.4),transparent); }
 .edge p { font-size:16px; font-weight:700; color:#f3ecdf; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; text-shadow:0 1px 6px rgba(0,0,0,.6); }
-.edge.t p { flex-direction:row; }
 .edge svg { width:36px; height:36px; }
-.edge .fill { width:80px; height:2px; background:rgba(255,255,255,.2); display:block; } .edge .fill i { display:block; height:100%; width:0; background:currentColor; }
-body.focus .edge.t { display:none; } body.focus .edge p { visibility:hidden; }
-/* 가까이 보는 중에만: 아래 가장자리로 가면 액자에서 물러난다 */
-.edge.b { left:15vw; right:15vw; bottom:0; height:11vh; background:linear-gradient(0deg,rgba(0,0,0,.4),transparent); display:none; }
-body.focus .edge.b { display:flex; } body.focus .edge.b p { visibility:visible; flex-direction:row; }
+body.focus .edge.t { display:none; } /* 확대 중에는 액자와 설명판 바깥의 좁은 벽에 화살표를 둔다 */
+body.focus .edge.l, body.focus .edge.r { width:7vw; align-items:center; padding:0; } body.focus .edge.l, body.focus .edge.r { opacity:1 !important; width:8vw; } body.focus .edge p { width:7vw; font-size:13px; font-weight:600; line-height:1.35; word-break:keep-all; color:#f3ecdf; gap:4px; } body.focus .edge.l { justify-content:flex-start; } body.focus .edge.r { justify-content:flex-end; }
+body.focus .edge p { position:relative; } body.focus .edge svg { box-sizing:border-box; width:46px; height:46px; padding:9px; }
+/* 머무는 동안에만 화살표 둘레에 가는 원이 찬다 */
+body.focus .edge p::before { content:''; position:absolute; top:0; left:50%; width:46px; height:46px; margin-left:-23px; border-radius:50%; background:conic-gradient(#f3ecdf calc(var(--p,0) * 1turn), transparent 0); -webkit-mask:radial-gradient(circle, transparent 20.5px, #000 21px); mask:radial-gradient(circle, transparent 20.5px, #000 21px); }
 /* 가까이 보기: 미술관 작품 옆 벽에 나사로 고정한 캡션판. 바깥은 투명한 아크릴, 가운데에만 종이가 끼워져 있다 (원성민 결정) */
-.read { position:fixed; z-index:3; right:4.5vw; top:50%; width:38vw; max-height:84vh; display:flex; overflow:hidden; padding:26px; color:#22211e; border-radius:4px; background:radial-gradient(circle at 13px 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at 13px calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 45%, rgba(255,255,255,.10)); backdrop-filter:blur(2px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 1px rgba(0,0,0,.25), 7px 9px 0 -3px rgba(0,0,0,.28), 0 34px 60px -34px rgba(0,0,0,.8), 0 -30px 160px 10px rgba(232,220,194,.10); transform:translate(30px,-50%); opacity:0; transition:opacity .45s, transform .45s; pointer-events:none; }
+.read { position:fixed; z-index:3; right:7vw; top:50%; width:36.5vw; max-height:84vh; display:flex; overflow:hidden; padding:26px; color:#22211e; border-radius:4px; background:radial-gradient(circle at 13px 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at 13px calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 45%, rgba(255,255,255,.10)); backdrop-filter:blur(2px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 1px rgba(0,0,0,.25), 7px 9px 0 -3px rgba(0,0,0,.28), 0 34px 60px -34px rgba(0,0,0,.8), 0 -30px 160px 10px rgba(232,220,194,.10); transform:translate(30px,-50%); opacity:0; transition:opacity .45s, transform .45s; pointer-events:none; }
 body.focus .read { opacity:1; transform:translate(0,-50%); pointer-events:auto; }
-.read .evid { margin-bottom:18px; padding:14px 16px; background:rgba(138,106,47,.09); border-left:2px solid #8a6a2f; }
-.read .evid p { font-size:14px; line-height:1.7; color:#33312d; } .read .evid .ek { font-size:13px; font-weight:700; color:#7a5a1f; margin-bottom:4px; } .read .evid b { color:#151412; }
+.read .lead { font-size:19px; font-weight:700; line-height:1.55; letter-spacing:-.025em; color:#0f0e0d; margin:0 0 18px; word-break:keep-all; }
+.read .mdx p, .read .mdx li, .read .mdx td { word-break:keep-all; }
+.read .mdx h4.step { font-size:17px; font-weight:800; letter-spacing:-.03em; color:#0f0e0d; margin:26px 0 6px; padding-top:16px; border-top:1px solid #bdb7aa; }
 .read .k { font-size:13px; color:#6f6b63; font-weight:600; }
 /* 설명판 머리: 작품 번호와 제목. 읽으며 내려가도 위에 붙어 있다 */
-.read .rin { flex:1; min-width:0; overflow:auto; padding:0 34px 30px; background:linear-gradient(180deg,#fbfaf6,#f1eee6); box-shadow:0 1px 4px rgba(0,0,0,.35); }
-.read .lbl { position:sticky; top:0; z-index:1; display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:start; margin:0 -34px 22px; padding:30px 34px 16px; background:#fbfaf6; border-bottom:2px solid #151412; }
+.read .rin { flex:1; min-width:0; overflow:hidden auto; scrollbar-gutter:stable; padding:0 20px 30px 34px; background:linear-gradient(180deg,#fbfaf6,#f1eee6); box-shadow:0 1px 4px rgba(0,0,0,.35); }
+.read .lbl { position:sticky; top:0; z-index:1; display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:start; margin:0 0 22px; padding:30px 0 16px; background:#fbfaf6; border-bottom:2px solid #151412; }
 .read .lbl .no { min-width:42px; height:42px; padding:0 8px; display:grid; place-items:center; background:#151412; color:#f3f0e8; font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:4px; }
 .read .lbl h2 { margin:4px 0 0; }
+/* 더 읽을 글이 남아 있으면 종이 아래쪽이 흐려지고, 아직 내리지 않았으면 안내가 함께 보인다. 끝까지 내리면 둘 다 사라진다 */
+.down { position:absolute; left:26px; right:26px; bottom:26px; height:120px; margin:0; display:flex; align-items:flex-end; justify-content:center; padding-bottom:14px; box-sizing:border-box; pointer-events:none; opacity:0; transition:opacity .3s; background:linear-gradient(180deg,rgba(242,239,231,0),rgba(242,239,231,.94) 62%,#f2efe7); }
+.down.more { opacity:1; } .down span { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:#151412; transition:opacity .3s; } .down.moved span { opacity:0; } .down.moved { height:64px; }
+.down svg { width:15px; height:15px; animation:downMove 1.6s ease-in-out infinite; } @keyframes downMove { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+.sheet { grid-row:1; grid-column:-2 / -1; } .spread .down { position:relative; left:auto; right:auto; bottom:auto; grid-row:1; grid-column:-2 / -1; align-self:end; z-index:1; background:linear-gradient(180deg,rgba(226,221,209,0),rgba(226,221,209,.94) 62%,#e2ddd1); }
+/* 스크롤바: 화살표와 바탕 없이 종이 위에 그은 가는 선 하나. 잡기 쉽게 실제 폭은 14px이고 마우스를 올리면 진해진다 */
+.rin::-webkit-scrollbar, .sheet::-webkit-scrollbar, .face nav::-webkit-scrollbar { width:14px; height:14px; } .rin::-webkit-scrollbar-button, .sheet::-webkit-scrollbar-button, .face nav::-webkit-scrollbar-button { display:none; width:0; height:0; }
+.rin::-webkit-scrollbar-track, .sheet::-webkit-scrollbar-track, .face nav::-webkit-scrollbar-track { background:none; margin:14px 0; } .rin::-webkit-scrollbar-corner, .sheet::-webkit-scrollbar-corner { background:none; }
+.rin::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb, .face nav::-webkit-scrollbar-thumb { min-height:48px; border:solid transparent; border-width:0 5px 0 4px; border-radius:9px; background:#7d7568 padding-box; }
+.rin::-webkit-scrollbar-thumb:hover, .sheet::-webkit-scrollbar-thumb:hover, .face nav::-webkit-scrollbar-thumb:hover, .rin::-webkit-scrollbar-thumb:active, .sheet::-webkit-scrollbar-thumb:active { border-width:0 4px 0 3px; background-color:#151412; }
+@supports not selector(::-webkit-scrollbar) { .rin, .sheet, .face nav { scrollbar-width:thin; scrollbar-color:#7d7568 transparent; } }
 .read h2 { font-size:clamp(26px,2.4vw,40px); font-weight:800; letter-spacing:-.04em; line-height:1.2; margin:8px 0 16px; color:#151412; }
 .read .t { font-size:16px; line-height:1.85; color:#33312d; }
 .read .rows div { display:grid; grid-template-columns:7.5em 1fr; gap:12px; padding:9px 0; border-top:1px solid rgba(0,0,0,.12); font-size:14px; } .read .rows div span:first-child { color:#6f6b63; }
-.score { display:grid; grid-template-columns:34px 1fr 46px; gap:10px; align-items:center; font-size:14px; font-weight:700; margin-top:6px; }
-.score i { height:6px; background:rgba(0,0,0,.1); } .score i::after { content:''; display:block; height:100%; width:var(--w); background:var(--c,#a8a399); }
 .read .more { margin-top:22px; } .read .link { color:#151412; text-decoration-color:#8a6a2f; text-decoration-thickness:2px; font-size:15px; font-weight:700; }
-.read .back { margin-top:16px; font-size:13px; color:#6f6b63; }
+/* 마우스 옆 안내: 지금 이 위치에서 일어나는 일만 짧게 알려 준다. 머물러야 하는 곳은 원이 찬다 */
+#tip { position:fixed; z-index:7; left:0; top:0; display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:30px; background:#000; color:#fff; font-size:15px; font-weight:700; line-height:1.3; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .15s; } #tip.show { opacity:1; }
+#tip i { display:none; width:18px; height:18px; border-radius:50%; background:conic-gradient(#fff calc(var(--p,0) * 1turn), rgba(255,255,255,.28) 0); -webkit-mask:radial-gradient(circle, transparent 5.5px, #000 6.5px); mask:radial-gradient(circle, transparent 5.5px, #000 6.5px); } #tip.wait i { display:block; }
 .where { position:fixed; z-index:5; left:22px; top:18px; display:flex; gap:12px; align-items:center; }
 .where p { font-size:16px; font-weight:600; } .where p span { color:var(--sub); margin-left:8px; }
-.rhint { position:fixed; z-index:6; left:50%; bottom:84px; transform:translateX(-50%); background:rgba(25,28,26,.95); box-shadow:0 0 0 1px var(--line); border-radius:4px; padding:14px 22px; font-size:18px; font-weight:700; line-height:1.5; text-align:center; transition:opacity .4s; }
+.rhint { position:fixed; z-index:6; left:50%; bottom:18px; transform:translateX(-50%); background:rgba(25,28,26,.95); box-shadow:0 0 0 1px var(--line); border-radius:4px; padding:12px 22px; font-size:16px; font-weight:700; line-height:1.45; display:flex; align-items:center; gap:20px; transition:opacity .4s; pointer-events:none; }
+/* 마우스를 오른쪽 끝으로 옮기는 시범 */
+.rhint .demo { position:relative; width:84px; height:26px; border-right:3px solid #fff; } .rhint .demo svg { position:absolute; left:0; top:1px; width:24px; height:24px; animation:demoMove 2.4s cubic-bezier(.5,0,.2,1) infinite; }
+@keyframes demoMove { 0%,12% { transform:none; opacity:0; } 22% { opacity:1; } 62%,88% { transform:translateX(62px); opacity:1; } 100% { transform:translateX(62px); opacity:0; } }
 .rhint span { display:block; font-size:15px; font-weight:500; color:var(--sub); }
-body:not(.inroom) .where, body:not(.inroom) .rhint, body:not(.inroom) .edge { display:none; }
+body:not(.inroom) .where, body:not(.inroom) .rhint, body:not(.inroom) .edge, body:not(.inroom) #tip, body.arrive #tip, body.arrive .rhint { display:none; }
 body.inroom #ring, body.inroom #arrive, body.inroom #beacon, body.inroom #start, body.inroom #toast { display:none; }
 
 /* 자세히 읽기 */
@@ -251,17 +270,29 @@ body:not(.reading) .pg-l { transform:rotateY(180deg); transition:none; }
 #rdBody p { margin:0 0 16px; } #rdBody ul, #rdBody ol { padding-left:22px; margin:0 0 16px; }
 #rdBody img { max-width:100%; display:block; border:1px solid #cdc6b6; }
 #rdBody figure { margin:28px 0 20px; } #rdBody figcaption, #rdBody p.cap { font-size:14px; color:#4f4b44; margin-top:8px; }
-#rdBody blockquote { margin:0 0 24px; padding:18px 22px; background:#e3ded3; border-left:2px solid #bdb5a4; }
+#rdBody blockquote { margin:0 0 24px; padding:0 22px; }
 #rdBody blockquote p, #rdBody blockquote ul { margin-bottom:6px; }
 #rdBody table { width:100%; border-collapse:collapse; margin:0 0 24px; font-size:15px; } #rdBody th, #rdBody td { text-align:left; padding:8px 10px; border-top:1px solid #cdc6b6; vertical-align:top; } #rdBody th { color:#151412; border-top:1px solid #bdb5a4; }
 #rdBody a { color:#151412; text-decoration-color:#8a5a12; }
 #rdBody code { background:#e3ded3; padding:1px 5px; border-radius:3px; font-size:.92em; }
+#rdBody h5 { font-size:16px; font-weight:800; color:#151412; margin:24px 0 8px; } #rdBody del { color:#7d776b; }
+#rdBody pre { overflow-x:auto; margin:0 0 24px; padding:16px 14px; background:#e3ded3; color:#151412; font:clamp(9px,.8vw,13px)/1.65 'D2Coding','NanumGothicCoding',Consolas,'Malgun Gothic',monospace; }
+#rdBody .rdlead { font-size:22px; font-weight:800; letter-spacing:-.03em; line-height:1.45; color:#0f0e0d; margin:0 0 30px; word-break:keep-all; }
+#rdBody h4.step { font-size:24px; font-weight:800; letter-spacing:-.035em; line-height:1.35; color:#0f0e0d; margin:46px 0 12px; padding-top:20px; border-top:1px solid #bdb5a4; scroll-margin-top:24px; } #rdBody p, #rdBody li, #rdBody td { word-break:keep-all; }
+/* 설문 점수 막대: 좁은 설명판에서도 이름, 막대, 점수가 한 줄에 들어간다 */
+.mdx .score__row { grid-template-columns:2.4rem minmax(0,1fr) 3rem !important; gap:.8rem !important; font-weight:600; }
+/* 키 배치 그림: 설명판 너비 안에 일곱 키가 다 들어가게 줄인다 */
+.read .mdx .keys { grid-template-columns:auto auto auto; justify-content:center; gap:.7rem .45rem; padding:.9rem .5rem; } .read .mdx .keys__hand { padding:.55rem .4rem .5rem; } .read .mdx .keys__row { gap:.25rem; }
+.read .mdx .keys kbd { min-width:0; width:1.75rem; height:2.2rem; padding:0; font-size:.9rem; } .read .mdx .keys kbd.is-space { min-width:0; width:3.1rem; font-size:.8rem; } .read .mdx .keys__note { padding:0 .5rem; margin:0; }
+.read h2 { word-break:keep-all; }
+/* 기획서 원본 그림: 글씨가 읽히게 쪽 여백까지 넓게 쓰고 한 장처럼 이어 붙인다 */
+#rdBody.isspec { margin:0 -36px; max-width:none; } #rdBody .spec { margin:0; scroll-margin-top:12px; } #rdBody .spec img { display:block; width:100%; height:auto; border:0; border-radius:0; mix-blend-mode:multiply; } #rdToc { padding-left:26px; } #rdBody .spec a { cursor:zoom-in; }
 #rdBody hr { border:0; height:0; margin:8px 0; }
 #rdBody .figs, #rdBody .pair { display:grid; grid-template-columns:repeat(var(--cols,2),1fr); gap:14px; }
 #rdBody .figs figure { margin:0; }
 #rdBody .loading { color:#6a665e; }
 @media (max-width:900px){ .spread { grid-template-columns:1fr; } .pg-l { display:none; } .sheet { padding:36px 28px 56px; } .read { width:42vw; } }
-@media (prefers-reduced-motion:reduce){ .pg-l { transition:none !important; } #view,#room,.read,#reader,.word span,.scroll .paper,.doc,.note,.tools li.askew.met, .work .cue { animation:none; } .lanes .nt { animation:none; } #start { animation:none; box-shadow:0 0 40px rgba(232,220,194,.35); } }
+@media (prefers-reduced-motion:reduce){ .pg-l { transition:none !important; } #view,#room,.read,#reader,.word span,.scroll .paper,.doc,.note, .work .cue { animation:none; } .lanes .nt { animation:none; }   .down svg { animation:none; } .rhint .demo svg { animation:none; transform:translateX(62px); } #start { animation:none; box-shadow:0 0 40px rgba(232,220,194,.35); } }
 /* 기존 사이트(목록형)로 가는 길. 걸을 여유가 없는 사람을 위해 늘 오른쪽 위에 둔다 */
 /* 관람 안내: 첫 자리에 세운 안내판. 어디에 무엇이 있는지 보고 바로 간다 */
 .guide { width:330px; padding:20px 24px 16px; background:rgba(25,28,26,.94); box-shadow:0 0 0 1px var(--line), 0 30px 50px -20px rgba(0,0,0,.8); border-radius:4px; }
@@ -272,17 +303,6 @@ body:not(.reading) .pg-l { transform:rotateY(180deg); transition:none; }
 .guide button small { font-size:13px; font-weight:500; color:var(--sub); }
 .guide button:hover, .guide button:focus-visible { color:var(--light); outline:none; }
 .guide .how { font-size:13px; line-height:1.65; color:var(--sub); }
-/* 쓰는 도구: 첫 길가의 명판. Unity 하나만 비뚤게 걸려 있다가 그 앞을 지나가면 흔들리다 바로 선다 */
-.tools { width:560px; }
-.tools > p { font-size:15px; font-weight:600; color:var(--sub); margin-bottom:12px; }
-.tools ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-.tools li { display:flex; gap:12px; align-items:center; padding:12px 14px; background:var(--grain), linear-gradient(170deg,#eeebe4,#dcd8cf); color:#22211e; box-shadow:0 24px 30px -18px rgba(0,0,0,.85); transform-origin:50% 0; }
-.tools img { width:32px; height:32px; object-fit:contain; flex:none; }
-.tools b { display:block; font-size:15px; letter-spacing:-.02em; } .tools li span { display:block; font-size:12px; line-height:1.4; color:#55524b; margin-top:2px; }
-.tools li.askew { transform:rotate(-10deg) translate(-4px,12px); }
-.tools li.askew.met { transform:none; animation:settle 1.6s cubic-bezier(.3,0,.3,1); }
-@keyframes settle { 0% { transform:rotate(-10deg) translate(-4px,12px); } 35% { transform:rotate(6deg); } 60% { transform:rotate(-3deg); } 80% { transform:rotate(1deg); } 100% { transform:none; } }
-
 /* 본 사이트(global.css)의 글 블록 모양을 그대로 가져옴: 문제와 바꾼 것, 기준 칸, 사례, 설문 막대, 판정 그림 등 */
 .mdx { --bg:#14171d; --surface:#1c2029; --line:#2c3240; --line-soft:#232834; --white:#f4f6fa; --text:#d3d8e1; --sub:#a2abba; --faint:#8a94a5; --accent:#82b4f2; --warm:#f2b661; --on-warm:#1b1406; --font:inherit; --col-gap:1.25rem; }
 .read .mdx { --bg:#efebe2; --surface:#e5e0d5; --line:#cdc6b6; --line-soft:#dad4c7; --white:#151412; --text:#2a2825; --sub:#4f4b44; --faint:#6a665e; --accent:#2c5a94; --warm:#8a5a12; --on-warm:#fff; font-size:15px; line-height:1.75; color:var(--text); }
@@ -354,7 +374,7 @@ body:not(.reading) .pg-l { transform:rotateY(180deg); transition:none; }
 .mdx .judge__row--base .judge__track i{background: var(--sub);}
 .mdx .judge__row b{font-weight: 600; color: var(--white); text-align: right; font-variant-numeric: tabular-nums;}
 @media (max-width: 760px){.mdx .figs, .mdx .flow, .mdx .stats{grid-template-columns: 1fr;}.mdx .flow > li + li::before{display: none;}.mdx .stairs{grid-template-columns: repeat(2, minmax(0, 1fr));}.mdx .stairs > li{min-height: 0 !important;}.mdx .keys{grid-template-columns: 1fr;}.mdx .judge__row, .mdx .score__row{grid-template-columns: 1fr 3.5rem;}.mdx .judge__row > span:first-child, .mdx .score__row > span:first-child{grid-column: 1 / -1;}}
-.mdx .intent{margin-top: 2rem; padding-left: 1.25rem; border-left: 2px solid var(--accent);}
+.mdx .intent{margin-top: 2rem;}
 .mdx .intent + .intent{margin-top: 2.5rem;}
 .mdx .intent h3{margin: 0; font-size: clamp(1.45rem, 1.1rem + 1.1vw, 1.9rem); font-weight: 500; line-height: 1.35; letter-spacing: -0.025em; text-wrap: balance;}
 .mdx .why{margin: 0.8rem 0 0; font-size: 1.1rem; line-height: 1.8; color: var(--white); text-wrap: pretty;}
@@ -403,7 +423,7 @@ body:not(.reading) .pg-l { transform:rotateY(180deg); transition:none; }
 @media (max-width: 760px){.mdx .intent-map{grid-template-columns: 1fr;}.mdx .change > li{grid-template-columns: 1fr;}.mdx .change .arrow{padding-top: 0; text-align: left;}}
 </style></head><body>
 
-<section id="view"><div id="world"><svg id="wsvg" viewBox="0 0 5200 4400"></svg></div><canvas id="dark"></canvas></section>
+<section id="view"><div id="world"><svg id="wsvg" viewBox="0 0 5900 4400"></svg></div><canvas id="dark"></canvas><div id="fx" aria-hidden="true"><img class="foe" src="/portfolio/images/gallery/wizard.webp" alt=""><img class="bat" src="/portfolio/images/gallery/bat.webp" alt=""><img class="tw" src="/portfolio/images/gallery/twinkle.webp" alt=""><b class="kk">깡!</b></div></section>
 <button id="start">걸어 보기</button>
 <div id="ring"><span>멈춤</span></div>
 <div id="toast">마우스 쪽으로 걸어갑니다<span>내 주변 원 안에 마우스를 두면 멈춥니다. 휠을 내리면 빠르게 앞으로, 올리면 뒤로 갑니다</span></div>
@@ -413,15 +433,15 @@ body:not(.reading) .pg-l { transform:rotateY(180deg); transition:none; }
 <div id="curtain" aria-hidden="true"><p class="cn"></p><p class="cs"></p></div>
 <section id="room"><div id="strip"></div></section>
 <div class="read" id="read"></div>
-<div class="edge l" id="el"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="eltxt">이전 액자 쪽으로 걷기</span><span class="fill"><i id="elf"></i></span></p></div>
-<div class="edge r" id="er"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span id="ertxt">다음 액자 쪽으로 걷기</span><span class="fill"><i id="erf"></i></span></p></div>
-<div class="edge b" id="eb"><p>여기로 가면 액자에서 물러납니다 <span class="fill"><i id="ebf"></i></span></p></div>
-<div class="edge t" id="et"><p>여기 머물면 길로 나갑니다 <span class="fill"><i id="etf"></i></span></p></div>
-<div class="where"><p id="wtxt"></p><button class="btn sm line" id="tocor">다음 길로 나가기</button></div>
-<div class="rhint" id="rhint">마우스를 화면 오른쪽 끝으로 가져가 보세요<span>그쪽으로 걸어갑니다. 액자 앞에서 가운데로 돌아오면 멈춰서 다가갑니다</span></div>
+<div class="edge l" id="el"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="eltxt">이전 작품</span></p></div>
+<div class="edge r" id="er"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span id="ertxt">다음 작품</span></p></div>
+<div class="edge t"></div>
+<div class="where"><p id="wtxt"></p><button class="btn sm line" id="tocor">관 나가기</button></div>
+<div class="rhint" id="rhint"><i class="demo"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.2 2.9 6.3 2.9-1.3-2.9-6.2h6.2z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg></i><p>마우스를 화면 오른쪽 끝에 두면 다음 작품으로 걸어갑니다<span>휠을 내려도 한 점씩 넘어갑니다</span></p></div>
+<div id="tip"><i></i><span></span></div>
 <section id="reader" aria-label="자세히 읽기">
   <header><button class="btn sm" id="rdClose">팜플렛 덮기</button></header>
-  <div class="spread"><div class="pg pg-l"><div class="face front"><p class="rdk" id="rdTitle"></p><h3 id="rdHead"></h3><nav><p>목차</p><ol id="rdToc"></ol></nav></div><div class="face back"><p class="ck" id="rdCk"></p><b id="rdCover"></b></div></div><div class="pg sheet" id="rdScroll"><article id="rdBody" class="mdx"></article></div></div>
+  <div class="spread"><div class="pg pg-l"><div class="face front"><p class="rdk" id="rdTitle"></p><h3 id="rdHead"></h3><nav><p>목차</p><ol id="rdToc"></ol></nav></div><div class="face back"><p class="ck" id="rdCk"></p><b id="rdCover"></b></div></div><div class="pg sheet" id="rdScroll"><article id="rdBody" class="mdx"></article></div><p class="down"><span>아래로 내려서 더 읽기<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5v11M2.5 8L7 12.5 11.5 8"/></svg></span></p></div>
 </section>
 
 <script>
@@ -431,8 +451,9 @@ const BASE = '/portfolio/', DATA = BASE + 'gallery/data/', IMG = BASE + 'images/
 { const n = 160, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), d = x.createImageData(n, n);
   for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255 | 0; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = Math.random() * 22 | 0; }
   x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`); }
-const WW = 5200, WH = 4400, R = 400;
-const WAY = [[1300,1340],[1760,1200],[2260,1440],[2760,1270],[3350,1180],[3950,990],[4450,1170],[4680,1560],[4680,1900],[4680,2350],[4680,2860],[4470,3240],[3800,3300],[3200,3440],[2690,3190],[2160,3340],[1550,3150],[1120,3440],[960,3860]];
+const SX = 1200, WW = 5200 + SX, WH = 4400, R = 400;
+// 첫 관(개요관) 자리를 내려고 그 뒤의 길과 관은 모두 SX만큼 오른쪽으로 민 자리에 둔다
+const WAY = [[1300,1340],[1760,1200],[2260,1400],[2800,1340], ...[[2260,1440],[2760,1270],[3350,1180],[3950,990],[4450,1170],[4680,1560],[4680,1900],[4680,2350],[4680,2860],[4470,3240],[3800,3300],[3200,3440],[2690,3190],[2160,3340],[1550,3150],[1120,3440],[960,3860]].map(([x, y]) => [x + SX, y])];
 // 분석서 썸네일: 보통은 문서 첫 이미지. 몬길은 첫 이미지가 개요 표라서 직접 넣어 둔 썸네일(md의 cover)을 쓴다
 const anaImg = slug => slug.startsWith('몬길') ? IMG + 'unnamed11.jpg' : IMG + 'notion/' + slug + '/img-1.png';
 const ANA = [
@@ -440,10 +461,12 @@ const ANA = [
   ['신데리아', '신데리아-컨셉-전투-시스템-분석'], ['쿠키런 크럼블', '쿠키런-크럼블-분석'],
 ];
 const HALLS = [
-  { id:'ramp', name:'R.A.M.P관', sub:'4인 온라인 파티 난투, UI/UX 기획', c:[3350,1180], md:'projects/trillion-ramp.md', works:[] },
-  { id:'axis', name:'AXIS7관', sub:'7키 리듬게임, 시스템 기획과 개발', c:[3800,3300], md:'projects/axis7.md', works:[] },
-  { id:'ana', name:'분석서관', sub:'출시된 게임을 뜯어 본 문서 5편', c:[1550,3150], works:[] },
+  { id:'about', name:'개요관', sub:'일하는 방식과 기획 철학과 사용 도구', c:[2800,1340], works:[] },
+  { id:'ramp', name:'R.A.M.P관', sub:'4인 온라인 파티 난투, UI/UX 기획', c:[3350 + SX,1180], md:'projects/trillion-ramp.md', works:[] },
+  { id:'axis', name:'AXIS7관', sub:'7키 리듬게임, 시스템 기획과 개발', c:[3800 + SX,3300], md:'projects/axis7.md', works:[] },
+  { id:'ana', name:'분석서관', sub:'출시된 게임을 뜯어 본 문서 5편', c:[1550 + SX,3150], works:[] },
 ];
+const hallOf = id => HALLS.find(h => h.id === id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
 const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
@@ -459,6 +482,9 @@ const intentsOf = sec => { const out = [];
   sec.replace(/<p class="criteria__name">([\s\S]*?)<\/p>\s*<p class="criteria__def">([\s\S]*?)<\/p>/g, (_, n, d) => out.push({ n:plain(n), d:plain(d) }));
   if (!out.length) sec.replace(/<strong>([\s\S]*?)<\/strong><span>([\s\S]*?)<\/span>/g, (_, n, d) => out.push({ n:plain(n), d:plain(d) }));
   return out; };
+// 설계 과정에서 정립한 기준: 첫 문단은 크게, 가운데 문단들은 굵은 소제목을 앞세워 나란히, 마지막 문단은 아래에. 확대하지 않아도 벽에서 다 읽힌다 (원성민 결정)
+const wideOf = s => { const ps = s.h === '설계 과정에서 정립한 기준' ? s.text.split(/\r?\n\s*\r?\n/).map(x => x.trim()).filter(x => x && !x.startsWith('#')) : []; if (ps.length < 4 || ps.some(x => x.startsWith('-'))) return {};
+  return { flat:true, wide:true, html:`<p class="wlead">${ps[0]}</p><div class="wcols">${ps.slice(1, -1).map(x => { const m = x.match(/^\*\*(.+?)\*\*\s*([\s\S]*)$/); return `<div><b>${m ? m[1] : ''}</b><p>${m ? m[2] : x}</p></div>`; }).join('')}</div><p class="wend">${ps[ps.length - 1]}</p>` }; };
 const prinHTML = (ps, cls) => ps.length ? `<ol class="${cls}${ps.some(p => p.n.length > 8) ? ' long' : ''}${ps.some(p => p.d.length > 60) ? ' para' : ''}">${ps.map(p => `<li><b>${p.n}</b>${p.d ? `<span>${p.d}</span>` : ''}</li>`).join('')}</ol>` : '';
 const bodyOf = t => t.replace(/^---\n[\s\S]*?\n---\n/, '');
 const plain = s => s.replace(/<[^>]+>/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`>#|]/g, '').replace(/\s+/g, ' ').trim();
@@ -480,26 +506,82 @@ function sectionsOf(body){
 }
 // 미술관에서만 움직이는 이미지로 바꿔 보여 줄 액자 (본 사이트 md는 그대로). 플레이 녹화 1번, 2번에서 잘라 냄
 const VID = { '피격 상태별 화면 테두리':'ramp-hit-edge', '룬 코인 획득과 손실 표시':'ramp-coin', '의상실 문 잠금 안내':'ramp-door', '수련장 두루마리 튜토리얼':'ramp-scroll', '로비 스킬 도감':'ramp-codex', '1R 열리는 바닥 (UI 밖의 문제)':'ramp-floor', '2R 진행 방향':'ramp-r2-arrow' };
+// 명판의 한 줄 소개: 논문 소제목처럼 명사로 끊어 무엇을 다룬 작품인지 바로 알게 한다 (원성민 결정)
+const LINE = {
+  'trillion-ramp': {
+    '개요':'마법사 네 명의 3인칭 난투 게임',
+    '맡은 역할':'타이틀부터 최종 결과까지의 전체 화면 기획',
+    'UI 기획서':'화면별 정보 배치와 동작 규칙 정의',
+    '피격 상태별 화면 테두리':'화면 가장자리의 색과 번쩍임을 이용한 피격 상태 구분',
+    '화면 위치별 정보 구분':'정보의 종류에 따른 HUD 위치 통일',
+    '버튼 색 규칙':'중요도에 따른 버튼 색상 구분',
+    '상황별 문구 말투':'안내 문구와 플레이 지시의 말투 구분',
+    '로비 상호작용 방식':'방망이 타격으로 통일한 로비 기능 실행 방식',
+    '룬 코인 획득과 손실 표시':'색상과 위치를 이용한 코인 증감의 실시간 전달',
+    '의상실 문 잠금 안내':'문이 잠긴 이유와 여는 방법의 시각적 안내',
+    '수련장 두루마리 튜토리얼':'로비에서 직접 해 보며 익히는 강공격 튜토리얼',
+    '로비 스킬 도감':'오래된 책 형태의 게임 내 스킬 설명',
+    '스킬 칸 배치':'조작하는 손의 방향에 맞춘 스킬 칸 위치 조정',
+    '1R 열리는 바닥 (UI 밖의 문제)':'전투를 끊는 바닥 기믹의 불쾌감 예측과 개선',
+    '2R 진행 방향':'레이스 중 길 찾기 문제 예측과 방향 화살표 추가',
+    '설계 과정에서 정립한 기준':'의도 공유부터 검증까지의 판단 기준' } };
+// 맡은 역할은 벽에 줄글 대신 기획 의도처럼 제목과 설명으로 나눠 쓴다. 설명판에서는 벽과 겹치는 첫 문단을 뺀다
+const ROLE = { 'trillion-ramp':[
+  { n:'UI/UX 기획', d:'5인 기획자 팀에서 UI/UX 파트를 맡아 게임을 켜서 결과를 볼 때까지 유저가 거치는 화면 전체를 기획했습니다.' },
+  { n:'프로토타입 제작', d:'눈싸움 프로토타입 두 개를 만들었고 제가 기획한 규칙이 팀의 최종 프로토타입에 반영됐습니다.' }] };
+// 갤러리에 걸지 않는 부분: UI 기획서 액자가 같은 내용을 원본 그림으로 보여 준다
+const SKIP = ['세부 UI 기획서'];
+// 긴 설명을 나누는 소제목: [그 문단의 첫머리, 소제목]. 본문 글은 바꾸지 않는다
+const STEP = {
+  '피격 상태별 화면 테두리':[['사람이 또렷하게','화면 테두리를 선택한 이유'],['처음에는 맞았을 때와','피격과 CC와 기절 직전의 구분'],['가장 큰 문제는','피격 테두리의 크기 확대'],['맞은 방향을','맞은 방향 표시를 넣지 않은 이유']],
+  '화면 위치별 정보 구분':[['서로 싸우는','종류별로 묶은 화면 정보'],['생존과 관련된','생존 정보와 공격 정보의 위치'],['라운드마다 승리','라운드마다 달라지는 순위 표시'],['미션은 모두가','미션 알림의 위치 이동'],['새로운 정보를','새로운 정보를 추가하는 순서']],
+  '룬 코인 획득과 손실 표시':[['게임을 하면서','룬 코인 공개 방식의 변화'],['화면에는 남은','점수 팝업의 위치를 선택한 이유'],['처음에는 킬을','이득과 손해의 색 구분'],['글자 크기는','글자 크기를 키운 이유']],
+  '의상실 문 잠금 안내':[['멀티에 접속하는','목적지를 찾기 어려웠던 M1 테스트'],['그래서 수정구를','의상실 문을 잠근 이유'],['하지만 문이','잠긴 문에 대한 안내 부족'],['게임의 몰입감을','마법진과 사슬을 활용한 잠금 표현'],['문을 열고 나가는','M2와 M3의 설문 점수 비교']],
+  '수련장 두루마리 튜토리얼':[['처음에는 강공격을','강공격 안내가 없던 초기 테스트'],['그래서 게임 시작','튜토리얼을 두루마리로 만든 이유'],['펼쳐질 때','두루마리 글자의 표현 방식'],['로비 튜토리얼로','M3 설문 점수']],
+  '로비 스킬 도감':[['스킬을 많이','스킬 도감을 만든 계기'],['게임 속 마법사가','오래된 책으로 디자인한 이유'],['목차에서','책갈피를 활용한 닫기 방식'],['글꼴도','제목과 본문의 글꼴 구분']],
+  '스킬 칸 배치':[['처음에는 보기','누르는 손과 반대였던 처음 배치'],['먼저 Q는','화면 양끝으로 나눈 두 번째 배치'],['그래서 스킬','오른쪽 아래로 모은 최종 배치']],
+  '2R 진행 방향':[['2R은','길 찾기 문제에 대한 예측'],['팀에서는','M3 테스트에서 확인한 문제'],['화살표의 위치는','방향 화살표의 위치를 선택한 이유']] };
+const slugOf = md => (md || '').split('/').pop().replace('.md', '');
+// 글 맨 앞에 있던 그림이 설명하는 소제목의 순서 (0부터)
+const PIC = { '피격 상태별 화면 테두리':1, '의상실 문 잠금 안내':3, '수련장 두루마리 튜토리얼':1, '로비 스킬 도감':1 };
+// 작품 하나의 글. 기준 이름(직관성 등)은 머리로 올린다. 가까이 보기에서는 옆 벽에 걸린 그림을 한 번 더 보여 주지 않는다
+function workBody(w, near){
+  const d = document.createElement('div'); d.innerHTML = mdHtml(w.full).html;
+  d.querySelectorAll('.intent-tag').forEach(e => e.remove());
+  d.querySelectorAll('details').forEach(e => { e.querySelector('summary')?.remove(); e.replaceWith(...e.childNodes); });   // 접어 둔 글은 펼친 채로
+  if (near && w.role) d.querySelector('p')?.remove();
+  if (near && DOCS.includes(w.title)) d.querySelectorAll('.figs, figure').forEach(e => e.remove());
+  if (near && w.img) { const src = firstImg(w.full), im = src && [...d.querySelectorAll('img')].find(e => e.getAttribute('src') === src);
+    if (im) { const f = im.closest('figure') || im, g = f.parentElement; f.remove(); if (g && g.classList.contains('figs')) { if (g.children.length) g.style.setProperty('--cols', Math.min(g.children.length, 2)); else g.remove(); } } }
+  (STEP[w.title] || []).forEach(([a, t], n) => { const q = [...d.querySelectorAll('p')].find(e => e.textContent.startsWith(a)); if (q) { const h = document.createElement('h4'); h.className = 'step'; h.id = 'st' + n; h.textContent = t; q.before(h); } });
+  // 첫 소제목보다 앞에 있는 그림은 첫 소제목 아래로 내린다
+  const s0 = d.querySelector('.step'); if (s0) { const p0 = s0.nextElementSibling; while (d.firstElementChild !== s0) { const e = d.firstElementChild; p0.after(e); }
+    const f = PIC[w.title] && d.querySelector('figure'), h = f && d.querySelector('#st' + PIC[w.title]); if (h) { let q = h.nextElementSibling; q.after(f); } }
+  return d; }
+// 가까이 보기: 그 작품의 글을 소제목까지 모두 보여 준다. 팜플렛은 UI 기획서, 세부 기획서, 분석서처럼 특별히 긴 문서에만 쓴다 (원성민 결정)
+const readHtml = w => workBody(w, true).innerHTML;
 async function buildWorks(){
   for (const h of HALLS.filter(h => h.md)) {
     const raw = await loadRaw(h.md), fm = fmOf(raw), body = bodyOf(raw);
     h.cover = fm.cover ? fm.cover.replace('/portfolio/images/', IMG) : null;
     h.works.push({ flat:true, info:[['맡은 일', fm.role], ['팀', fm.team], ['기간', fm.period]].filter(r => r[1]), title:'개요', cap:fm.period || '', k:h.name, h:(fm.title || '').split(/—|-/).pop().trim() || h.name, t:fm.summary || '', img:h.cover });
-    sectionsOf(body).forEach(s => { const pr = /기획 의도/.test(s.h) ? intentsOf(s.text) : []; h.works.push({ flat:!!pr.length, title:s.h, cap:s.parent || '', k:h.name + (s.parent ? ', ' + s.parent : ''), h:s.h, t:excerpt(s.text).replace(/ ?(사례|칸)을?를? 누르면[^.]*이동합니다\./, ''), img:pr.length ? null : firstImg(s.text), pr, x:prinHTML(pr, 'prin rd'), full:s.text, md:h.md, anchor:s.h }); });
+    sectionsOf(body).filter(s => !SKIP.includes(s.h)).forEach(s => { const pr = /기획 의도/.test(s.h) ? intentsOf(s.text) : []; h.works.push({ flat:!!pr.length, title:s.h, cap:s.parent || '', k:h.name + (s.parent ? ', ' + s.parent : ''), h:s.h, ...wideOf(s), t:excerpt(s.text).replace(/ ?(사례|칸)을?를? 누르면[^.]*이동합니다\./, ''), img:pr.length ? null : firstImg(s.text), pr, x:prinHTML(pr, 'prin rd'), full:s.text, md:h.md, anchor:s.h }); });
+    const sl = slugOf(h.md); h.works.forEach(w => { w.line = (LINE[sl] || {})[w.title]; if (w.title === '맡은 역할') w.role = ROLE[sl]; const tg = (w.full || '').match(/class="intent-tag">([^<]+)</); if (tg) w.k = h.name + ', ' + tg[1]; });
     h.works.forEach(w => { if (VID[w.title]) w.img = location.pathname.replace(/[^/]*$/, '') + 'media/' + VID[w.title] + '.mp4'; });
     { const j = h.works.findIndex(w => w.pr && w.pr.length); if (j > 1) h.works.splice(1, 0, h.works.splice(j, 1)[0]); }   // 기획 의도는 개요 바로 다음, 두 번째 액자 (원성민 결정)
   }
   for (const [title, slug] of ANA) { const raw = await loadRaw('analyses/' + slug + '.md'), fm = fmOf(raw);
-    HALLS[2].works.push({ title, cap:(fm.tags || '').replace(/[\[\]"]/g, '').split(',')[0] || '분석서', k:'분석서', h:fm.title || title, t:fm.summary || '', img:anaImg(slug), md:'analyses/' + slug + '.md', whole:true }); }
+    hallOf('ana').works.push({ title, cap:(fm.tags || '').replace(/[\[\]"]/g, '').split(',')[0] || '분석서', k:'분석서', h:fm.title || title, t:fm.summary || '', img:anaImg(slug), md:'analyses/' + slug + '.md', whole:true }); }
 }
 
 // ── md → HTML (자세히 읽기 화면) ──
-const inl = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/!\[[^\]]*\]\(([^)]+)\)/g, '<img src="$1" alt="">').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(])_([^_]+?)_(?=[\s).,]|$)/g, '$1<i>$2</i>');
+const inl = s => s.replace(/~~(.+?)~~/g, '<del>$1</del>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/!\[[^\]]*\]\(([^)]+)\)/g, '<img src="$1" alt="">').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(])_([^_]+?)_(?=[\s).,]|$)/g, '$1<i>$2</i>');
 function mdHtml(md){
   const out = [], L = md.split('\n'); let i = 0, hid = 0; const toc = [], heads = [], top = /^# /m.test(md) ? 1 : 2;
   while (i < L.length) { const l = L[i]; let m;
     if (!l.trim()) { i++; continue; }
-    if ((m = l.match(/^(#{1,3}) (.+)/))) { const lv = m[1].length, id = 'h' + hid++; heads.push([id, m[2]]); if (lv === top) toc.push([id, m[2]]); out.push(`<h${lv + (top === 1 ? 1 : 0)} id="${id}">${inl(m[2])}</h${lv + (top === 1 ? 1 : 0)}>`); i++; continue; }
+    if ((m = l.match(/^(#{1,5}) (.+)/))) { const lv = m[1].length, id = 'h' + hid++; heads.push([id, m[2]]); if (lv === top) toc.push([id, m[2]]); out.push(`<h${lv + (top === 1 ? 1 : 0)} id="${id}">${inl(m[2])}</h${lv + (top === 1 ? 1 : 0)}>`); i++; continue; }
+    if (/^```/.test(l)) { const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; out.push(`<pre>${b.join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>`); continue; }
     if (/^-{3,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
     if (/^!\[/.test(l)) { out.push(`<figure>${inl(l.trim())}</figure>`); i++; continue; }
     if (/^\s*</.test(l)) { const b = []; while (i < L.length && L[i].trim()) b.push(L[i++]); out.push(b.join('\n')); continue; }
@@ -508,21 +590,38 @@ function mdHtml(md){
       out.push(`<table>${rows.filter(r => !/^\|[\s:|-]+\|?$/.test(r.trim())).map((r, k) => `<tr>${cells(r).map(c => k ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</table>`); continue; }
     if (/^\s*([-*]|\d+\.) /.test(l)) { const ord = /^\s*\d+\./.test(l), b = []; while (i < L.length) { if (/^\s*([-*]|\d+\.) /.test(L[i])) b.push(L[i++].replace(/^\s*([-*]|\d+\.) /, '')); else if (!L[i].trim() && i + 1 < L.length && /^\s*([-*]|\d+\.) /.test(L[i+1])) i++; else break; }
       out.push(`<${ord ? 'ol' : 'ul'}>${b.map(x => `<li>${inl(x)}</li>`).join('')}</${ord ? 'ol' : 'ul'}>`); continue; }
-    const b = [L[i++].trim()]; while (i < L.length && L[i].trim() && !/^(#{1,3} |>|\||!\[|\s*<|\s*([-*]|\d+\.) |-{3,})/.test(L[i])) b.push(L[i++].trim());
+    const b = [L[i++].trim()]; while (i < L.length && L[i].trim() && !/^(#{1,5} |```|>|\||!\[|\s*<|\s*([-*]|\d+\.) |-{3,})/.test(L[i])) b.push(L[i++].trim());
     const tx = b.join(' '); out.push(/^▲/.test(tx) ? `<p class="cap">${inl(tx.replace(/^▲\s*/, ''))}</p>` : `<p>${inl(tx)}</p>`);
   }
   return { html:out.join('\n'), toc, heads };
 }
 let readerOn = false;
+// 기획서 액자는 줄글 대신 M1 제출본 원본을 찍은 그림으로 보여 준다: [목차 이름, 파일, 설명, 너비, 높이] (원성민 결정)
+const DOCS = ['UI 기획서'], SPEC = [
+  ["개요", "00", "UI 기획서 표지와 개요. UI 방향과 테마 구분과 공통 규칙", 1440, 3659],
+  ["전체 화면 흐름", "01", "타이틀부터 최종 결과까지의 화면 흐름도", 1440, 2062],
+  ["타이틀과 로비 맵", "02a", "타이틀과 로비 맵의 첫 시작과 수련장", 1440, 2346],
+  ["", "02b", "수정구 상호작용과 접속 화면과 방 참가 흐름", 1440, 2357],
+  ["", "02c", "게임 시작 마법진과 닉네임과 로비 맵 규칙", 1440, 2092],
+  ["설정", "02d", "설정 화면의 항목과 동작과 기본 조작키", 1440, 2935],
+  ["HUD 화면 배치", "03a", "1R HUD 배치도와 위치별 요소", 1440, 1726],
+  ["내 상태 표시", "03b", "스킬 칸과 기절 게이지와 날아간 횟수의 동작", 1440, 1526],
+  ["조준과 타격 피드백", "03c", "크로스헤어 차지 단계와 타격과 피격 표시", 1440, 1983],
+  ["1R 점령전과 Tab 현황판", "03d", "1R 라운드 정보와 Tab 현황판", 1440, 1009],
+  ["머리 위 월드 UI", "04", "캐릭터 머리 위 UI의 구성과 동작", 1440, 1167],
+  ["ESC 메뉴와 예외 안내", "05", "ESC 메뉴와 예외 상황 안내와 글꼴", 1440, 2217],
+  ["튜토리얼", "06", "로비 맵으로 대신하는 튜토리얼", 1440, 885]];
+const specHtml = () => SPEC.map(([t, f, alt, w, h]) => `<figure class="spec" id="sp${f}"><a href="${IMG}projects/ramp/uidoc/${f}.webp" target="_blank" rel="noopener" title="크게 보기"><img src="${IMG}projects/ramp/uidoc/${f}.webp" alt="${alt}" width="${w}" height="${h}" loading="lazy"></a></figure>`).join('');
+// 자세히 읽기: 프로젝트 글 전체가 아니라 고른 작품의 글만 펼친다. 목차도 그 작품의 소제목이다 (원성민 결정)
+function oneDoc(w){ const d = workBody(w, false); return { html:(w.line ? `<p class="rdlead">${w.line}</p>` : '') + d.innerHTML, toc:[...d.querySelectorAll(d.querySelector('.step') ? '.step' : 'h3[id]')].map(h => [h.id, h.textContent]), heads:[] }; }
 async function openDoc(w){
   readerOn = true; document.body.classList.add('reading');
   const rd = $('rdScroll'); $('rdTitle').textContent = $('rdCk').textContent = hall ? hall.name : ''; $('rdHead').textContent = $('rdCover').textContent = w.h; $('rdBody').innerHTML = '<p class="loading">불러오는 중</p>'; $('rdToc').innerHTML = ''; rd.scrollTop = 0;
-  const raw = await loadRaw(w.md).catch(() => null);
+  const spec = DOCS.includes(w.title), one = !spec && !w.whole, raw = spec || one ? 'here' : await loadRaw(w.md).catch(() => null);
   if (!raw) { $('rdBody').innerHTML = '<p class="loading">문서를 불러오지 못했습니다. 로컬 서버에서 열었는지 확인해 주세요.</p>'; return; }
-  const { html, toc, heads } = mdHtml(bodyOf(raw)); $('rdBody').innerHTML = html;
+  const { html, toc, heads } = spec ? { html:specHtml(), toc:SPEC.filter(x => x[0]).map(x => ['sp' + x[1], x[0]]), heads:[] } : one ? oneDoc(w) : mdHtml(bodyOf(raw)); $('rdBody').innerHTML = html; $('rdBody').classList.toggle('isspec', spec); $('rdToc').parentElement.style.visibility = toc.length ? '' : 'hidden';
   $('rdToc').innerHTML = toc.map(([id, t]) => `<li><a href="#${id}">${t.replace(/^\d+\.\s*/, '')}</a></li>`).join('');
   $('rdToc').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior:'smooth', block:'start' }); });
-  if (w.anchor) { const hd = heads.find(x => x[1] === w.anchor); if (hd) { const t = $(hd[0]); t.classList.add('target'); requestAnimationFrame(() => rd.scrollTop = t.getBoundingClientRect().top - rd.getBoundingClientRect().top + rd.scrollTop - 40); } }
 }
 function closeDoc(){ readerOn = false; document.body.classList.remove('reading'); }
 
@@ -541,11 +640,14 @@ function proj(p){ let best = 0, bd = 1e9; PTS.forEach((q, i) => { const d = (q[0
 HALLS.forEach(h => { let a = -1, b = -1; PTS.forEach((p, i) => { if (Math.hypot(p[0]-h.c[0], p[1]-h.c[1]) < R) { if (a < 0) a = i; b = i; } }); h.inU = CUM[a]; h.outU = CUM[b]; h.done = h.passed = false; });
 
 // ── 세계: 빈터(관)와 발자국만 ──
-const wsvg = $('wsvg'), world = $('world');
+const wsvg = $('wsvg'), world = $('world'); world.style.width = WW + 'px'; wsvg.setAttribute('viewBox', `0 0 ${WW} ${WH}`);
 HALLS.forEach(h => { el('circle', { cx:h.c[0], cy:h.c[1], r:R, fill:'var(--ground)', stroke:'var(--dim)', 'stroke-width':2 }, wsvg); });
 const STEPS = [];
+// 구두 자국: 앞창과 굽. 색은 처음 발자국 그대로 (앞은 등불 색, 지나온 것은 회색). 얼룩과 주황빛은 써 보고 뺐다 (원성민 결정)
+const SOLE = 'M-7.6-2.3C-3-1.7 0-4.9 6-6.2C12-7.2 19.4-6 21.2-3.2C22.4-.9 17.6 3.6 11 5.5C5 7-2 5.4-7.6 4.5C-8.5 2.4-8.5-.2-7.6-2.3Z', HEEL = 'M-9.6-4.3C-10.5-1.5-10.5 2.4-9.6 5.2C-13.5 6-20.8 5.2-21.1.5C-21-4.2-13.5-5.1-9.6-4.3Z';
 for (let u = 90, k = 0; u < TOTAL - 40; u += 70, k++) { const p = at(u), side = k % 2 ? 1 : -1, nx = -p.ty, ny = p.tx, ang = Math.atan2(p.ty, p.tx) * 180 / Math.PI, x = p.x + nx*20*side, y = p.y + ny*20*side;
-  STEPS.push({ u, e:el('ellipse', { cx:x, cy:y, rx:12, ry:6, transform:`rotate(${ang} ${x} ${y})`, fill:'#2a2e2b' }, wsvg), on:false }); }
+  const g = el('g', { transform:`translate(${x} ${y}) rotate(${ang})` }, wsvg), f = el('g', { class:'foot' }, g), m = el('g', { transform:`scale(1 ${side})` }, f); el('path', { d:SOLE }, m); el('path', { d:HEEL }, m);
+  STEPS.push({ u, e:f, on:'' }); }
 function put(cls, x, y, html, st = {}){ const d = document.createElement('div'); d.className = 'w ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px'; Object.assign(d.style, st); d.innerHTML = html; world.appendChild(d); return d; }
 // 길과 겹치지 않게: 사각형(x, y, w, h)과 길 사이의 가장 짧은 거리
 function gap(x, y, w, h){ let d = 1e12; for (const p of PTS) { const dx = Math.max(x - p[0], 0, p[0] - x - w), dy = Math.max(y - p[1], 0, p[1] - y - h), q = dx*dx + dy*dy; if (q < d) d = q; } return Math.sqrt(d); }
@@ -554,41 +656,24 @@ const along = (u, off) => { const p = at(u); return [p.x - p.ty * off, p.y + p.t
 put('intro', 480, 850, `<p class="k">게임 기획</p><p class="name">원성민</p><p class="slog">유저의 한 발 앞을<br>설계하는 게임 기획자</p><p class="hi" id="heroIntro"></p><a class="mail" href="mailto:dnjstjdals0915@gmail.com">dnjstjdals0915@gmail.com</a>`);
 const MEET = [], meet = (node, u) => { MEET.push({ node, u }); return node; };
 // 걷기 시작하면 길 위쪽에 관람 안내, 아래쪽에 쓰는 도구가 보인다
-meet(put('guide late', 1440, 780, `<h3>관람 안내</h3><ol id="tocList"></ol><p class="how">마우스 쪽으로 걸어갑니다. 내 주변 원 안에 마우스를 두면 멈춥니다. 휠을 내리면 빠르게 앞으로, 올리면 뒤로 갑니다.</p>`), 60);
-// 기획 철학과 일하는 방식: 실제 사이트의 site.json 문장을 그대로. 첫 관에 닿기 전, 길가의 벽에 건다
+meet(put('guide late', 1440, 780, `<h3>관람 안내</h3><ol id="tocList"></ol><p class="how">마우스를 둔 쪽으로 걸어갑니다. 내 주변 원 안에 두면 멈춥니다. 휠로도 앞뒤로 움직입니다.</p>`), 60);
 const emph = s => (s || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const EVID = {}; let FLOOR_U = 300, TOOLS_U = null;   // 일하는 방식 → 근거가 된 프로젝트 액자 (href의 #뒤 제목으로 찾는다)
-async function buildPrinciples(){
-  const site = await fetch(DATA + 'site.json').then(r => r.json());
+// 개요관: 일하는 방식, 기획 철학, 사용 도구를 첫 관에 모은다. 글은 site.json 문장 그대로 (원성민 결정)
+async function buildAbout(){
+  const site = await fetch(DATA + 'site.json').then(r => r.json()), P = site.principles, sk = site.skills;
   $('heroIntro').innerHTML = emph(site.hero.intro);
-  buildTools(site.skills);
-  const P = site.principles, gU = HALLS[0].inU;
-  // 기획 철학: 패널 대신, 굵게 표시한 구절이 든 문장을 길 위에 한 줄씩 새긴다 (site.json 문장 그대로, 앞의 접속어만 뺀다)
-  const lines = P.reason.split(/(?<=[.!?])\s+/).filter(t => /\*\*/.test(t)).map(t => emph(t.replace(/^(하지만|그래서|그리고)\s+/, '')));
-  lines.forEach((t, i) => { const uu = gU * (.6 + i * .18), side = i % 2 ? -1 : 1;
-    const n = meet(put('word floor', 0, 0, `<span>${i ? '' : `<small>${P.title}</small>`}${t}</span>`), uu - 380), w = n.offsetWidth, h = n.offsetHeight;
-    for (let off = 70; off < 600; off += 10) { const [x, y] = along(uu, side * off), L = x - 240, T = side < 0 ? y - h : y;
-      if (gap(L, T, w, h) >= CLEAR) { n.style.left = L + 'px'; n.style.top = T + 'px'; break; } }
-    if (!i) FLOOR_U = uu; });
-  // 일하는 방식: 근거가 된 액자 앞에서 보여 준다
-  P.method.forEach((m, i) => {
-    const anchor = decodeURIComponent(m.href.split('#')[1] || '').replace(/-/g, ' ');
-    EVID[anchor] = { step:m.title, n:i + 1, text:m.text, label:P.methodTitle };
-  });
+  hallOf('about').works.push(
+    { flat:true, title:P.methodTitle, pr:P.method.map(m => ({ n:m.title, d:emph(m.text) })) },
+    { flat:true, title:P.title, t:emph(P.reason).replace(/ (?=어느 쪽이든)/, '</p><p class="wx">') },
+    { flat:true, title:sk.title, html:`<ul class="wtools">${sk.items.map(t => `<li><img src="${(t.icon || '').replace('/portfolio/images/', IMG)}" alt=""><div><b>${t.name}</b><span>${t.use || ''}</span></div></li>`).join('')}</ul>` });
 }
-// 쓰는 도구: 출발하자마자 길 아래쪽에 둔다. Unity만 비뚤게 걸려 있다가 그 앞을 지나가면 바로 선다
-function buildTools(sk){
-  if (!sk || sk.enabled === false || !sk.items?.length) return;
-  const X = 1440, Y = 1400, node = meet(put('tools late', X, Y, `<p>${sk.title}</p><ul>${sk.items.map(t => `<li${t.name === 'Unity' ? ' class="askew"' : ''}><img src="${(t.icon || '').replace('/portfolio/images/', IMG)}" alt=""><div><b>${t.name}</b><span>${t.use || ''}</span></div></li>`).join('')}</ul>`), 60);
-  TOOLS_U = Math.max(1, proj([X + 280, Y]) - 120);
-  const odd = node.querySelector('.askew'); if (odd) meet(odd, proj([X + odd.offsetLeft + odd.offsetWidth, Y])); }
 HALLS.forEach(h => put('pav', h.c[0] - 320, h.c[1] - 70, `<h2>${h.name}</h2><p>${h.sub}</p>`));   // 관 이름은 원 한가운데 (원성민 결정)
-const KEYS = ['S','D','F','Space','K','L',';'], LX = 4680 - 150, LY = 1960;   // 레인 가운데(스페이스) 줄을 길이 지난다. 높이 640이면 16:9 한 화면(세계 기준 약 760)에 다 들어온다
+const KEYS = ['S','D','F','Space','K','L',';'], LX = 4680 + SX - 150, LY = 1960;   // 레인 가운데(스페이스) 줄을 길이 지난다. 높이 640이면 16:9 한 화면(세계 기준 약 760)에 다 들어온다
 put('lanes', LX, LY, KEYS.map((k, i) => `<div>${[0,1,2].map(j => `<span class="nt" style="animation-delay:${-(((i*7 + j*11) % 13) / 13 * 2.8).toFixed(2)}s"></span>`).join('')}<span class="judge" style="top:560px"></span><span class="key" style="top:584px">${k}</span></div>`).join(''), { width:'300px', height:'640px' });
-meet(put('perfect', LX, LY + 400, 'PERFECT<small>±42ms</small>', { width:'300px' }), proj([4680, LY + 560]));
-meet(put('note', LX - 60, LY + 20, `<b>같은 열, 같은 손</b>슬라이드는 손가락을 미끄러뜨리는 맛이 핵심입니다. 키보드에서는 S D F, K L ; 처럼 같은 손이 미끄러지는 자리에 두고, 가운데는 스페이스바 하나로 정했습니다.`, { transform:'translateX(-100%)' }), proj([4680, LY]) - 250);
-meet(put('note', LX - 60, LY + 380, `<b>정직한 판정</b><div class="rows"><div><span>Perfect</span><span>±42ms</span></div><div><span>롱노트 끝</span><span>±70ms</span></div><div><span>숨긴 보정</span><span>0ms</span></div></div>`, { transform:'translateX(-100%)' }), proj([4680, LY + 340]));
-ANA.forEach(([title, slug], i) => { const u = HALLS[1].outU + 220 + i * (HALLS[2].inU - HALLS[1].outU - 440) / 4, side = i % 2 ? 1 : -1;
+meet(put('perfect', LX, LY + 400, 'PERFECT<small>±42ms</small>', { width:'300px' }), proj([4680 + SX, LY + 560]));
+meet(put('note', LX - 60, LY + 20, `<b>같은 열, 같은 손</b>슬라이드는 손가락을 미끄러뜨리는 맛이 핵심입니다. 키보드에서는 S D F, K L ; 처럼 같은 손이 미끄러지는 자리에 두고, 가운데는 스페이스바 하나로 정했습니다.`, { transform:'translateX(-100%)' }), proj([4680 + SX, LY]) - 250);
+meet(put('note', LX - 60, LY + 380, `<b>정직한 판정</b><div class="rows"><div><span>Perfect</span><span>±42ms</span></div><div><span>롱노트 끝</span><span>±70ms</span></div><div><span>숨긴 보정</span><span>0ms</span></div></div>`, { transform:'translateX(-100%)' }), proj([4680 + SX, LY + 340]));
+ANA.forEach(([title, slug], i) => { const u = hallOf('axis').outU + 220 + i * (hallOf('ana').inU - hallOf('axis').outU - 440) / 4, side = i % 2 ? 1 : -1;
   const n = meet(put('doc', 0, 0, `<img src="${anaImg(slug)}" alt=""><p>${title}</p>`, { '--r':(side > 0 ? 4 : -3) + 'deg' }), u - 200), w = n.offsetWidth, hh = n.offsetHeight;
   for (let off = 120; off < 600; off += 10) { const [x, y] = along(u, side * off); if (gap(x - w / 2, y - hh / 2, w, hh) >= CLEAR) { n.style.left = (x - w / 2) + 'px'; n.style.top = (y - hh / 2) + 'px'; break; } } });
 const endP = at(TOTAL);
@@ -618,23 +703,48 @@ function drawDark(s, cam, p){
 // ── 걷기 ──
 const vw = () => innerWidth, vh = () => innerHeight, scale = () => Math.max(.55, Math.min(vw() / 1300, vh() / 760));
 const DZ = 80, WAIT = .5;   // 관에 닿고 0.5초 뒤 화면이 바뀌며 들어간다 (게이지나 팝업 없이)
-let z0 = 1, u = 0, vel = 0, maxU = 0, cam = null, mpos = null, armed = false, keyDir = 0, jump = null, lastSeen = -999, lastT = 0, toastT = 0, waitT = 0, zm = 1, entering = null;
+let reachT = 0, z0 = 1, u = 0, vel = 0, maxU = 0, cam = null, mpos = null, armed = false, keyDir = 0, jump = null, lastSeen = -999, lastT = 0, toastT = 0, waitT = 0, zm = 1, entering = null, caught = null;   // caught: 닿아서 입장이 확정된 관
 const startB = $('start'), ring = $('ring');
 function arm(){ if (armed) return; armed = true; document.body.classList.add('armed'); startB.classList.add('gone'); }   // 조작 안내는 첫 자리 관람 안내판에 있다
 function gateAhead(){ for (const h of HALLS) if (!h.done && !h.passed && h.inU >= u - 1) return h; return null; }
 function lowBound(){ return 0; }   // 지나온 길도 되돌아갈 수 있다
 const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+// 길을 막은 마법사: 부딪힐 때쯤 방망이가 저절로 나와 깡 치고, 날아가 반짝이고 사라진다. 한참 되돌아갔다 오면 다시 서 있다 (원성민 제안)
+const FOE = { u:0, t:-1, gone:false, at:null, shake:0 }, fxE = q => document.querySelector('#fx ' + q);
+const fxFoe = fxE('.foe'), fxBat = fxE('.bat'), fxTw = fxE('.tw'), fxKk = fxE('.kk'), SWING = .13, STOP = .09, FLY = .8;
+{ const a = HALLS[0].outU, b = HALLS[1].inU; FOE.u = a + (b - a) * .56; FOE.at = at(FOE.u); }
+function foeFrame(dt, p){
+  const F = FOE, d = F.u - u; F.shake = 0;
+  if (F.gone && d > 520) F.gone = false;
+  if (F.t < 0) { const see = !F.gone && d > 0 && armed; fxFoe.style.opacity = see ? smooth((600 - d) / 260) : 0; fxBat.style.opacity = fxTw.style.opacity = fxKk.style.opacity = 0;
+    if (!see) return; const b = RM ? 0 : Math.sin(performance.now() / 260); fxFoe.style.transform = `translate(${F.at.x}px,${F.at.y - Math.abs(b) * 5}px) rotate(${b * 4}deg)`;
+    if (d < 105) F.t = 0; else return; }
+  F.t += dt; const A = Math.atan2(F.at.ty, F.at.tx) * 180 / Math.PI, t = F.t, h = t - SWING, f = h - STOP;
+  // 방망이: 뒤로 젖힌 자리에서 휘둘러 맞는 순간 멈칫하고 마저 돈다
+  const sw = h < 0 ? -125 + 125 * (t / SWING) ** 2 : f < 0 ? 0 : 75 * (1 - (1 - Math.min(1, f / .16)) ** 2);
+  fxBat.style.opacity = f < .2 ? 1 : Math.max(0, 1 - (f - .2) / .15); fxBat.style.transform = `translate(${p.x}px,${p.y}px) rotate(${A + 45 + sw}deg)`;
+  // 깡
+  if (h >= 0) { const q = h < .1 ? 1.5 - .5 * (h / .1) : 1; fxKk.style.opacity = h < .5 ? 1 : Math.max(0, 1 - (h - .5) / .2); fxKk.style.transform = `translate(${F.at.x - 60}px,${F.at.y - 165}px) rotate(-9deg) scale(${q})`; if (!RM && h < .22) F.shake = 7 * (1 - h / .22) * (Math.floor(h * 60) % 2 ? 1 : -1); }
+  // 날아감: 하늘 저편으로 돌며 작아진다
+  const g = Math.max(0, Math.min(1, f / FLY)), e = 1 - (1 - g) ** 1.7, ex = F.at.x + 400 * e, ey = F.at.y - 235 * e, sc = h >= 0 && f < 0 ? 1.12 : 1 - .88 * e;
+  fxFoe.style.opacity = g < 1 ? 1 : 0; fxFoe.style.transform = `translate(${ex}px,${ey}px) rotate(${RM ? 0 : g * 1260 + (h >= 0 ? 14 : 0)}deg) scale(${sc})`;
+  // 반짝
+  const w = (f - FLY + .04) / .6; if (w > 0) { const z = w < .25 ? w / .25 : 1 - (w - .25) / .75; fxTw.style.opacity = w < 1 ? 1 : 0; fxTw.style.transform = `translate(${ex}px,${ey}px) rotate(${w * 40}deg) scale(${Math.max(0, z) * 1.15})`; }
+  if (w >= 1) { F.t = -1; F.gone = true; }
+}
 function walkFrame(dt){
   z0 += (1 - z0) * Math.min(1, dt * 2);   // 첫 자리에서는 조금 물러나 소개와 안내판을 한눈에
   const s = scale() * zm * z0, g = gateAhead(), limit = g ? g.inU : TOTAL, p0 = at(u);
   if (!cam) cam = { x:1000, y:1150 };   // 첫 화면은 소개와 걸어 보기 버튼
   const meX = vw()/2 + (p0.x - cam.x) * s, meY = vh()/2 + (p0.y - cam.y) * s;
+  const locked = caught || entering;   // 입장이 확정되면 그 자리에 멈추고 어떤 조작도 받지 않는다
   let target = keyDir * 420, standing = false;
-  if (armed && mpos && !jump && !entering && !overUI) { const ddx = mpos[0] - meX, ddy = mpos[1] - meY, d = Math.hypot(ddx, ddy);
+  if (armed && mpos && !jump && !locked && !overUI) { const ddx = mpos[0] - meX, ddy = mpos[1] - meY, d = Math.hypot(ddx, ddy);
     if (d < DZ) standing = true;
     else { const al = (ddx * p0.tx + ddy * p0.ty) / d, k = smooth((d - DZ) / (Math.min(vw(), vh()) * .34)); if (Math.abs(al) > .3) target = Math.sign(al) * Math.pow(Math.abs(al), .7) * k * 440; } }
   vel += (target - vel) * Math.min(1, dt * (Math.abs(target) > Math.abs(vel) ? 2.2 : 4.5));
-  if (jump != null) { const d = jump - u, st = Math.sign(d) * Math.min(Math.abs(d), Math.max(Math.abs(d) * Math.min(1, dt * 2.5), 500 * dt)); u += st; if (Math.abs(jump - u) < 2) { u = jump; jump = null; } } else u += vel * dt;
+  if (locked) { vel = 0; wheelAcc = 0; jump = null; }
+  else if (jump != null) { const d = jump - u, st = Math.sign(d) * Math.min(Math.abs(d), Math.max(Math.abs(d) * Math.min(1, dt * 2.5), 500 * dt)); u += st; if (Math.abs(jump - u) < 2) { u = jump; jump = null; } } else u += vel * dt;
   if (wheelAcc && jump == null) { const st = wheelAcc * Math.min(1, dt * 6); u += st; wheelAcc -= st; if (Math.abs(wheelAcc) < 1) wheelAcc = 0; }
   if (u > limit || u < lowBound()) wheelAcc = 0;
   u = Math.max(lowBound(), Math.min(limit, u)); if ((u >= limit - .5 && vel > 0) || (u <= lowBound() + .5 && vel < 0)) vel *= .3;
@@ -642,27 +752,30 @@ function walkFrame(dt){
   const p = at(u);
   if (u - lastSeen > 110) { SEEN.push([p.x, p.y, 600]); lastSeen = u; }
   MEET.forEach(m => { if (maxU >= m.u) m.node.classList.add('met'); });
-  // 발자국: 앞은 거의 안 보이고, 지나온 것만 은은하게
-  STEPS.forEach(st => { const on = st.u <= maxU; if (on !== st.on) { st.on = on; st.e.setAttribute('fill', on ? '#5d615b' : '#2a2e2b'); } });
+  // 발자국: 갈 쪽으로 몇 걸음이 차례로 찍힌다. 서 있으면 찍혔다 사라지기를 되풀이하며 부르고, 걸으면 늘 몇 걸음 앞서 찍힌다. 지나온 것은 은은하게 남는다 (원성민 제안)
+  const far = armed ? 330 : 480; reachT = vel > 40 || jump != null ? 1.4 : (reachT + dt) % 3.2; const reach = locked || vel < -40 ? 0 : RM ? far : reachT > 2.6 ? 0 : far * Math.min(1, reachT / 1.4);
+  STEPS.forEach(st => { const on = st.u > u + (armed ? 10 : 190) && st.u <= Math.min(u + reach, limit) ? 'ahead' : st.u <= maxU ? 'past' : ''; if (on !== st.on) { st.on = on; st.e.setAttribute('class', 'foot ' + on); } });
   const lead = vel * .45;
   const tgt = maxU < 1 ? { x:1000, y:1150 } : entering ? { x:entering.h.c[0], y:entering.h.c[1] } : { x:p.x + p.tx * lead, y:p.y + p.ty * lead };
   cam.x += (tgt.x - cam.x) * Math.min(1, dt * (entering ? 4 : 2.2)); cam.y += (tgt.y - cam.y) * Math.min(1, dt * (entering ? 4 : 2.2));
-  world.style.transform = `translate(${vw()/2 - cam.x*s}px, ${vh()/2 - cam.y*s}px) scale(${s})`;
+  foeFrame(dt, p);
+  world.style.transform = $('fx').style.transform = `translate(${vw()/2 - cam.x*s + FOE.shake}px, ${vh()/2 - cam.y*s}px) scale(${s})`;
   drawDark(s, cam, p);
   me.setAttribute('cx', p.x); me.setAttribute('cy', p.y);
   const sx = vw()/2 + (p.x - cam.x) * s, sy = vh()/2 + (p.y - cam.y) * s;
   ring.style.left = sx + 'px'; ring.style.top = sy + 'px'; ring.classList.toggle('stand', standing);
   if (!armed) { startB.style.left = (sx + 34) + 'px'; startB.style.top = sy + 'px'; }
-  // 관에 닿으면 잠시 기다렸다가 저절로 들어간다. 뒤로 물러나면 취소
-  const atGate = g && u >= g.inU - 2 && !entering, ar = $('arrive');
-  if (atGate && pend && pend.h === g) waitT = WAIT;
+  // 관 테두리에 닿는 순간 입장이 확정된다. 그대로 멈춰 있다가 입장 연출이 나온다. 되돌아가도 취소되지 않는다 (원성민 결정)
+  if (!caught && !entering && g && u >= g.inU - 2 && !(jump != null && jump < g.inU - 2)) { caught = g; u = g.inU; vel = 0; wheelAcc = 0; jump = null; }
+  const atGate = !!caught && !entering, ar = $('arrive');
+  if (atGate && pend && pend.h === caught) waitT = WAIT;
   waitT = atGate ? waitT + dt : 0;
   // 이미 본 관 안을 지날 때는 다시 들어갈 수 있게 한다
   const seenH = !atGate && !entering && jump == null ? HALLS.find(h => (h.done || h.passed) && u > h.inU + 1 && u < h.outU - 1) : null;
   ar.classList.toggle('on', !!seenH); $('apass').hidden = true; $('arein').hidden = !seenH; ar.querySelector('.bar').style.display = 'none';
   if (seenH) { reH = seenH; $('aname').textContent = seenH.name; $('asub').textContent = '이미 본 관입니다'; ar.style.left = sx + 'px'; ar.style.top = (sy - 60) + 'px'; }
   if (atGate) {
-    if (waitT >= WAIT) { waitT = 0; entering = { h:g, t:0 }; } }
+    if (waitT >= WAIT) { waitT = 0; entering = { h:caught, t:0 }; caught = null; } }
   if (entering) { entering.t = Math.min(1, entering.t + dt / .8); const e = entering.t < .5 ? 2*entering.t*entering.t : 1 - Math.pow(-2*entering.t + 2, 2) / 2; zm = 1;   // 확대는 빼고 원형 전환만 (원성민 결정)
     if (entering.t >= .15 && !hall && !door) openDoor(entering.h); }
   const nh = HALLS.find(h => !h.done && !h.passed && h.inU > u - 1), bc = $('beacon');
@@ -676,7 +789,10 @@ function walkFrame(dt){
 // ── 관 안 ──
 const strip = $('strip'), read = $('read');
 let fresh = false, freshI = -1, botWait = 0, overRead = false, backWait = 0, reH = null, seenFocus = false, hall = null, camX = 0, k = 1, focus = -1, mouse = null, armedR = null, still = 0, topWait = 0, outWait = 0, walked = 0, ax = null, ay = null;
-const slot = () => innerWidth * .5, fw = () => innerWidth * .34;
+const fw = () => Math.min(Math.max(innerWidth * .34, Math.min(560, innerWidth * .5)), innerHeight * .66), slot = () => Math.max(innerWidth * .5, fw() + innerWidth * .16);
+// 넓은 마지막 벽(설계 과정에서 정립한 기준)은 앞 작품과 겹치지 않게 그만큼 더 떨어뜨린다. i번째 작품의 위치와, 어떤 위치에서 가장 가까운 작품
+const wideW = () => Math.min(innerWidth * .68, 1360), posOf = i => i * slot() + (i > 0 && i === hall.works.length - 1 && hall.works[i].wide ? (wideW() - fw()) / 2 : 0);
+const nearI = x => { const L = hall.works.length - 1; return L > 0 && x > (posOf(L - 1) + posOf(L)) / 2 ? L : Math.max(0, Math.min(Math.max(0, L - 1), Math.round(x / slot()))); };
 // 입장 연출. 움직임 줄이기 설정이면 이름만 짧게 보여 준다
 let door = null;
 const tween = (ms, f) => new Promise(res => { const t0 = performance.now(); const step = n => { const t = Math.min(1, (n - t0) / ms); f(t); if (t < 1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
@@ -695,41 +811,66 @@ async function openDoor(h){ const cur = $('curtain'), R = Math.hypot(vw(), vh())
   requestAnimationFrame(() => { cur.classList.add('out'); document.body.classList.add('lit'); });
   setTimeout(() => { cur.classList.remove('show', 'on', 'out'); }, 520);
   setTimeout(() => { document.body.classList.remove('arrive', 'lit'); strip.querySelectorAll('.cone, .work').forEach(e => e.style.removeProperty('--d')); door = null; }, 2600); }
-function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; fresh = true; freshI = -1; still = topWait = outWait = 0; mouse = null; armedR = null; ax = ay = null;
+function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; fresh = true; freshI = -1; still = topWait = outWait = 0; go = null; hold = false; mouse = null; armedR = null; ax = ay = null;
   document.body.classList.remove('focus'); build(); document.body.classList.add('inroom');
-  if (pend && pend.h === hall && pend.i != null) camX = pend.i * slot(); pend = null; markToc(); }
+  if (pend && pend.h === hall && pend.i != null) camX = posOf(pend.i); pend = null; markToc(); }
 // 첫 액자에서 더 뒤로 가면 관 입구 앞의 길로 나간다
 function leaveBack(){ if (!hall) return; const h = hall; leave(); u = h.inU - 6; const p = at(u); cam = { x:p.x, y:p.y }; }
-function leave(){ if (!hall) return; hall.done = true; entering = null; zm = 1; u = hall.outU + 4; maxU = Math.max(maxU, u); const p = at(u); cam = { x:p.x, y:p.y }; SEEN.push([hall.c[0], hall.c[1], 700]);
+function leave(){ if (!hall) return; go = null; hall.done = true; entering = null; zm = 1; u = hall.outU + 4; maxU = Math.max(maxU, u); const p = at(u); cam = { x:p.x, y:p.y }; SEEN.push([hall.c[0], hall.c[1], 700]);
   document.body.classList.remove('inroom', 'focus'); focus = -1; hall = null; markToc(); }
 function build(){
-  const S = slot(), W = fw(), tp = innerHeight * .22;
+  const S = slot(), W = fw(), tp = innerHeight * .18;
   // 흰 벽, 천장 레일 조명, 액자마다 빛 웅덩이와 바닥에 비친 빛
   const H = innerHeight, FL = H * .78;
-  const lamp = (x, w, cls = '') => `<i class="fix ${cls}" style="left:${x}px"></i><i class="cone ${cls}" style="left:${x - w*.55}px;width:${w*1.1}px;height:${FL - H*.06}px;top:${H*.06}px"></i>
+  const lamp = (x, w, cls = '') => `<i class="fix ${cls}" style="left:${x}px"></i><i class="cone ${cls}" style="left:${Math.round(x - w*.55)}px;width:${Math.round(w*1.1)}px;height:${Math.round(FL - H*.06)}px;top:${Math.round(H*.06)}px"></i>
     <i class="pool ${cls}" style="left:${x - w}px;width:${w*2}px;top:${H*.04}px;height:${FL - H*.04}px"></i><i class="glow ${cls}" style="left:${x - w*.8}px;width:${w*1.6}px;top:${FL}px"></i>`;
-  strip.innerHTML = `<i class="band ceil" style="top:${-H}px;height:${H*1.06}px"></i><i class="band flr" style="top:${FL}px;height:${H*2}px"></i><div class="rail" style="top:${H*.055}px"></div>` + lamp(-S * .7, W * .8, 'dim') +
-    `<div class="roomtitle" style="left:${-S*.95}px;top:${tp}px"><p>지금 보는 곳</p><b>${hall.name}</b>${hall.sub}<br>액자 ${hall.works.length}점</div>` +
-    hall.works.map((w, i) => lamp(i * S, W) + (!w.img ? `<div class="work wall${w.flat ? ' flat' : ''}" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame wallt"><p class="wk"><i>${i+1}</i>${w.cap}</p><b>${w.title}</b>${w.pr && w.pr.length ? (w.pr.some(p => p.d.length > 60) ? '' : `<p class="wx">${w.t}</p>`) + prinHTML(w.pr, 'prin') : w.t ? `<p class="wx">${w.t}</p>` : ''}${w.evid ? `<em>일하는 방식, ${w.evid.step}의 근거</em>` : ''}</div><div class="cue"><i></i><span>마우스를 올려 자세히 보기</span></div></div>` :
-      `<div class="work${w.flat ? ' flat' : ''}" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame"><div class="mat">${w.img ? media(w.img) : `<div class="type"><span>${w.cap || hall.name}</span><b>${w.title}</b></div>`}</div></div><div class="cue"><i></i><span>마우스를 올려 자세히 보기</span></div>
-      <div class="tag"><i>${i+1}</i><div><b>${w.info ? w.h : w.title}</b>${w.info ? '' : `<span>${w.cap}</span>`}${core(w.t) ? `<p class="core">${core(w.t)}</p>` : ''}${w.info ? `<dl class="info">${w.info.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>` : ''}${w.evid ? `<em>일하는 방식, ${w.evid.step}의 근거</em>` : ''}</div></div></div>`)).join('');
+  // 천장, 바닥, 레일의 길이는 액자 수에 맞춘다. 양 끝은 끝까지 걸어도 끊긴 곳이 보이지 않게 화면 두 개만큼 더 둔다
+  const span = `left:${-2 * innerWidth}px;width:${Math.ceil(posOf(hall.works.length - 1) + 4 * innerWidth)}px`;
+  strip.innerHTML = `<i class="band ceil" style="${span};top:${-H}px;height:${H*1.06}px"></i><i class="band flr" style="${span};top:${FL}px;height:${H*2}px"></i><div class="rail" style="${span};top:${H*.055}px"></div>` +
+    hall.works.map((w, i) => { const L = w.line || core(w.t), src = w.img, cue = '<div class="cue"><i></i><span>마우스를 올리거나 클릭해 자세히 보기</span></div>';
+      if (w.wide) { const X = posOf(i), Q = wideW(); return lamp(X, Q * .8) + `<div class="work wall flat wide" style="left:${X - Q/2}px;top:${tp}px;width:${Q}px"><div class="frame wallt"><p class="wk"><i>${i + 1}</i></p><b>${w.title}</b>${w.html}</div></div>`; }
+      if (!src) return lamp(i * S, W) + `<div class="work wall${w.flat ? ' flat' : ''}" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame wallt"><p class="wk"><i>${i + 1}</i>${w.cap || ''}</p><b>${w.title}</b>${w.t && !w.role && !(w.pr || []).some(p => p.d.length > 60) ? `<p class="wx">${w.t}</p>` : ''}${prinHTML(w.role || w.pr || [], 'prin')}${w.html || ''}</div>${w.flat ? '' : cue}</div>`;
+      return lamp(i * S, W) + `<div class="work${w.flat ? ' flat' : ''}" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame"><div class="mat">${media(src)}</div></div>${cue}
+      <div class="tag"><p class="tk"><span>${i + 1}${w.cap && !w.info ? ' ' + w.cap : ''}</span></p><b>${w.info ? w.h : w.title}</b>${L ? `<p class="core">${L}</p>` : ''}${w.info ? `<dl class="info">${w.info.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>` : ''}</div></div>`; }).join('');
+  // 벽 글귀는 다른 작품의 명판 아래 선까지를 자기 높이로 쓴다
+  const ref = strip.querySelector('.work:not(.wall):not(.flat)'); strip.querySelectorAll('.wallt').forEach(f => f.style.minHeight = (ref ? ref.offsetHeight : Math.min(W * 9/16 + 170, H * .57)) + 'px');
 }
 function showRead(i){ const w = hall.works[i];
-  read.innerHTML = `<div class="rin"><div class="lbl"><span class="no">${i + 1}</span><div><p class="k">${w.k}</p><h2>${w.h}</h2></div></div>` + (w.evid ? `<div class="evid"><p class="ek">${w.evid.label} ${w.evid.n}, ${w.evid.step}. 이 작업이 근거입니다</p><p>${emph(w.evid.text)}</p></div>` : '') + `${w.full && w.full.length < 9000 && !(w.pr && w.pr.length) ? `<div class="mdx">${mdHtml(w.full).html}</div>` : `<p class="t">${w.t}</p>${w.x || ''}`}` +
-    (w.md ? `<p class="more"><button class="link" id="openDoc">${w.whole ? '이 분석서 읽기' : '이 부분 자세히 읽기'}</button></p>` : '') +
-    `<p class="back">가장자리로 가면 뒤로 물러나 다음 액자로 걷습니다</p></div>`;
-  if (w.md) $('openDoc').onclick = () => openDoc(w);
+  read.innerHTML = `<div class="rin"><div class="lbl"><span class="no">${i + 1}</span><div><p class="k">${w.k}</p><h2>${w.h}</h2></div></div>` + `${w.full && w.full.length < 3000 && !(w.pr && w.pr.length) ? `${w.line ? `<p class="lead">${w.line}</p>` : ''}<div class="mdx">${readHtml(w)}</div>` : `<p class="t">${w.t}</p>${w.x || ''}`}` +
+    (w.md && (w.whole || DOCS.includes(w.title) || w.full.length >= 3000) ? `<p class="more"><button class="link" id="openDoc">${w.whole ? '이 분석서 읽기' : DOCS.includes(w.title) ? 'UI 기획서 전체 읽기' : w.title + ' 전체 읽기'}</button></p>` : '') + `</div><p class="down"><span>아래로 내려서 더 읽기<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5v11M2.5 8L7 12.5 11.5 8"/></svg></span></p>`;
+  if ($('openDoc')) $('openDoc').onclick = () => openDoc(w);
 }
+// 더 읽을 글이 있는지: 내릴 때마다, 그리고 그림이 늦게 떠서 길이가 바뀔 때를 위해 0.3초마다 본다
+function moreCue(){ [[read.querySelector('.rin'), read.querySelector('.down'), focus >= 0], [$('rdScroll'), document.querySelector('.spread .down'), readerOn]].forEach(([b, c, on]) => { if (!b || !c || !on) return;
+  c.classList.toggle('more', b.scrollHeight - b.clientHeight - b.scrollTop > 24); c.classList.toggle('moved', b.scrollTop > 60); }); }
+document.addEventListener('scroll', moreCue, true); setInterval(moreCue, 300);
+// 한 점씩 넘긴다: 휠, 키보드, 확대 중의 양쪽 벽이 함께 쓴다
+// 위치만 바꾸지 않고 옆 작품까지 걸어간다. open이면 도착해서 바로 가까이 본다 (원성민 결정: 움직인 것이 보이게, 클릭은 최소로)
+let go = null, sideWait = 0, hold = false, holdT = 0;   // hold: 도착한 뒤 마우스가 아직 가장자리에 있으면 이어서 넘어가지 않는다
+function stepTo(d, open){ const S = slot(), last = hall.works.length - 1, at = go ? go.to : nearI(camX), to = at + (d > 0 ? 1 : -1);
+  unfocus(); walked += S; fresh = true; freshI = -1; sideWait = 0;
+  if (to > last) { go = null; leave(); } else if (to < 0) { go = null; leaveBack(); } else go = { from:camX, to, t:0, open:!!open }; }
+let focusAt = 0;
+function zoomTo(i){ focus = i; focusAt = performance.now(); still = 0; showRead(i); document.body.classList.add('focus'); seenFocus = true; }
 function unfocus(){ focus = -1; document.body.classList.remove('focus'); }
 function inRoom(dt){
-  const S = slot(), last = hall.works.length - 1, max = last * S, W = vw(), H = vh(), EDGE = W * .15;
+  const S = slot(), last = hall.works.length - 1, max = posOf(last), W = vw(), H = vh(), EDGE = W * .15;
   let edgeL = 0, edgeR = 0, inTop = false, inBot = false;
-  if (mouse) { const [mx, my] = mouse; if (mx < EDGE) edgeL = 1 - mx / EDGE; else if (mx > W - EDGE) edgeR = 1 - (W - mx) / EDGE; inTop = my < H * .11 && !edgeL && !edgeR && focus < 0; inBot = my > H * .89 && !edgeL && !edgeR && focus >= 0 && !overRead; }
-  let v = edgeR - edgeL; v = Math.sign(v) * Math.pow(Math.abs(v), 1.3) * S * 1.6;
-  if (v && focus >= 0) unfocus();
+  // 가까이 보는 중에는 액자와 설명판의 바깥 여백만 가장자리로 친다. 설명판이나 위쪽 버튼 위에서는 걷지 않는다
+  const E = focus >= 0 ? W * .065 : EDGE;
+  if (mouse && !overRead) { const [mx, my] = mouse; if (mx < E) edgeL = 1 - mx / E; else if (mx > W - E) edgeR = 1 - (W - mx) / E; inTop = my < H * .11 && !edgeL && !edgeR && focus < 0; inBot = my > H * .93 && !edgeL && !edgeR && focus >= 0; }
+  if (go) { edgeL = edgeR = 0; inTop = inBot = false; }   // 걸어가는 동안에는 가장자리를 보지 않는다
+  if (hold) { if (!edgeL && !edgeR && !go) hold = false; else if (!go && focus < 0 && (holdT += dt) > 1.2) hold = false; else edgeL = edgeR = 0; }
+  // 확대 중 양쪽 벽: 잠깐 머물러 원이 차면 옆 작품까지 걸어가 바로 가까이 본다
+  const side = focus >= 0 ? (edgeR ? 1 : edgeL ? -1 : 0) : 0, sideP = side ? sideWait / .5 : 0; sideWait = side ? sideWait + dt : 0;
+  if (sideWait >= .5) { hold = true; holdT = 0; stepTo(side, true); if (!hall) return; edgeL = edgeR = 0; }
+  let v = focus >= 0 ? 0 : edgeR - edgeL; v = Math.sign(v) * Math.pow(Math.abs(v), 1.3) * S * 1.6;
   camX = Math.max(-S * .6, Math.min(max + S * .6, camX + v * dt)); walked += Math.abs(v * dt);
-  const ni = Math.max(0, Math.min(last, Math.round(camX / S))), target = ni * S;
-  if (!v) camX += (target - camX) * Math.min(1, dt * 5);
+  let came = -1;
+  if (go) { go.t = Math.min(1, go.t + dt / (RM ? .01 : .85)); const e = go.t < .5 ? 2 * go.t * go.t : 1 - Math.pow(2 - 2 * go.t, 2) / 2; camX = go.from + (posOf(go.to) - go.from) * e; if (go.t >= 1) { if (go.open) came = go.to; go = null; } }
+  const ni = nearI(camX), target = posOf(ni); atI = ni;
+  if (came >= 0 && !hall.works[came].flat) zoomTo(came);
+  if (!v && !go) camX += (target - camX) * Math.min(1, dt * 5);
   // 가운데는 쉬는 자리: 가장자리만 걷고, 액자 위에 올렸을 때만 다가간다
   const fr = strip.querySelectorAll('.work .frame')[ni], rc = fr && fr.getBoundingClientRect();
   const onFrame = !!(mouse && rc && mouse[0] >= rc.left && mouse[0] <= rc.right && mouse[1] >= rc.top && mouse[1] <= rc.bottom);
@@ -741,32 +882,42 @@ function inRoom(dt){
   still = centered && focus < 0 && !fresh ? still + dt : 0;
   strip.querySelectorAll('.work').forEach((w, i) => { w.classList.toggle('on', i === focus); w.classList.toggle('here', i === ni);
     const v = w.querySelector('video'); if (v) { const near = Math.abs(i - ni) <= 1 && !RM; if (near && v.paused) v.play().catch(() => {}); else if (!near && !v.paused) v.pause(); } });   // 움직이는 이미지: 보이는 액자만 바로 재생
-  strip.querySelectorAll('.work .cue').forEach((c, i) => c.style.setProperty('--p', i === ni ? Math.min(1, still / .9) : 0)); document.body.classList.toggle('walking', !!v);
-  if (still >= .9) { focus = ni; showRead(ni); document.body.classList.add('focus'); still = 0; seenFocus = true; }
-  const atLast = camX > max + S * .4; $('ertxt').textContent = ni === last ? '다음 길로 나가기' : '다음 액자 쪽으로 걷기';
-  outWait = atLast && edgeR > 0 ? outWait + dt : 0; $('erf').style.width = Math.min(1, outWait / .6) * 100 + '%';
+  strip.querySelectorAll('.work').forEach((w, i) => { const c = w.querySelector('.cue'); if (c) c.style.setProperty('--p', i === ni ? Math.min(1, still / .9) : 0); }); document.body.classList.toggle('walking', !!v);
+  if (still >= .9) zoomTo(ni);
+  const atLast = camX > max + S * .4; $('ertxt').textContent = ni === last ? '관 나가기' : '다음 작품';
+  outWait = atLast && edgeR > 0 ? outWait + dt : 0;
   if (outWait >= .6) { leave(); return; }
-  $('eltxt').textContent = ni === 0 ? '이전 길로 나가기' : '이전 액자 쪽으로 걷기';
-  backWait = camX < -S * .4 && edgeL > 0 ? backWait + dt : 0; $('elf').style.width = Math.min(1, backWait / .6) * 100 + '%';
+  $('eltxt').textContent = ni === 0 ? '입구로 나가기' : '이전 작품';
+  backWait = camX < -S * .4 && edgeL > 0 ? backWait + dt : 0;
   if (backWait >= .6) { leaveBack(); return; }
-  botWait = inBot ? botWait + dt : 0; $('ebf').style.width = Math.min(1, botWait / .3) * 100 + '%';
+  botWait = inBot ? botWait + dt : 0;
   if (botWait >= .3) { botWait = 0; unfocus(); }
-  topWait = inTop ? topWait + dt : 0; $('etf').style.width = Math.min(1, topWait / .8) * 100 + '%';
+  topWait = inTop ? topWait + dt : 0;
   if (topWait >= .8) { leave(); return; }
-  const tk = focus >= 0 ? 1.4 : 1; k += (tk - k) * Math.min(1, dt * 6);
-  const fy = H * .22 + fw() * 9/16 / 2, tx = focus >= 0 ? W * .3 : W / 2, ty = focus >= 0 ? H * .5 : fy;
+  const tk = focus >= 0 ? Math.min(1.4, W * .48 / fw()) : 1; k += (tk - k) * Math.min(1, dt * 6);
+  const fy = H * .18 + fw() * 9/16 / 2, tx = focus >= 0 ? W * .31 : W / 2, ty = focus >= 0 ? H * .5 : fy;
   ax = ax == null ? tx : ax + (tx - ax) * Math.min(1, dt * 6); ay = ay == null ? ty : ay + (ty - ay) * Math.min(1, dt * 6);
   strip.style.transform = `translate(${ax - camX * k}px, ${ay - fy * k}px) scale(${k})`;
   $('el').style.opacity = .5 + edgeL * .5; $('er').style.opacity = .5 + edgeR * .5;
-  $('et').style.opacity = inTop ? 1 : .6; $('eb').style.opacity = inBot ? 1 : .6;
+  // 마우스 옆 안내
+  const tip = $('tip'); let say = '', wait = null;
+  $('el').style.setProperty('--p', side < 0 ? Math.min(1, sideP) : 0); $('er').style.setProperty('--p', side > 0 ? Math.min(1, sideP) : 0);   // 확대 중에는 벽의 화살표에 바로 원이 찬다
+  if (mouse && !overRead && !side) {
+    if (edgeR) { say = ni === last ? '관 나가기' : '다음 작품'; if (ni === last) wait = outWait / .6; }
+    else if (edgeL) { say = ni === 0 ? '입구로 나가기' : '이전 작품'; if (ni === 0) wait = backWait / .6; }
+    else if (inTop) { say = '관 나가기'; wait = topWait / .8; }
+    else if (inBot) { say = '축소'; wait = botWait / .3; }
+    else if (focus >= 0 && onFrame && performance.now() - focusAt < 3000) say = '클릭하면 축소'; }   // 그림을 가리지 않게 확대 직후 3초만
+  tip.classList.toggle('show', !!say); tip.classList.toggle('wait', wait != null);
+  if (say) { tip.lastElementChild.textContent = say; tip.style.setProperty('--p', Math.min(1, wait || 0)); const tw = tip.offsetWidth, th = tip.offsetHeight, rx = mouse[0] + 20 + tw > W - 8;
+    tip.style.transform = `translate(${rx ? mouse[0] - tw - 16 : mouse[0] + 20}px, ${Math.min(H - th - 8, mouse[1] + 18)}px)`; }
   $('wtxt').innerHTML = `<b>${hall.name}</b><span>${ni + 1} / ${hall.works.length}${focus >= 0 ? ', 가까이 보는 중' : ''}</span>`;
-  const hs = seenFocus ? 1 : flat ? 2 : 0; if ($('rhint').dataset.s != hs) { $('rhint').dataset.s = hs; $('rhint').innerHTML = hs === 2 ? '마우스를 화면 오른쪽 끝으로 가져가 보세요<span>다음 액자 쪽으로 걸어갑니다. 휠을 내려도 한 점씩 넘어갑니다</span>' : seenFocus ? '다 봤다면 화면 오른쪽 끝으로 가 보세요<span>다음 액자 쪽으로 걸어갑니다. 휠을 내려도 한 점씩 넘어갑니다</span>' : '가운데 액자 위에 마우스를 잠시 올려 두세요<span>액자에 다가가 그 부분의 설명을 보여 줍니다. 오른쪽 끝으로 가면 다음 액자로 걷습니다</span>'; }
-  $('rhint').style.opacity = focus >= 0 || (seenFocus && walked > S * .8) ? 0 : 1;
+  $('rhint').style.opacity = focus < 0 && (flat || seenFocus) && walked < S * .8 ? 1 : 0;   // 한 번 걸어 보면 다시 띄우지 않는다
 }
 
 // ── 입력 ──
 addEventListener('mousemove', e => {
-  overRead = !!e.target.closest('#read');
+  overRead = !!e.target.closest('#read, .where');
   overUI = !!e.target.closest('.guide');   // 안내판 위에서는 걷지 않는다
   if (overUI) { mpos = null; return; }
   mpos = [e.clientX, e.clientY];
@@ -774,42 +925,47 @@ addEventListener('mousemove', e => {
   armedR = null; mouse = [e.clientX, e.clientY];
 });
 document.addEventListener('mouseleave', () => { mpos = null; mouse = null; });
-startB.addEventListener('mouseenter', arm); startB.addEventListener('click', arm);
+startB.addEventListener('click', arm);   // 스치기만 해도 출발하지 않게 클릭으로만 시작한다 (원성민 결정)
 $('arein').onclick = () => { if (reH && !entering) { reH.done = reH.passed = false; entering = { h:reH, t:0 }; } };
 $('apass').onclick = () => { const g = gateAhead(); if (g) { g.passed = true; waitT = 0; SEEN.push([g.c[0], g.c[1], 700]); } };
-strip.addEventListener('click', e => { const w = e.target.closest('.work.here:not(.flat)'); if (!w || focus >= 0 || !hall) return;
-  focus = [...strip.querySelectorAll('.work')].indexOf(w); showRead(focus); document.body.classList.add('focus'); seenFocus = true; });
+// 액자를 클릭하면 확대, 다시 클릭하면 축소 (원성민 결정)
+strip.addEventListener('click', e => { const w = e.target.closest('.work.here:not(.flat)'); if (!w || !hall) return;
+  const i = [...strip.querySelectorAll('.work')].indexOf(w);
+  if (focus < 0) { zoomTo(i); return; }
+  if (performance.now() - focusAt < 500) return;   // 마우스를 올려 막 확대된 순간의 클릭은 축소로 받지 않는다
+  unfocus(); fresh = true; freshI = i; });   // 축소한 뒤에는 마우스가 액자 밖으로 나갔다 와야 다시 저절로 확대된다
 $('tocor').onclick = leave; $('rdClose').onclick = closeDoc; $('reader').addEventListener('click', e => { if (!e.target.closest('.spread, header')) closeDoc(); });   // 팜플렛 바깥을 누르면 덮는다
 world.addEventListener('click', e => { if (e.target.id === 'again') { HALLS.forEach(h => { h.done = h.passed = false; }); jump = .01; } });
 addEventListener('keydown', e => {
   if (readerOn) { if (e.key === 'Escape') closeDoc(); return; }
   if (hall) {
-    if (e.key === 'Escape') focus >= 0 ? unfocus() : leave();
-    if (e.key === 'Enter' && focus < 0 && !hall.works[Math.max(0, Math.min(hall.works.length - 1, Math.round(camX / slot())))].flat) { focus = Math.round(camX / slot()); showRead(focus); document.body.classList.add('focus'); }
-    if (e.key === 'ArrowRight') { unfocus(); camX = Math.min((hall.works.length-1)*slot(), Math.round(camX/slot()+1)*slot()); }
-    if (e.key === 'ArrowLeft') { unfocus(); if (Math.round(camX/slot()) <= 0) { leaveBack(); return; } camX = Math.max(0, Math.round(camX/slot()-1)*slot()); }
+    if (e.key === 'Escape') { if (focus >= 0) { fresh = true; freshI = focus; unfocus(); } else leave(); }
+    if (e.key === 'Enter' && focus < 0 && !hall.works[nearI(camX)].flat) zoomTo(nearI(camX));
+    if (e.key === 'ArrowRight' && !e.repeat && (go ? go.to : nearI(camX)) < hall.works.length - 1) stepTo(1, focus >= 0);
+    if (e.key === 'ArrowLeft' && !e.repeat) stepTo(-1, focus >= 0);
     return;
   }
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { keyDir = 1; arm(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') keyDir = -1;
 });
 addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) keyDir = 0; });
-addEventListener('resize', () => { sizeDark(); if (hall) build(); });
+let atI = 0;   // 지금 보는 작품. 창 크기가 바뀌어도 그 작품 앞에 그대로 있는다
+addEventListener('resize', () => { sizeDark(); if (hall) { go = null; ax = ay = null; camX = posOf(atI); build(); } });
 
 // ── 휠: 바깥에서는 빠르게 걷고, 관 안에서는 한 점씩 넘긴다 ──
-let wheelAcc = 0, wheelCool = 0;
+let wheelAcc = 0, wheelCool = 0, rdTo = 0, rdAt = 0, rdBox = null;
 addEventListener('wheel', e => {
   if (readerOn || e.target.closest('#read')) return;
   e.preventDefault();
   const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 800 : e.deltaY;
+  // 가까이 보는 중에는 마우스가 작품 위에 있어도 휠은 설명판을 내린다. 옆 작품은 양쪽 벽으로 간다
+  if (hall && focus >= 0) { const b = read.querySelector('.rin'), now = performance.now(); if (now - rdAt > 400 || rdBox !== b) rdTo = b.scrollTop; rdAt = now; rdBox = b;
+    rdTo = Math.max(0, Math.min(b.scrollHeight - b.clientHeight, rdTo + d)); b.scrollTo({ top:rdTo, behavior:RM ? 'auto' : 'smooth' }); return; }
   if (hall) {
     if (Math.abs(d) < 4 || performance.now() < wheelCool) return; wheelCool = performance.now() + 380;
-    const S = slot(), last = hall.works.length - 1, ni = Math.max(0, Math.min(last, Math.round(camX / S)));
-    unfocus(); if (d > 0) { if (ni >= last) leave(); else camX = (ni + 1) * S; } else if (ni > 0) camX = (ni - 1) * S; else leaveBack();
+    stepTo(d);
     return;
   }
-  if (entering || jump != null) return;
-  arm(); const g = gateAhead();
-  if (d > 0 && g && u >= g.inU - 2) { waitT = WAIT; return; }   // 관 앞에서 더 내리면 바로 들어간다
+  if (!armed || caught || entering || jump != null) return;
   wheelAcc = Math.max(-1600, Math.min(1600, wheelAcc + d * 3));
 }, { passive:false });
 
@@ -817,8 +973,7 @@ addEventListener('wheel', e => {
 let overUI = false, pend = null;
 function buildToc(){
   const li = (attr, label, extra = '') => `<li><button ${attr}>${label}${extra}</button></li>`;
-  $('tocList').innerHTML = li(`data-u="${FLOOR_U}"`, '기획 철학') +
-    HALLS.map((h, hi) => li(`data-h="${hi}"`, h.name, `<small>${h.works.length}${h.md ? '점' : '편'}</small>`)).join('') + li(`data-u="${TOTAL - 1}"`, '관람 끝');
+  $('tocList').innerHTML = HALLS.map((h, hi) => li(`data-h="${hi}"`, h.name, h.id === 'about' ? '' : `<small>${h.works.length}${h.md ? '점' : '편'}</small>`)).join('') + li(`data-u="${TOTAL - 1}"`, '관람 끝');
   $('tocList').querySelectorAll('button').forEach(b => b.onclick = () => {
     const d = b.dataset; d.h != null ? goTo(null, HALLS[+d.h], d.i != null ? +d.i : null) : goTo(+d.u); });
 }
@@ -826,9 +981,9 @@ function markToc(){}
 // 목차에서 고른 곳으로 간다. 관을 고르면 그 관 앞까지 걸어가 바로 들어간다
 function goTo(tU, h = null, wi = null){
   if (readerOn) closeDoc();
-  if (hall && hall === h) { unfocus(); if (wi != null) camX = wi * slot(); return; }
+  if (hall && hall === h) { unfocus(); go = null; if (wi != null) camX = posOf(wi); return; }
   if (hall) { document.body.classList.remove('inroom', 'focus'); focus = -1; hall = null; const p = at(u); cam = { x:p.x, y:p.y }; }
-  entering = null; zm = 1; waitT = 0; wheelAcc = 0; vel = 0;
+  entering = caught = null; zm = 1; waitT = 0; wheelAcc = 0; vel = 0;
   const to = h ? h.inU : tU;
   HALLS.forEach(x => { x.done = false; x.passed = x !== h && x.inU < to; });
   pend = h ? { h, i:wi } : null; jump = to; mpos = null; arm(); markToc();
@@ -839,10 +994,6 @@ function frame(t){
   if (readerOn) {} else if (hall) { inRoom(dt); if (entering) { entering.t += dt / .8; if (entering.t >= 1) entering = null; } } else walkFrame(dt);
   requestAnimationFrame(frame);
 }
-Promise.all([buildWorks(), buildPrinciples()]).then(() => {
-  // 일하는 방식의 근거가 된 액자에 표시
-  const norm = s => s.toLowerCase().replace(/[\s,.\-]/g, '');
-  HALLS.forEach(h => h.works.forEach(w => { const e = w.anchor && Object.entries(EVID).find(([a]) => norm(a) === norm(w.anchor)); if (e) w.evid = e[1]; }));
-}).catch(e => console.error(e)).finally(() => { buildToc(); requestAnimationFrame(frame); });
+Promise.all([buildWorks(), buildAbout()]).catch(e => console.error(e)).finally(() => { buildToc(); requestAnimationFrame(frame); });
 </script>
 </body></html>
