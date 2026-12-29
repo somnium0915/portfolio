@@ -77,8 +77,9 @@ body.inroom #view { opacity:0; pointer-events:none; }
 
 /* 화면 고정 */
 /* 걸어 보기: 첫 화면에서 가장 먼저 눈이 가야 하는 버튼. 내 점 바로 오른쪽에 크게, 빛이 번지며 부른다 */
-#start { position:fixed; z-index:9; left:0; top:0; transform:translate(0,-50%); display:flex; align-items:center; height:72px; padding:0 40px; border-radius:36px; border:0; background:var(--light); color:#161716; font:800 24px Pretendard,sans-serif; letter-spacing:-.02em; white-space:nowrap; cursor:pointer; transition:opacity .5s, transform .5s; animation:call 2.2s ease-out infinite; }
+#start { visibility:hidden; position:fixed; z-index:9; left:0; top:0; transform:translate(0,-50%); display:flex; align-items:center; height:72px; padding:0 40px; border-radius:36px; border:0; background:var(--light); color:#161716; font:800 24px Pretendard,sans-serif; letter-spacing:-.02em; white-space:nowrap; cursor:pointer; transition:opacity .5s, transform .5s; animation:call 2.2s ease-out infinite; }
 @keyframes call { 0% { box-shadow:0 0 40px rgba(232,220,194,.35), 0 0 0 0 rgba(232,220,194,.55); } 100% { box-shadow:0 0 40px rgba(232,220,194,.35), 0 0 0 24px rgba(232,220,194,0); } }
+@media (max-width:800px){ #start { height:58px; padding:0 26px; font-size:20px; } }
 #start.gone { opacity:0; transform:translate(0,-50%) scale(.8); pointer-events:none; }
 #ring { position:fixed; z-index:8; left:0; top:0; width:240px; height:240px; margin:-120px 0 0 -120px; border-radius:50%; border:1px dashed rgba(232,220,194,.18); pointer-events:none; opacity:0; transition:opacity .3s, border-color .2s; display:grid; place-items:center; }
 #ring span { position:absolute; top:-24px; font-size:13px; font-weight:600; color:var(--light); opacity:0; transition:opacity .2s; white-space:nowrap; }
@@ -823,7 +824,7 @@ function walkFrame(dt){
   me.setAttribute('cx', p.x); me.setAttribute('cy', p.y);
   const sx = vw()/2 + (p.x - cam.x) * s, sy = vh()/2 + (p.y - cam.y) * s;
   ring.style.left = sx + 'px'; ring.style.top = sy + 'px'; ring.classList.toggle('stand', standing);
-  if (!armed) { startB.style.left = (sx + 34) + 'px'; startB.style.top = sy + 'px'; }
+  if (!armed) { startB.style.left = Math.min(sx + 34, vw() - startB.offsetWidth - 20) + 'px'; startB.style.top = sy + 'px'; startB.style.visibility = 'visible'; }   // 위치를 잡은 뒤에 보이고 좁은 창에서도 잘리지 않는다
   // 관 테두리에 닿는 순간 입장이 확정된다. 그대로 멈춰 있다가 입장 연출이 나온다. 되돌아가도 취소되지 않는다 (원성민 결정)
   if (!caught && !entering && g && u >= g.inU - 2 && !(jump != null && jump < g.inU - 2)) { caught = g; u = g.inU; vel = 0; wheelAcc = 0; jump = null; }
   const atGate = !!caught && !entering;
@@ -832,7 +833,7 @@ function walkFrame(dt){
   // 지나온 관은 원을 누르면 다시 들어간다. 들르지 않고 지나친 관은 '들어가기'로 보여 준다
   HALLS.forEach(h => { const on = (h.done || h.passed) && !atGate && !entering && jump == null; if (on !== h.gOn) { h.gOn = on; h.gate.classList.toggle('on', on); h.pav.classList.toggle('seen', on && h.done); h.gate.tabIndex = on ? 0 : -1; if (on) h.gate.firstChild.textContent = h.done ? '다시 들어가기' : '들어가기'; } });
   if (atGate) {
-    if (waitT >= WAIT) { waitT = 0; entering = { h:caught, t:0 }; caught = null; } }
+    if (waitT >= WAIT && ready) { waitT = 0; entering = { h:caught, t:0 }; caught = null; } }
   if (entering) { entering.t = Math.min(1, entering.t + dt / .8); const e = entering.t < .5 ? 2*entering.t*entering.t : 1 - Math.pow(-2*entering.t + 2, 2) / 2; zm = 1;   // 확대는 빼고 원형 전환만 (원성민 결정)
     if (entering.t >= .15 && !hall && !door) openDoor(entering.h); }
   const nh = HALLS.find(h => !h.done && !h.passed && h.inU > u - 1), bc = $('beacon');
@@ -1061,6 +1062,10 @@ function frame(t){
   if (readerOn) {} else if (hall) { inRoom(dt); if (entering) { entering.t += dt / .8; if (entering.t >= 1) entering = null; } } else walkFrame(dt);
   requestAnimationFrame(frame);
 }
-Promise.all([buildWorks(), buildAbout()]).catch(e => console.error(e)).finally(() => { buildToc(); requestAnimationFrame(frame); });
+// 첫 화면은 작품 글을 기다리지 않고 바로 보여 준다. 글을 다 받기 전에 관에 닿으면 입구에서 기다렸다가 들어간다
+let ready = false;
+[...HALLS.filter(h => h.md).map(h => h.md), ...ANA.map(a => 'analyses/' + a[1] + '.md')].forEach(p => loadRaw(p).catch(() => {}));   // 한 편씩 기다리지 않고 한꺼번에 받는다
+Promise.all([buildWorks(), buildAbout()]).catch(e => console.error(e)).finally(() => { buildToc(); ready = true; });
+requestAnimationFrame(frame);
 </script>
 </body></html>
