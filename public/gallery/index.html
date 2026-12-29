@@ -298,15 +298,22 @@ body:not(.reading) .pg-l { transform:rotateY(180deg); transition:none; }
 @media (max-width:900px){ .spread { grid-template-columns:1fr; } .pg-l { display:none; } .sheet { padding:36px 28px 56px; } .read { width:42vw; } }
 @media (prefers-reduced-motion:reduce){ .pg-l { transition:none !important; } #view,#room,.read,#reader,.word span,.scroll .paper,.doc, .work .cue { animation:none; } .down svg { animation:none; } .rhint .demo svg { animation:none; transform:translateX(62px); } #start { animation:none; box-shadow:0 0 40px rgba(232,220,194,.35); } }
 /* 기존 사이트(목록형)로 가는 길. 걸을 여유가 없는 사람을 위해 늘 오른쪽 위에 둔다 */
-/* 관람 안내: 첫 자리에 세운 안내판. 어디에 무엇이 있는지 보고 바로 간다 */
-.guide { width:400px; padding:16px 24px 14px; background:rgba(25,28,26,.94); box-shadow:0 0 0 1px var(--line), 0 30px 50px -20px rgba(0,0,0,.8); border-radius:4px; }
-.guide h3 { margin:0 0 8px; font-size:22px; font-weight:800; letter-spacing:-.03em; color:var(--text); }
-.guide ol { list-style:none; margin:0 0 9px; padding:0; border-top:1px solid var(--line); }
-.guide li { border-bottom:1px solid var(--line); }
-.guide button { display:grid; grid-template-columns:1fr auto; align-items:baseline; width:100%; padding:6px 0; border:0; background:none; color:var(--text); font:700 17px Pretendard,sans-serif; text-align:left; cursor:pointer; }
-.guide button small { font-size:13px; font-weight:500; color:var(--sub); }
-.guide button:hover, .guide button:focus-visible { color:var(--light); outline:none; }
-.guide .how { font-size:13px; line-height:1.6; word-break:keep-all; color:var(--sub); }
+/* 관람 안내: 우측 상단에 고정한 안내도. 걸어도 글자가 움직이지 않는다 (걸으며 읽기 어렵다는 의견을 반영). 관 안에서는 사라진다 */
+#guide { position:fixed; z-index:6; right:22px; top:20px; width:308px; padding:14px 18px 13px; background:#1b1e1c; box-shadow:0 0 0 1px var(--dim), 0 18px 40px -18px rgba(0,0,0,.8); border-radius:3px; opacity:0; visibility:hidden; transition:opacity .5s, visibility .5s; }
+body.armed:not(.inroom) #guide { opacity:1; visibility:visible; }
+#guide h3 { display:flex; justify-content:space-between; align-items:baseline; margin:0; padding-bottom:9px; border-bottom:1px solid var(--dim); font-size:18px; font-weight:800; letter-spacing:-.03em; color:var(--text); }
+#guide h3 span { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:600; letter-spacing:0; color:var(--sub); } #guide h3 i { width:9px; height:9px; border-radius:50%; background:var(--light); }
+#map { position:relative; height:196px; } #map svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+#map path { fill:none; stroke:#4a4e49; stroke-width:1.5; stroke-dasharray:1 5; stroke-linecap:round; } #map path.done { stroke:#8f938b; }
+#map button { position:absolute; transform:translate(-50%,-13px); display:flex; flex-direction:column; align-items:center; gap:3px; padding:0; border:0; background:none; color:var(--text); font:700 14px/1.25 Pretendard,sans-serif; letter-spacing:-.02em; white-space:nowrap; cursor:pointer; }
+#map button i { width:26px; height:26px; border-radius:50%; background:#2b2f2b; box-shadow:0 0 0 1.5px #77776d; transition:background .2s, box-shadow .2s; }
+#map button.seen { color:var(--sub); } #map button.seen i { background:var(--ground); box-shadow:0 0 0 1.5px var(--dim); }
+#map button.next i { box-shadow:0 0 0 2px var(--light); }
+#mapme { position:absolute; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%; background:var(--light); box-shadow:0 0 0 3px rgba(25,28,26,.96), 0 0 12px 4px rgba(232,220,194,.3); pointer-events:none; }
+#map button.end { flex-direction:row; gap:7px; transform:translate(calc(-100% + 6px),-50%); } #map button.end i { order:1; width:12px; height:12px; }
+#map button:hover, #map button:focus-visible { color:var(--light); outline:none; } #map button:hover i, #map button:focus-visible i { background:var(--light); box-shadow:0 0 0 2px var(--light); }
+#guide .how { margin:0; padding-top:9px; border-top:1px solid var(--line); font-size:14px; line-height:1.55; word-break:keep-all; color:#bdb9af; }
+@media (max-width:900px), (max-height:600px){ #guide { width:260px; padding:11px 14px; right:12px; top:12px; } #map { height:166px; } #map button { font-size:13px; } #guide .how { display:none; } }
 /* 본 사이트(global.css)의 글 블록 모양을 그대로 가져옴: 문제와 바꾼 것, 기준 칸, 사례, 설문 막대, 판정 그림 등 */
 .mdx { --bg:#14171d; --surface:#1c2029; --line:#2c3240; --line-soft:#232834; --white:#f4f6fa; --text:#d3d8e1; --sub:#a2abba; --faint:#8a94a5; --accent:#82b4f2; --warm:#f2b661; --on-warm:#1b1406; --font:inherit; --col-gap:1.25rem; }
 .read .mdx { --bg:#efebe2; --surface:#e5e0d5; --line:#cdc6b6; --line-soft:#dad4c7; --white:#151412; --text:#2a2825; --sub:#4f4b44; --faint:#6a665e; --accent:#2c5a94; --warm:#8a5a12; --on-warm:#fff; font-size:15px; line-height:1.75; color:var(--text); }
@@ -429,7 +436,8 @@ body:not(.reading) .pg-l { transform:rotateY(180deg); transition:none; }
 
 <section id="view"><div id="world"><svg id="wsvg" viewBox="0 0 5900 4400"></svg></div><canvas id="dark"></canvas><div id="fx" aria-hidden="true"><img class="foe" src="/portfolio/images/gallery/wizard.webp" alt=""><img class="bat" src="/portfolio/images/gallery/bat.webp" alt=""><img class="tw" src="/portfolio/images/gallery/twinkle.webp" alt=""><b class="kk">깡!</b></div></section>
 <button id="start">걸어 보기</button>
-<div id="ring"><span>멈춤</span></div>
+<aside id="guide" aria-label="관람 안내"><h3>관람 안내<span><i></i>현위치</span></h3><div id="map"></div><p class="how">마우스 휠로도 이동 가능합니다.</p></aside>
+<div id="ring"><span>정지</span></div>
 <div id="toast">마우스 쪽으로 걸어갑니다<span>내 주변 원 안에 마우스를 두면 멈춥니다. 휠을 내리면 빠르게 앞으로, 올리면 뒤로 갑니다</span></div>
 <div id="beacon"><i></i><span id="bname"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="barrow"><path d="M5 12h13M12 6l6 6-6 6"/></svg></div>
 
@@ -706,8 +714,6 @@ const CLEAR = 70;
 const along = (u, off) => { const p = at(u); return [p.x - p.ty * off, p.y + p.tx * off, Math.atan2(p.ty, p.tx) * 180 / Math.PI]; };
 put('intro', 480, 850, `<p class="k">게임 기획</p><p class="name">원성민</p><p class="slog">유저의 한 발 앞을<br>설계하는 게임 기획자</p><p class="hi" id="heroIntro"></p><a class="mail" href="mailto:dnjstjdals0915@gmail.com">dnjstjdals0915@gmail.com</a>`);
 const MEET = [], meet = (node, u) => { MEET.push({ node, u }); return node; };
-// 걷기 시작하면 길 아래쪽에 관람 안내가 보인다. 첫걸음부터 안내판 전체가 한 화면에 들어오는 위치다
-meet(put('guide late', 1480, 1350, `<h3>관람 안내</h3><ol id="tocList"></ol><p class="how">마우스를 둔 쪽으로 걸어가고 굽은 길은 저절로 따라갑니다. 내 주변 원 안에 두면 멈춥니다. 휠로도 앞뒤로 움직입니다.</p>`), 60);
 const emph = s => (s || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 // 개요관: 일하는 방식, 기획 철학, 사용 도구를 첫 관에 모은다. 글은 site.json 문장 그대로 (원성민 결정)
 async function buildAbout(){
@@ -760,7 +766,7 @@ let way = 0, wayAt = null, outAt = null;   // way: 걷는 방향, outAt: 관에�
 const DZ = 120, WAIT = .5;   // 관에 닿고 0.5초 뒤 화면이 바뀌며 들어간다 (게이지나 팝업 없이)
 let reachT = 0, z0 = 1, u = 0, vel = 0, maxU = 0, cam = null, mpos = null, armed = false, keyDir = 0, jump = null, lastSeen = -999, lastT = 0, toastT = 0, waitT = 0, zm = 1, entering = null, caught = null;   // caught: 닿아서 입장이 확정된 관
 const startB = $('start'), ring = $('ring');
-function arm(){ if (armed) return; armed = true; document.body.classList.add('armed'); startB.classList.add('gone'); }   // 조작 안내는 첫 자리 관람 안내판에 있다
+function arm(){ if (armed) return; armed = true; document.body.classList.add('armed'); startB.classList.add('gone'); }   // 조작 안내는 우측 상단 관람 안내에 있다
 function gateAhead(){ for (const h of HALLS) if (!h.done && !h.passed && h.inU >= u - 1) return h; return null; }
 function lowBound(){ return 0; }   // 지나온 길도 되돌아갈 수 있다
 const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
@@ -811,7 +817,7 @@ function walkFrame(dt){
   maxU = Math.max(maxU, u);
   const p = at(u);
   if (u - lastSeen > 110) { SEEN.push([p.x, p.y, 600]); lastSeen = u; }
-  MEET.forEach(m => { if (maxU >= m.u && !m.on) { m.on = true; m.node.classList.add('met'); if (m.node.classList.contains('guide')) SEEN.push([1680, 1490, 460, .9]); } });   // 관람 안내는 나타날 때 주변을 함께 밝힌다
+  MEET.forEach(m => { if (maxU >= m.u && !m.on) { m.on = true; m.node.classList.add('met'); } });
   // 발자국: 갈 쪽으로 몇 걸음이 차례로 찍힌다. 서 있으면 찍혔다 사라지기를 되풀이하며 부르고, 걸으면 늘 몇 걸음 앞서 찍힌다. 지나온 것은 은은하게 남는다 (원성민 제안)
   const far = armed ? 330 : 480; reachT = vel > 40 || jump != null ? 1.4 : (reachT + dt) % 3.2; const reach = locked || vel < -40 ? 0 : RM ? far : reachT > 2.6 ? 0 : far * Math.min(1, reachT / 1.4);
   STEPS.forEach(st => { const on = st.u > u + (armed ? 10 : 190) && st.u <= Math.min(u + reach, limit) ? 'ahead' : st.u <= maxU ? 'past' : ''; if (on !== st.on) { st.on = on; st.e.setAttribute('class', 'foot ' + on); } });
@@ -821,7 +827,7 @@ function walkFrame(dt){
   foeFrame(dt, p);
   world.style.transform = $('fx').style.transform = `translate(${vw()/2 - cam.x*s + FOE.shake}px, ${vh()/2 - cam.y*s}px) scale(${s})`;
   drawDark(s, cam, p);
-  me.setAttribute('cx', p.x); me.setAttribute('cy', p.y);
+  me.setAttribute('cx', p.x); me.setAttribute('cy', p.y); mapFrame(p);
   const sx = vw()/2 + (p.x - cam.x) * s, sy = vh()/2 + (p.y - cam.y) * s;
   ring.style.left = sx + 'px'; ring.style.top = sy + 'px'; ring.classList.toggle('stand', standing);
   if (!armed) { startB.style.left = Math.min(sx + 34, vw() - startB.offsetWidth - 20) + 'px'; startB.style.top = sy + 'px'; startB.style.visibility = 'visible'; }   // 위치를 잡은 뒤에 보이고 좁은 창에서도 잘리지 않는다
@@ -838,7 +844,7 @@ function walkFrame(dt){
     if (entering.t >= .15 && !hall && !door) openDoor(entering.h); }
   const nh = HALLS.find(h => !h.done && !h.passed && h.inU > u - 1), bc = $('beacon');
   if (nh && !atGate && !entering && armed) { let bx = vw()/2 + (nh.c[0] - cam.x) * s, by = vh()/2 + (nh.c[1] - cam.y) * s; const off = bx < 0 || by < 0 || bx > vw() || by > vh();
-    const ang = Math.atan2(by - sy, bx - sx); bx = Math.max(110, Math.min(vw() - 110, bx)); by = Math.max(70, Math.min(vh() - 90, by));
+    const ang = Math.atan2(by - sy, bx - sx); bx = Math.max(110, Math.min(vw() - 110, bx)); by = Math.max(70, Math.min(vh() - 90, by)); const gb = $('guide').getBoundingClientRect(); if (bx > gb.left - 70 && by < gb.bottom + 24) by = gb.bottom + 24;   // 안내도와 겹치지 않게 그 아래로
     bc.style.left = bx + 'px'; bc.style.top = by + 'px'; bc.style.opacity = off ? .9 : 0; $('bname').textContent = nh.name; $('barrow').style.transform = `rotate(${ang}rad)`; }
   else bc.style.opacity = 0;
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
@@ -979,7 +985,7 @@ function inRoom(dt){
 // ── 입력 ──
 addEventListener('mousemove', e => {
   overRead = !!e.target.closest('#read, .where');
-  overUI = !!e.target.closest('.guide button, .gate span');   // 안내판의 목록과 다시 들어가기 버튼 위에서는 걷지 않는다
+  overUI = !!e.target.closest('.gate span, #map button');   // 안내도의 관과 다시 들어가기 버튼 위에서는 걷지 않는다
   if (overUI) { mpos = null; return; }
   if (outAt && !hall) { if (outAt === 'wait') outAt = [e.clientX, e.clientY]; if (Math.hypot(e.clientX - outAt[0], e.clientY - outAt[1]) < 40) return; outAt = null; }
   mpos = [e.clientX, e.clientY];
@@ -1039,13 +1045,17 @@ addEventListener('wheel', e => {
 
 // ── 관람 안내 (목차) ──
 let overUI = false, pend = null;
+const MX = 1060, MY = 800, MW = 4760, MH = 3340; let mapMe = null, mapBtn = [], mapAt = -99;   // 안내도에 담는 땅의 범위
 function buildToc(){
-  const li = (attr, label, extra = '') => `<li><button ${attr}>${label}${extra}</button></li>`;
-  $('tocList').innerHTML = HALLS.map((h, hi) => li(`data-h="${hi}"`, h.name, h.id === 'about' ? '' : `<small>${h.works.length}${h.md ? '점' : '편'}</small>`)).join('') + li(`data-u="${TOTAL - 1}"`, '관람 끝');
-  $('tocList').querySelectorAll('button').forEach(b => b.onclick = () => {
-    const d = b.dataset; d.h != null ? goTo(null, HALLS[+d.h], d.i != null ? +d.i : null) : goTo(+d.u); });
+  const m = $('map'), pc = (x, y) => `left:${((x - MX) / MW * 100).toFixed(2)}%;top:${((y - MY) / MH * 100).toFixed(2)}%`;
+  m.innerHTML = `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>` + HALLS.map((h, i) => `<button data-h="${i}" style="${pc(...h.c)}"><i></i>${h.name}</button>`).join('') + `<button class="end" data-u="${TOTAL - 1}" style="${pc(endP.x, endP.y - 60)}"><i></i>관람 끝</button><b id="mapme"></b>`;
+  const d = 'M' + PTS.filter((_, i) => i % 6 === 0).map(p => `${((p[0] - MX) / MW * 1000).toFixed(1)} ${((p[1] - MY) / MH * 1000).toFixed(1)}`).join('L');
+  el('path', { d, 'vector-effect':'non-scaling-stroke' }, m.firstChild); mapMe = $('mapme'); mapBtn = [...m.querySelectorAll('button')]; mapAt = -99;
+  mapBtn.forEach(b => b.onclick = () => { b.blur(); overUI = false; const d = b.dataset; d.h != null ? goTo(null, HALLS[+d.h]) : goTo(+d.u); });
 }
-function markToc(){}
+// 안내도의 현위치와 본 관, 다음 관
+function mapFrame(p){ if (!mapMe || Math.abs(u - mapAt) < 4) return; mapAt = u; mapMe.style.left = ((p.x - MX) / MW * 100) + '%'; mapMe.style.top = ((p.y - MY) / MH * 100) + '%'; markToc(); }
+function markToc(){ const n = gateAhead(); mapBtn.forEach((b, i) => { const h = HALLS[i]; b.classList.toggle('seen', !!h && h.done); b.classList.toggle('next', !!h && h === n); }); }
 // 목차에서 고른 곳으로 간다. 관을 고르면 그 관 앞까지 걸어가 바로 들어간다
 function goTo(tU, h = null, wi = null){
   if (readerOn) closeDoc();
