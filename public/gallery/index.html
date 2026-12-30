@@ -48,7 +48,7 @@ body.inroom #view { opacity:0; pointer-events:none; }
 .scroll .paper b { display:block; font-size:24px; margin-bottom:8px; color:var(--text); }
 .lanes { display:grid; grid-template-columns:1fr 1fr 1fr 1.5fr 1fr 1fr 1fr; background:#0c0d0c; border:1px solid var(--line); }
 .lanes > div { position:relative; overflow:hidden; border-left:1px solid #222523; }
-.lanes .nt { position:absolute; left:7px; right:7px; height:12px; top:-20px; background:#6f726c; border-radius:2px; animation:fall 2.8s linear infinite; }
+.lanes .nt { position:absolute; left:7px; right:7px; height:12px; top:-20px; background:#6f726c; border-radius:2px; animation:fall 2.8s linear infinite paused; } .lanes.near .nt { animation-play-state:running; }
 .lanes > div:nth-child(4) .nt { background:var(--light); }
 @keyframes fall { to { transform:translateY(1000px); } }
 .lanes .judge { position:absolute; left:0; right:0; height:4px; background:var(--light); opacity:.8; }
@@ -121,8 +121,8 @@ body.arrive.lit #strip .work { filter:none; transition:filter .9s var(--d,0s), o
 .rail { position:absolute; height:6px; background:#121211; box-shadow:0 2px 0 rgba(255,255,255,.04); }
 #strip .fix { width:26px; height:34px; margin-left:-13px; top:calc(5.5vh - 2px); background:linear-gradient(#232220,#0f0f0e); border-radius:3px 3px 8px 8px; box-shadow:0 10px 18px rgba(255,240,215,.18); }
 #strip .cone { clip-path:polygon(44% 0, 56% 0, 100% 100%, 0 100%); background:linear-gradient(rgba(255,244,222,.16), rgba(255,244,222,.03) 70%, transparent); }
-#strip .pool { background:radial-gradient(ellipse 34% 40% at 50% 44%, rgba(255,247,232,.62), rgba(255,244,224,.26) 46%, rgba(255,240,215,.06) 72%, transparent 80%); mix-blend-mode:soft-light; }
-#strip .pool::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 26% 30% at 50% 44%, rgba(255,248,236,.32), transparent 75%); }
+#strip .pool { background:radial-gradient(ellipse 34% 40% at 50% 44%, rgba(170,164,152,.62), rgba(170,164,152,.26) 46%, rgba(170,164,152,.06) 72%, rgba(170,164,152,0) 80%); }   /* 섞기 효과(soft-light)는 관 전체를 매번 다시 그리게 해서, 섞은 뒤의 색을 바로 칠한다 */
+#strip .pool::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 26% 30% at 50% 44%, rgba(255,248,232,.34), rgba(255,248,232,0) 75%); }
 #strip .glow { height:16vh; background:radial-gradient(ellipse 50% 40% at 50% 10%, rgba(255,240,215,.16), transparent 75%); }
 #strip .dim { opacity:.6; }
 .work { position:absolute; transition:opacity .35s; z-index:1; }
@@ -205,7 +205,7 @@ body.focus .edge p { position:relative; } body.focus .edge svg { box-sizing:bord
 /* 머무는 동안에만 화살표 둘레에 가는 원이 찬다 */
 body.focus .edge p::before { content:''; position:absolute; top:0; left:50%; width:46px; height:46px; margin-left:-23px; border-radius:50%; background:conic-gradient(#f3ecdf calc(var(--p,0) * 1turn), transparent 0); -webkit-mask:radial-gradient(circle, transparent 20.5px, #000 21px); mask:radial-gradient(circle, transparent 20.5px, #000 21px); }
 /* 가까이 보기: 미술관 작품 옆 벽에 나사로 고정한 캡션판. 바깥은 투명한 아크릴, 가운데에만 종이가 끼워져 있다 (원성민 결정) */
-.read { position:fixed; z-index:3; right:7vw; top:50%; width:36.5vw; max-height:84vh; display:flex; overflow:hidden; padding:26px; color:#22211e; border-radius:4px; background:radial-gradient(circle at 13px 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at 13px calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 45%, rgba(255,255,255,.10)); backdrop-filter:blur(2px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 1px rgba(0,0,0,.25), 7px 9px 0 -3px rgba(0,0,0,.28), 0 34px 60px -34px rgba(0,0,0,.8), 0 -30px 160px 10px rgba(232,220,194,.10); transform:translate(30px,-50%); opacity:0; transition:opacity .45s, transform .45s; pointer-events:none; }
+.read { position:fixed; z-index:3; right:7vw; top:50%; width:36.5vw; max-height:84vh; display:flex; overflow:hidden; padding:26px; color:#22211e; border-radius:4px; background:radial-gradient(circle at 13px 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) 13px, #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at 13px calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #d9d6cf 0 3px, #8d887d 3.5px, transparent 4.5px), linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 45%, rgba(255,255,255,.10)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 1px rgba(0,0,0,.25), 7px 9px 0 -3px rgba(0,0,0,.28), 0 34px 60px -34px rgba(0,0,0,.8), 0 -30px 160px 10px rgba(232,220,194,.10); transform:translate(30px,-50%); opacity:0; transition:opacity .45s, transform .45s; pointer-events:none; }
 body.focus .read { opacity:1; transform:translate(0,-50%); pointer-events:auto; }
 .read .lead { font-size:19px; font-weight:700; line-height:1.55; letter-spacing:-.025em; color:#0f0e0d; margin:0 0 18px; word-break:keep-all; }
 .read .mdx p, .read .mdx li, .read .mdx td { word-break:keep-all; }
@@ -517,8 +517,8 @@ const intentsOf = sec => { const out = [];
   sec.replace(/<p class="criteria__name">([\s\S]*?)<\/p>\s*<p class="criteria__def">([\s\S]*?)<\/p>/g, (_, n, d) => out.push({ n:plain(n), d:plain(d) }));
   if (!out.length) sec.replace(/<strong>([\s\S]*?)<\/strong><span>([\s\S]*?)<\/span>/g, (_, n, d) => out.push({ n:plain(n), d:plain(d) }));
   return out; };
-// 설계 과정에서 정립한 기준: 첫 문단은 크게, 가운데 문단들은 굵은 소제목을 앞세워 나란히, 마지막 문단은 아래에. 확대하지 않아도 벽에서 다 읽힌다 (원성민 결정)
-const wideOf = s => { const ps = s.h === '설계 과정에서 정립한 기준' ? s.text.split(/\r?\n\s*\r?\n/).map(x => x.trim()).filter(x => x && !x.startsWith('#')) : []; if (ps.length < 4 || ps.some(x => x.startsWith('-'))) return {};
+// 느낀 점: 첫 문단은 크게, 가운데 문단들은 굵은 소제목을 앞세워 나란히, 마지막 문단은 아래에. 확대하지 않아도 벽에서 다 읽힌다 (원성민 결정)
+const wideOf = s => { const ps = s.h === '느낀 점' ? s.text.split(/\r?\n\s*\r?\n/).map(x => x.trim()).filter(x => x && !x.startsWith('#')) : []; if (ps.length < 4 || ps.some(x => x.startsWith('-'))) return {};
   return { flat:true, wide:true, html:`<p class="wlead">${ps[0]}</p><div class="wcols">${ps.slice(1, -1).map(x => { const m = x.match(/^\*\*(.+?)\*\*\s*([\s\S]*)$/); return `<div><b>${m ? m[1] : ''}</b><p>${m ? m[2] : x}</p></div>`; }).join('')}</div><p class="wend">${ps[ps.length - 1]}</p>` }; };
 const prinHTML = (ps, cls) => ps.length ? `<ol class="${cls}${ps.some(p => p.n.length > 8) ? ' long' : ''}${ps.some(p => p.d.length > 60) ? ' para' : ''}">${ps.map(p => `<li><b>${p.n}</b>${p.d ? `<span>${p.d}</span>` : ''}</li>`).join('')}</ol>` : '';
 const bodyOf = t => t.replace(/^---\n[\s\S]*?\n---\n/, '');
@@ -559,7 +559,7 @@ const LINE = {
     '스킬 칸 배치':'조작하는 손의 방향에 맞춘 스킬 칸 위치 조정',
     '1R 열리는 바닥 (UI 밖의 문제)':'전투를 끊는 바닥 기믹의 불쾌감 예측과 개선',
     '2R 진행 방향':'레이스 중 길 찾기 문제 예측과 방향 화살표 추가',
-    '설계 과정에서 정립한 기준':'의도 공유부터 검증까지의 판단 기준' },
+    '느낀 점':'의도 공유부터 검증까지의 판단 기준' },
   'axis7': {
     '개요':'스페이스바 레인과 키보드 슬라이드를 더한 리듬게임',
     '맡은 역할':'시스템 기획부터 웹 배포까지의 전체 과정',
@@ -570,7 +570,7 @@ const LINE = {
     '첫 실행 키 안내':'곡을 플레이하며 익히는 7키 배치',
     '노트별 판정 규칙':'누르고 넘기고 떼는 동작에 따른 판정 범위',
     '채보 에디터':'기획 규칙을 반영한 채보 제작 도구',
-    '설계 과정에서 정립한 기준':'핵심 재미의 의심부터 검증까지의 판단 기준' } };
+    '느낀 점':'핵심 재미의 의심부터 검증까지의 판단 기준' } };
 // 맡은 역할은 벽에 줄글 대신 기획 의도처럼 제목과 설명으로 나눠 쓴다. 설명판에서는 벽과 겹치는 첫 문단을 뺀다
 const ROLE = { 'trillion-ramp':[
   { n:'UI/UX 기획', d:'5인 기획자 팀에서 UI/UX 파트를 맡아 게임을 켜서 결과를 볼 때까지 유저가 거치는 화면 전체를 기획했습니다.' },
@@ -729,7 +729,7 @@ HALLS.forEach(h => { h.gate = document.createElement('button'); h.gate.className
   h.gate.onmouseenter = () => h.pav.classList.add('hot'); h.gate.onmouseleave = () => h.pav.classList.remove('hot');
   h.gate.onclick = () => { if (hall || door || caught || entering || jump != null) return; h.gate.blur(); h.done = h.passed = false; vel = 0; wheelAcc = 0; entering = { h, t:0 }; }; });
 const KEYS = ['S','D','F','Space','K','L',';'], LX = 4680 + SX - 150, LY = 1960;   // 레인 가운데(스페이스) 줄을 길이 지난다. 높이 640이면 16:9 한 화면(세계 기준 약 760)에 다 들어온다
-put('lanes', LX, LY, KEYS.map((k, i) => `<div>${[0,1,2].map(j => `<span class="nt" style="animation-delay:${-(((i*7 + j*11) % 13) / 13 * 2.8).toFixed(2)}s"></span>`).join('')}<span class="judge" style="top:560px"></span><span class="key" style="top:584px">${k}</span></div>`).join(''), { width:'300px', height:'640px' });
+const lanesE = put('lanes', LX, LY, KEYS.map((k, i) => `<div>${[0,1,2].map(j => `<span class="nt" style="animation-delay:${-(((i*7 + j*11) % 13) / 13 * 2.8).toFixed(2)}s"></span>`).join('')}<span class="judge" style="top:560px"></span><span class="key" style="top:584px">${k}</span></div>`).join(''), { width:'300px', height:'640px' });
 meet(put('perfect', LX, LY + 400, 'PERFECT<small>±42ms</small>', { width:'300px' }), proj([4680 + SX, LY + 560]));
 ANA.forEach(([title, slug], i) => { const u = hallOf('axis').outU + 220 + i * (hallOf('ana').inU - hallOf('axis').outU - 440) / 4, side = i % 2 ? 1 : -1;
   const n = meet(put('doc', 0, 0, `<img src="${anaImg(slug)}" alt=""><p>${title}</p>`, { '--r':(side > 0 ? 4 : -3) + 'deg' }), u - 200), w = n.offsetWidth, hh = n.offsetHeight;
@@ -741,10 +741,12 @@ const me = el('circle', { r:11, fill:'var(--light)' }, topL);
 
 // ── 어둠: 등불이 비추는 곳과 지나온 곳만 보인다 ──
 const dark = $('dark'), dx = dark.getContext('2d'); let DPR = 1;
-function sizeDark(){ DPR = Math.min(2, devicePixelRatio || 1); dark.width = innerWidth * DPR; dark.height = innerHeight * DPR; }
+// 흐릿한 빛뿐이라 화면의 1/3 크기로 그려 늘린다. 그래픽이 약한 컴퓨터에서 길이 끊기던 가장 큰 원인이었다
+let darkKey = ''; function sizeDark(){ DPR = 1 / 3; dark.width = Math.ceil(innerWidth * DPR); dark.height = Math.ceil(innerHeight * DPR); darkKey = ''; }
 sizeDark();
 const SEEN = [[860, 1090, 760, .95]];   // 첫 화면의 소개
 function drawDark(s, cam, p){
+  const key = [s.toFixed(4), cam.x.toFixed(1), cam.y.toFixed(1), p.x.toFixed(1), p.y.toFixed(1), SEEN.length].join(); if (key === darkKey) return; darkKey = key;   // 서 있을 때는 다시 그리지 않는다
   dx.setTransform(DPR, 0, 0, DPR, 0, 0); dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, innerWidth, innerHeight);
   dx.fillStyle = 'rgba(9,10,9,.93)'; dx.fillRect(0, 0, innerWidth, innerHeight);
   dx.globalCompositeOperation = 'destination-out';
@@ -827,6 +829,7 @@ function walkFrame(dt){
   foeFrame(dt, p);
   world.style.transform = $('fx').style.transform = `translate(${vw()/2 - cam.x*s + FOE.shake}px, ${vh()/2 - cam.y*s}px) scale(${s})`;
   drawDark(s, cam, p);
+  const ln = Math.abs(cam.x - LX - 150) * s < vw() / 2 + 260 && Math.abs(cam.y - LY - 320) * s < vh() / 2 + 420 * s; if (ln !== lanesE.near) { lanesE.near = ln; lanesE.classList.toggle('near', ln); }   // 레인 노트는 화면에 들어올 때만 움직인다
   me.setAttribute('cx', p.x); me.setAttribute('cy', p.y); mapFrame(p);
   const sx = vw()/2 + (p.x - cam.x) * s, sy = vh()/2 + (p.y - cam.y) * s;
   ring.style.left = sx + 'px'; ring.style.top = sy + 'px'; ring.classList.toggle('stand', standing);
@@ -854,7 +857,7 @@ function walkFrame(dt){
 const strip = $('strip'), read = $('read');
 let fresh = false, freshI = -1, botWait = 0, overRead = false, backWait = 0, seenFocus = false, hall = null, camX = 0, k = 1, focus = -1, mouse = null, armedR = null, still = 0, topWait = 0, outWait = 0, walked = 0, ax = null, ay = null;
 const fw = () => Math.min(Math.max(innerWidth * .34, Math.min(560, innerWidth * .5)), innerHeight * .66), slot = () => Math.max(innerWidth * .5, fw() + innerWidth * .16);
-// 넓은 마지막 벽(설계 과정에서 정립한 기준)은 앞 작품과 겹치지 않게 그만큼 더 떨어뜨린다. i번째 작품의 위치와, 어떤 위치에서 가장 가까운 작품
+// 넓은 마지막 벽(느낀 점)은 앞 작품과 겹치지 않게 그만큼 더 떨어뜨린다. i번째 작품의 위치와, 어떤 위치에서 가장 가까운 작품
 const wideW = () => Math.min(innerWidth * .68, 1360), posOf = i => i * slot() + (i > 0 && i === hall.works.length - 1 && hall.works[i].wide ? (wideW() - fw()) / 2 : 0);
 const nearI = x => { const L = hall.works.length - 1; return L > 0 && x > (posOf(L - 1) + posOf(L)) / 2 ? L : Math.max(0, Math.min(Math.max(0, L - 1), Math.round(x / slot()))); };
 // 입장 연출. 움직임 줄이기 설정과 상관없이 항상 그대로 보여 준다 (원성민 결정)
@@ -882,6 +885,7 @@ function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; fresh = t
 function leaveBack(){ if (!hall) return; const h = hall; leave(); u = h.inU - 6; const p = at(u); cam = { x:p.x, y:p.y }; }
 function leave(){ if (!hall) return; go = null; mpos = null; way = 0; vel = 0; outAt = 'wait';   // 나오자마자 남아 있던 마우스 위치로 걷지 않게 한다
   hall.done = true; entering = null; zm = 1; u = hall.outU + 4; maxU = Math.max(maxU, u); const p = at(u); cam = { x:p.x, y:p.y }; SEEN.push([hall.c[0], hall.c[1], 700]);
+  strip.querySelectorAll('video').forEach(v => v.pause());   // 나온 뒤에도 보이지 않는 곳에서 계속 재생되던 것을 막는다
   document.body.classList.remove('inroom', 'focus'); focus = -1; hall = null; markToc(); }
 function build(){
   const S = slot(), W = fw(), tp = innerHeight * .18;
@@ -946,7 +950,7 @@ function inRoom(dt){
   if (fresh && freshI < 0) freshI = ni; if (fresh && ((mouse && !onFrame) || ni !== freshI)) { fresh = false; freshI = -1; }   // 다른 액자로 옮겨 가도 풀린다
   still = centered && focus < 0 && !fresh ? still + dt : 0;
   strip.querySelectorAll('.work').forEach((w, i) => { w.classList.toggle('on', i === focus); w.classList.toggle('here', i === ni);
-    const v = w.querySelector('video'); if (v) { const near = Math.abs(i - ni) <= 1; if (near && v.paused) v.play().catch(() => {}); else if (!near && !v.paused) v.pause(); } });   // 움직이는 이미지: 보이는 액자만 바로 재생. 길의 노트와 함께 움직임 줄이기 설정과 상관없이 재생한다 (원성민 결정)
+    const v = w.querySelector('video'); if (v) { const near = focus >= 0 ? i === ni : Math.abs(i - ni) <= 1; if (near && v.paused) v.play().catch(() => {}); else if (!near && !v.paused) v.pause(); } });   // 움직이는 이미지: 보이는 액자만 바로 재생. 길의 노트와 함께 움직임 줄이기 설정과 상관없이 재생한다 (원성민 결정)
   strip.querySelectorAll('.work').forEach((w, i) => { const c = w.querySelector('.cue'); if (c) c.style.setProperty('--p', i === ni ? Math.min(1, still / .9) : 0); }); document.body.classList.toggle('walking', !!v);
   if (still >= .9) zoomTo(ni);
   const atLast = camX > max + S * .4; $('ertxt').textContent = ni === last ? '관에서 나가기' : '다음 작품';
