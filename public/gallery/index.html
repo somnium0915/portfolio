@@ -726,6 +726,7 @@ async function buildAbout(){
   hallOf('about').works.push(
     { flat:true, title:P.methodTitle, pr:P.method.map(m => ({ n:m.title, d:emph(m.text) })) },
     { flat:true, title:P.title, t:emph(P.reason).replace(/ (?=어느 쪽이든)/, '</p><p class="wx">') },
+    { flat:true, title:site.gallery.title, t:site.gallery.reason.map(emph).join('</p><p class="wx">') },
     { flat:true, title:sk.title, html:`<ul class="wtools">${sk.items.map(t => `<li><img src="${(t.icon || '').replace('/portfolio/images/', IMG)}" alt=""><div><b>${t.name}</b><span>${t.use || ''}</span></div></li>`).join('')}</ul>` });
 }
 HALLS.forEach(h => h.pav = put('pav', h.c[0] - 320, h.c[1] - 70, `<h2>${h.name}</h2><p>${h.sub}</p>`));   // 관 이름은 원 한가운데 (원성민 결정)
