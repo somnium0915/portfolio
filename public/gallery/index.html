@@ -17,7 +17,7 @@ p { margin:0; } b { font-weight:700; }
 
 #view { position:fixed; inset:0; overflow:hidden; transition:opacity .5s; }
 body.inroom #view { opacity:0; pointer-events:none; }
-#world { position:absolute; left:0; top:0; width:5900px; height:4400px; transform-origin:0 0; will-change:transform; }
+#world { position:absolute; left:0; top:0; width:5900px; height:4400px; transform-origin:0 0; }
 #world > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 #dark { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .w { position:absolute; }
@@ -770,6 +770,7 @@ const vw = () => innerWidth, vh = () => innerHeight, scale = () => Math.max(.55,
 const BACK = -.9;   // 마우스가 길 뒤쪽을 뚜렷이 가리킬 때만 되돌아간다
 const WALK = 520;   // 가장 빠르게 걷는 속도
 let way = 0, wayAt = null, outAt = null;   // way: 걷는 방향, outAt: 관에서 막 나왔을 때의 마우스 위치
+let homeK = 1; const HOME = { x:1000, y:1150 };   // 첫 화면 구도: 소개와 출발점이 함께 보이는 가운데
 const DZ = 120, WAIT = .5;   // 관에 닿고 0.5초 뒤 화면이 바뀌며 들어간다 (게이지나 팝업 없이)
 let reachT = 0, z0 = 1, u = 0, vel = 0, maxU = 0, cam = null, mpos = null, armed = false, keyDir = 0, jump = null, lastSeen = -999, lastT = 0, toastT = 0, waitT = 0, zm = 1, entering = null, caught = null;   // caught: 닿아서 입장이 확정된 관
 const startB = $('start'), ring = $('ring');
@@ -800,10 +801,14 @@ function foeFrame(dt, p){
   const w = (f - FLY + .04) / .6; if (w > 0) { const z = w < .25 ? w / .25 : 1 - (w - .25) / .75; fxTw.style.opacity = w < 1 ? 1 : 0; fxTw.style.transform = `translate(${ex}px,${ey}px) rotate(${w * 40}deg) scale(${Math.max(0, z) * 1.15})`; }
   if (w >= 1) { F.t = -1; F.gone = true; }
 }
+// 큰 화면에서는 길을 확대해 보여 준다. 확대가 끝난 크기로 글자를 다시 그려 흐려지지 않게 하고 걷는 동안에는 그린 것을 그대로 옮긴다
+let inkS = 0, lastS = 0, calm = 0;
+function sharpen(s){ calm = s === lastS ? calm + 1 : 0; lastS = s; if (s === inkS || calm < 2) return;
+  if (calm === 2) world.style.willChange = 'auto'; else if (calm >= 5) { world.style.willChange = 'transform'; inkS = s; } }
 function walkFrame(dt){
   z0 += (1 - z0) * Math.min(1, dt * 2);   // 첫 자리에서는 조금 물러나 소개와 안내판을 한눈에
-  const s = scale() * zm * z0, g = gateAhead(), limit = g ? g.inU : TOTAL, p0 = at(u);
-  if (!cam) cam = { x:1000, y:1150 };   // 첫 화면은 소개와 걸어 보기 버튼
+  const s = scale() * zm * z0, g = gateAhead(), limit = g ? g.inU : TOTAL, p0 = at(u), u0 = u;
+  if (!cam) cam = { ...HOME };   // 첫 화면은 소개와 걸어 보기 버튼
   const meX = vw()/2 + (p0.x - cam.x) * s, meY = vh()/2 + (p0.y - cam.y) * s;
   const locked = caught || entering;   // 입장이 확정되면 그 자리에 멈추고 어떤 조작도 받지 않는다
   let target = keyDir * WALK, standing = false;
@@ -829,11 +834,13 @@ function walkFrame(dt){
   const far = armed ? 330 : 480; reachT = vel > 40 || jump != null ? 1.4 : (reachT + dt) % 3.2; const reach = locked || vel < -40 ? 0 : RM ? far : reachT > 2.6 ? 0 : far * Math.min(1, reachT / 1.4);
   STEPS.forEach(st => { const on = st.u > u + (armed ? 10 : 190) && st.u <= Math.min(u + reach, limit) ? 'ahead' : st.u <= maxU ? 'past' : ''; if (on !== st.on) { st.on = on; st.e.setAttribute('class', 'foot ' + on); } });
   const lead = vel * .45;
-  const tgt = maxU < 1 ? { x:1000, y:1150 } : entering ? { x:entering.h.c[0], y:entering.h.c[1] } : { x:p.x + p.tx * lead, y:p.y + p.ty * lead };
+  const go1 = (u - u0) / (dt || 1), want = go1 > 20 ? 0 : go1 < -20 || u < 1 ? smooth(1 - u / 800) : homeK, tgt = entering ? { x:entering.h.c[0], y:entering.h.c[1] } : { x:p.x + p.tx * lead, y:p.y + p.ty * lead };
+  homeK += (want - homeK) * Math.min(1, dt * 6);   // 되돌아올 때만 첫 화면 구도로 맞춰 슬로건과 소개가 잘리지 않게 한다. 앞으로 갈 때도 맞추면 점이 마우스에 다가가 걸음이 느려진다 (원성민 요청)
+  if (!entering) { tgt.x += (HOME.x - tgt.x) * homeK; tgt.y += (HOME.y - tgt.y) * homeK; }
   cam.x += (tgt.x - cam.x) * Math.min(1, dt * (entering ? 4 : 2.8)); cam.y += (tgt.y - cam.y) * Math.min(1, dt * (entering ? 4 : 2.8));
   foeFrame(dt, p);
   world.style.transform = $('fx').style.transform = `translate(${vw()/2 - cam.x*s + FOE.shake}px, ${vh()/2 - cam.y*s}px) scale(${s})`;
-  drawDark(s, cam, p);
+  sharpen(s); drawDark(s, cam, p);
   const ln = Math.abs(cam.x - LX - 150) * s < vw() / 2 + 260 && Math.abs(cam.y - LY - 320) * s < vh() / 2 + 420 * s; if (ln !== lanesE.near) { lanesE.near = ln; lanesE.classList.toggle('near', ln); }   // 레인 노트는 화면에 들어올 때만 움직인다
   me.setAttribute('cx', p.x); me.setAttribute('cy', p.y); mapFrame(p);
   const sx = vw()/2 + (p.x - cam.x) * s, sy = vh()/2 + (p.y - cam.y) * s;
