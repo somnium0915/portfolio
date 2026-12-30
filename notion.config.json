@@ -10,7 +10,9 @@
       "mode": "import-once",
       "enabled": true,
       "overrides": {
-        "키우기(방치형) 게임 장르 정리": {
+        "3bac11bdd7d18165be5df1fd496bae5d": {
+          "_note": "키우기(방치형) 게임 장르 정리",
+          "slug": "쿠키런-크럼블-분석",
           "title": "쿠키런 크럼블 분석",
           "summary": "키우기(방치형) 게임 장르 정리 - 키우기 게임의 흥행 이유와 장단점 분석",
           "tags": ["방치형", "레퍼런스분석", "시장조사"]
@@ -21,15 +23,21 @@
           "summary": "2.5D 액션 로그라이트 신데리아의 전투 시스템 분석 — 컨셉과 시스템의 결합",
           "tags": ["로그라이트", "전투 시스템", "컨셉 분석"]
         },
-        "몬길: STAR DIVE UI 분석": {
+        "3eac11bdd7d181a0b15ed0809e49cef7": {
+          "_note": "몬길: STAR DIVE UI 분석",
+          "slug": "몬길-star-dive-ui-분석",
           "summary": "수집형 RPG '몬스터 길들이기: 스타다이브'의 화면 구성과 UI 흐름 분석 — 로비 · 강화 · 전투 · 가챠",
           "tags": ["UI분석", "수집형RPG", "레퍼런스분석"]
         },
-        "How to Fish 상호작용 설계 분석": {
+        "3f4c11bdd7d18194a7c7ed059691f540": {
+          "_note": "How to Fish 상호작용 설계 분석",
+          "slug": "how-to-fish-상호작용-설계-분석",
           "summary": "물리 기반 협동 낚시 게임 How to Fish의 월드 상호작용 분석 — 조작마다 축약 · 현실 · 과장으로 현실감을 조절한 방식",
           "tags": ["상호작용", "레퍼런스분석", "협동게임"]
         },
-        "Big Walk 월드 내 UI 설계 분석": {
+        "409c11bdd7d18161b455d78a9b8e8f8f": {
+          "_note": "Big Walk 월드 내 UI 설계 분석",
+          "slug": "big-walk-월드-내-ui-설계-분석",
           "summary": "협동 어드벤처 Big Walk의 디제틱 UI 분석 — 화면 UI 대신 월드 사물로 조작 · 할 일 · 진행을 전달하는 방식과 그 한계",
           "tags": ["UI분석", "디제틱UI", "협동게임"]
         }
