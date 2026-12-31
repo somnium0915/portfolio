@@ -176,7 +176,7 @@ body.lean .depth .work.here:not(.wall):not(.flat) .frame { transition:box-shadow
 .wallt .prin span b, .wallt .wx b { font-weight:800; } .wallt .prin span { font-size:clamp(12.5px,max(calc(var(--q)*1.14),min(15.5px,2.3vh*0.91)),22px); font-weight:500; line-height:1.55; color:#0b0a09; word-break:keep-all; }
 /* 가까이 보지 않는 액자에는 안내를 띄우지 않는다 */
 .work.flat .cue { display:none; }
-.work.here:not(.flat) .frame { cursor:zoom-in; } body.focus .work.here:not(.flat) .frame { cursor:zoom-out; }
+body.focus.onside { cursor:pointer; } .work.here:not(.flat) .frame { cursor:zoom-in; } body.focus .work.here:not(.flat) .frame { cursor:zoom-out; }
 .info { margin:0; display:grid; gap:6px; } .info div { display:grid; grid-template-columns:3.6em 1fr; gap:6px; font-size:12.5px; line-height:1.45; } .info dt { color:#6f6b63; } .info dd { margin:0; color:#22211e; word-break:keep-all; }
 .read .prk { margin:22px 0 8px; font-size:13px; font-weight:800; color:#4a3812; }
 .read .prin.rd { list-style:none; margin:0 0 6px; padding:0; display:grid; gap:18px; }
@@ -1130,7 +1130,7 @@ function inRoom(dt){
     if (roomWait >= (stayed ? 1.1 : .12)) { roomWait = 0; stayed = true; stepTo(side3); edgeL = edgeR = 0; } }
   camX = Math.max(-S * .6, Math.min(max + S * .6, camX + v * dt)); walked += Math.abs(v * dt);
   let came = -1;
-  if (go) { go.t = Math.min(1, go.t + dt / (RM ? .01 : DP ? 1.35 : .85)); const e = go.t < .5 ? 2 * go.t * go.t : 1 - Math.pow(2 - 2 * go.t, 2) / 2; camX = go.from + (posOf(go.to) - go.from) * e; if (go.t >= 1) { if (go.open) came = go.to; go = null; } }
+  if (go) { go.t = Math.min(1, go.t + dt / (DP ? 1.35 : RM ? .01 : .85)); const e = go.t < .5 ? 2 * go.t * go.t : 1 - Math.pow(2 - 2 * go.t, 2) / 2; camX = go.from + (posOf(go.to) - go.from) * e; if (go.t >= 1) { if (go.open) came = go.to; go = null; } }   // 개요관은 움직임 줄이기 설정에서도 문을 지나 걸어간다 (원성민 결정)
   const ni = nearI(camX), target = posOf(ni); atI = ni; if (!DP) prepMedia(ni); document.body.classList.toggle('passing', !!(go && go.open));
   if (came >= 0 && !hall.works[came].flat) zoomTo(came);
   if (!v && !go) camX += (target - camX) * Math.min(1, dt * 5);
@@ -1171,6 +1171,7 @@ function inRoom(dt){
   const nearMid = !!mouse && (inTop || inBot) && Math.abs(mouse[0] - W / 2) < 220;   // 위아래 문구 바로 옆에서는 같은 말을 마우스 옆에 또 띄우지 않는다
   // 마우스 옆 안내
   const tip = $('tip'); let say = '', wait = null;
+  document.body.classList.toggle('onside', !!mouse && !overRead && focus >= 0 && !go && (mouse[0] < E || mouse[0] > W - E));
   $('el').style.setProperty('--p', side < 0 ? Math.min(1, sideP) : 0); $('er').style.setProperty('--p', side > 0 ? Math.min(1, sideP) : 0);   // 확대 중에는 벽의 화살표에 바로 원이 찬다
   if (mouse && !overRead && !side && !nearMid) {
     if (edgeR) { say = ni === last ? '관에서 나가기' : DP ? '다음 방' : '다음 작품'; if (ni === last) wait = outWait / exitT; else if (stayed) wait = roomWait / 1.1; }
@@ -1210,6 +1211,8 @@ strip.addEventListener('click', e => { const w = e.target.closest('.work.here:no
   if (focus < 0) { zoomTo(i); return; }
   if (performance.now() - focusAt < 500) return;   // 마우스를 올려 막 확대된 순간의 클릭은 축소로 받지 않는다
   unfocus(); fresh = true; freshI = i; });   // 축소한 뒤에는 마우스가 액자 밖으로 나갔다 와야 다시 저절로 확대된다
+// 확대 중에는 읽는 동안 작품이 바뀌지 않게 한 점씩만 넘긴다. 마우스를 끝에 둔 채 누르면 바로 다음 작품으로 간다 (원성민 결정)
+addEventListener('click', e => { if (!hall || focus < 0 || go || readerOn || e.target.closest('#read, .where, button, a')) return; const x = e.clientX / vw(), d = x > 1 - .065 ? 1 : x < .065 ? -1 : 0; if (!d) return; hold = true; holdT = 0; stepTo(d, true); });
 $('tocor').onclick = leave; $('ex').firstElementChild.onclick = leave; $('rdClose').onclick = closeDoc; $('reader').addEventListener('click', e => { if (!e.target.closest('.spread, header')) closeDoc(); });   // 팜플렛 바깥을 누르면 덮는다
 // 처음으로: 걸어온 흔적과 관람 기록까지 모두 지우고 걸어 보기 화면부터 다시 시작한다 (원성민 결정). 어두워진 뒤 페이지를 새로 연다
 world.addEventListener('click', e => { if (e.target.id !== 'again' || e.target.disabled) return; e.target.disabled = true;
@@ -1236,15 +1239,15 @@ addEventListener('wheel', e => {
   const inRead = !!e.target.closest('#read'), near = hall && focus >= 0; if (readerOn || inRead && !near) return;
   if (!inRead) e.preventDefault();   // 설명판 위에서는 브라우저가 직접 내린다
   const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 800 : e.deltaY, wt = performance.now(), run = wt - wheelLast < 250; wheelLast = wt;
-  // 가까이 보는 중에는 마우스가 작품 위에 있어도 휠은 설명판을 내린다. 다 읽고 잠깐 멈췄다 더 내리면 다음 작품으로 걸어가고, 맨 위에서 더 올리면 물러선다.
+  // 가까이 보는 중에는 마우스가 작품 위에 있어도 휠은 설명판을 내린다. 다 읽고 잠깐 멈췄다 더 내리면 다음 작품으로 걸어가 바로 가까이 보고, 맨 위에서 더 올리면 물러선다.
   // 읽던 휠이 이어져 넘어가지 않게 멈춘 뒤의 휠만 받되, 계속 굴리면 1.5초 뒤에는 받는다 (원성민 결정: 안내를 읽지 않아도 휠만으로 끝까지 볼 수 있게)
   if (near) { const b = read.querySelector('.rin'), edge = d > 0 ? b.scrollTop >= b.scrollHeight - b.clientHeight - 3 : b.scrollTop <= 2; if (!edge || edgeDir !== Math.sign(d)) { edgeAt = wt; edgeDir = Math.sign(d); }
-    if (edge && Math.abs(d) >= 4 && wt - focusAt > 700 && (wt - rdAt > 350 && !run || wt - edgeAt > 1500)) { rdAt = wt; wheelCool = wt + 500; if (d > 0) stepTo(1); else { fresh = true; freshI = focus; unfocus(); } return; }
+    if (edge && Math.abs(d) >= 4 && wt - focusAt > 700 && (wt - rdAt > 350 && !run || wt - edgeAt > 1500)) { rdAt = wt; wheelCool = wt + 500; if (d > 0) stepTo(1, true); else { fresh = true; freshI = focus; unfocus(); } return; }
     if (wt - rdAt > 400 || rdBox !== b) rdTo = b.scrollTop; rdAt = wt; rdBox = b; if (inRead) return;
     rdTo = Math.max(0, Math.min(b.scrollHeight - b.clientHeight, rdTo + d)); b.scrollTo({ top:rdTo, behavior:RM ? 'auto' : 'smooth' }); return; }
   if (hall) {
     if (!mouse && e.clientX > innerWidth * .25 && e.clientX < innerWidth * .75) mouse = [e.clientX, e.clientY];   // 들어온 뒤 마우스를 움직이지 않고 휠만 굴리는 사람도 작품 앞에서 저절로 가까이 본다
-    if (Math.abs(d) < 4 || performance.now() < wheelCool) return; wheelCool = performance.now() + (DP ? 700 : 380);
+    if (Math.abs(d) < 4 || performance.now() < wheelCool || go && go.open) return; wheelCool = performance.now() + (DP ? 700 : 380);
     // 첫 작품에서 휠을 올려도 밖으로 나가지 않는다. 나가기는 화면 왼쪽 끝과 위쪽, 버튼, Esc로만 한다
     if (d < 0 && (go ? go.to : nearI(camX)) === 0) return;
     stepTo(d);
