@@ -134,7 +134,7 @@ body.arrive.lit #strip .work { filter:none; transition:filter .9s var(--d,0s), o
 /* 두 장면을 나란히 붙인 그림은 양옆이 잘리지 않게 */
 .work img.wide { object-fit:contain; box-shadow:none; }
 /* 칸 사이가 투명한 그림: 전체를 두르는 선이 생기지 않게 */
-.work img[src*="skill-layout"] { box-shadow:none; }
+.work img[src*="skill-layout"], .work img[src*="ui-sheet"] { box-shadow:none; }
 /* 벽 글은 실제 전시 벽 글처럼 선이나 상자 없이 글자 크기와 여백으로만 나눈다. 왼쪽 끝을 모두 맞추고, 소제목은 본문의 약 1.25배, 한 줄은 55자 이내 (캐나다 인권박물관 전시 글 기준 참고, 원성민 결정) */
 /* 그림이 없는 작품: 벽에 바로 쓴 글귀. 너비와 위아래 선은 옆 액자와 맞추고, 글씨 뒤의 벽만 조명으로 밝힌다 (원성민 결정) */
 .work .frame.wallt { box-sizing:border-box; position:relative; isolation:isolate; overflow:visible; background:none; box-shadow:none; padding:0; display:flex; flex-direction:column; justify-content:center; color:#0b0a09; }
@@ -365,7 +365,7 @@ body.armed:not(.inroom) #guide { opacity:1; visibility:visible; }
 .mdx .score__row{display: grid; grid-template-columns: 10.5rem minmax(0, 1fr) 3.5rem; gap: 1rem; align-items: center; font-size: 0.92rem;}
 .mdx .score__row span:first-child{color: var(--sub);}
 .mdx .score__bar{position: relative; height: 0.9rem; border-radius: 999px; background: var(--line-soft); overflow: hidden;}
-.mdx .score__bar i{position: absolute; inset: 0 auto 0 0; width: calc(var(--v) / 5 * 100%); border-radius: 999px; background: var(--sub);}
+.mdx .score__bar i{position: absolute; inset: 0 auto 0 0; width: calc(var(--v) / 5 * 100%); border-radius: 999px; background: #a79f8f;}
 .mdx .score__row--after .score__bar i{background: var(--accent);}
 .mdx .score__row b{font-size: 1.15rem; font-weight: 600; color: var(--white); font-variant-numeric: tabular-nums; text-align: right;}
 .mdx .keys{margin-top: 2rem; padding: 1.5rem; background: var(--surface); border-radius: 10px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.75rem 1rem; align-items: center; justify-items: center;}
@@ -415,7 +415,7 @@ body.armed:not(.inroom) #guide { opacity:1; visibility:visible; }
 .mdx .predict__big{margin: 0.35rem 0 0; font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: var(--white); font-variant-numeric: tabular-nums;}
 .mdx .predict__text{margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--text); word-break: keep-all;}
 .mdx .predict__bar{position: relative; display: block; margin-top: 0.8rem; height: 0.7rem; border-radius: 999px; background: var(--line-soft); overflow: hidden;}
-.mdx .predict__bar i{position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: 999px; background: var(--sub);}
+.mdx .predict__bar i{position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: 999px; background: #a79f8f;}
 .mdx .predict__step.is-after .predict__bar i{background: var(--accent);}
 .mdx .predict__note{margin-top: 0.75rem; font-size: 0.88rem; line-height: 1.6; color: var(--faint);}
 @media (max-width: 760px){.mdx .criteria, .mdx .predict{grid-template-columns: 1fr;}.mdx .criteria{grid-template-rows: none; row-gap: 1.75rem;}.mdx .criteria__item{display: block;}.mdx .predict__step:not(:last-child)::after{content: none;}}
@@ -547,6 +547,7 @@ const LINE = {
     '개요':'마법사 네 명의 3인칭 난투 게임',
     '맡은 역할':'타이틀부터 최종 결과까지의 전체 화면 기획',
     'UI 기획서':'화면별 정보 배치와 동작 규칙 정의',
+    '제작한 UI 화면':'타이틀부터 최종 결과까지의 실제 게임 화면',
     '피격 상태별 화면 테두리':'화면 가장자리의 색과 번쩍임을 이용한 피격 상태 구분',
     '화면 위치별 정보 구분':'정보의 종류에 따른 HUD 위치 통일',
     '버튼 색 규칙':'중요도에 따른 버튼 색상 구분',
@@ -604,7 +605,7 @@ const slugOf = md => (md || '').split('/').pop().replace('.md', '');
 // 액자에 거는 그림을 따로 정한 작품. UI 기획서는 문서의 맨 윗부분을 건다 (원성민 결정)
 // 어느 의도에도 속하지 않는 작품의 분류. 의도 이름이 붙는 곳에 대신 보여 준다
 const KIND = { '첫 실행 키 안내':'튜토리얼', '채보 에디터':'제작 도구' };
-const COVER = { 'UI 기획서':'/portfolio/images/projects/ramp/uidoc/cover.webp', '시스템 기획서':'/portfolio/images/projects/axis7/spec-cover.webp' };
+const COVER = { '제작한 UI 화면':'/portfolio/images/projects/ramp/ui-sheet.webp', 'UI 기획서':'/portfolio/images/projects/ramp/uidoc/cover.webp', '시스템 기획서':'/portfolio/images/projects/axis7/spec-cover.webp' };
 const PIC = { '피격 상태별 화면 테두리':1, '의상실 문 잠금 안내':3, '수련장 두루마리 튜토리얼':1, '로비 스킬 도감':1 };
 // 작품 하나의 글. 기준 이름(직관성 등)은 머리로 올린다. 가까이 보기에서는 옆 벽에 걸린 그림을 한 번 더 보여 주지 않는다
 function workBody(w, near){
@@ -613,7 +614,8 @@ function workBody(w, near){
   d.querySelectorAll('details').forEach(e => { e.querySelector('summary')?.remove(); e.replaceWith(...e.childNodes); });   // 접어 둔 글은 펼친 채로
   if (near && w.role) d.querySelector('p')?.remove();
   if (near && DOCS.includes(w.title)) d.querySelectorAll('.figs, figure').forEach(e => e.remove());
-  if (near && w.img) { const src = firstImg(w.full), im = src && [...d.querySelectorAll('img')].find(e => e.getAttribute('src') === src);
+  if (near && w.title === '제작한 UI 화면') d.querySelectorAll('.figs').forEach(e => e.style.setProperty('--cols', 1));   // 화면 속 글자까지 읽히게 한 장씩 크게
+  else if (near && w.img) { const src = firstImg(w.full), im = src && [...d.querySelectorAll('img')].find(e => e.getAttribute('src') === src);
     if (im) { const f = im.closest('figure') || im, g = f.parentElement; f.remove(); if (g && g.classList.contains('figs')) { if (g.children.length) g.style.setProperty('--cols', Math.min(g.children.length, 2)); else g.remove(); } } }
   (STEP[w.title] || []).forEach(([a, t], n) => { const q = [...d.querySelectorAll('p')].find(e => e.textContent.startsWith(a)); if (q) { const h = document.createElement('h4'); h.className = 'step'; h.id = 'st' + n; h.textContent = t; q.before(h); } });
   // 첫 소제목보다 앞에 있는 그림은 첫 소제목 아래로 내린다
@@ -994,7 +996,7 @@ function inRoom(dt){
   tip.classList.toggle('show', !!say); tip.classList.toggle('wait', wait != null);
   if (say) { tip.lastElementChild.textContent = say; tip.style.setProperty('--p', Math.min(1, wait || 0)); const tw = tip.offsetWidth, th = tip.offsetHeight, rx = mouse[0] + 20 + tw > W - 8;
     tip.style.transform = `translate(${rx ? mouse[0] - tw - 16 : mouse[0] + 20}px, ${Math.min(H - th - 8, mouse[1] + 18)}px)`; }
-  $('wtxt').innerHTML = `<b>${hall.name}</b><span>${ni + 1} / ${hall.works.length}${focus >= 0 ? ', 가까이 보는 중' : ''}</span>`;
+  $('wtxt').innerHTML = `<b>${hall.name}</b><span>${ni + 1} / ${hall.works.length}</span>`;
   $('rhint').style.opacity = focus < 0 && (flat || seenFocus) && walked < S * .8 ? 1 : 0;   // 한 번 걸어 보면 다시 띄우지 않는다
 }
 

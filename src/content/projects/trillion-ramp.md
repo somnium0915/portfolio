@@ -70,6 +70,78 @@ stack:
   </figure>
 </div>
 
+## 제작한 UI 화면
+
+게임에 들어간 UI 화면은 플레이 흐름을 고려해 배치했습니다. 저는 화면 UI의 기획과 컨셉을 맡았고 UI 아트는 AI 도구인 Claude를 Blender에 MCP로 연결해 제작했습니다. 화면마다 컨셉과 표현 방식을 제가 구체적으로 지시했고 결과물 중 기획 의도와 기준에 맞는 것만 게임에 적용했습니다.
+
+### 아웃게임
+
+<div class="figs" style="--cols:3">
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-title.webp" alt="타이틀 화면" loading="lazy" />
+    <figcaption>타이틀</figcaption>
+  </figure>
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-settings.webp" alt="설정 화면" loading="lazy" />
+    <figcaption>설정</figcaption>
+  </figure>
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-connect.webp" alt="멀티플레이 접속 화면" loading="lazy" />
+    <figcaption>멀티플레이 접속</figcaption>
+  </figure>
+</div>
+
+### 로비
+
+<div class="figs" style="--cols:3">
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-dressing.webp" alt="의상실 화면" loading="lazy" />
+    <figcaption>의상실</figcaption>
+  </figure>
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-cart.webp" alt="의상실 장바구니 화면" loading="lazy" />
+    <figcaption>의상실 장바구니</figcaption>
+  </figure>
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-circle.webp" alt="출발 마법진 인원과 카운트다운 화면" loading="lazy" />
+    <figcaption>출발 마법진 인원과 카운트다운</figcaption>
+  </figure>
+</div>
+
+### 인게임 HUD
+
+<div class="figs" style="--cols:3">
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-mission.webp" alt="미션 알림 화면" loading="lazy" />
+    <figcaption>미션 알림</figcaption>
+  </figure>
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-race.webp" alt="2R 순위와 진행 방향 화면" loading="lazy" />
+    <figcaption>2R 순위와 진행 방향</figcaption>
+  </figure>
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-danger.webp" alt="장외 위기 경고 화면" loading="lazy" />
+    <figcaption>장외 위기 경고</figcaption>
+  </figure>
+</div>
+
+### 라운드 흐름
+
+<div class="figs" style="--cols:3">
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-intro.webp" alt="라운드 시작 소개 화면" loading="lazy" />
+    <figcaption>라운드 시작 소개</figcaption>
+  </figure>
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-result.webp" alt="라운드 결과 화면" loading="lazy" />
+    <figcaption>라운드 결과</figcaption>
+  </figure>
+  <figure>
+    <img src="/portfolio/images/projects/ramp/ui-final.webp" alt="최종 결과 화면" loading="lazy" />
+    <figcaption>최종 결과</figcaption>
+  </figure>
+</div>
+
 ## 기획 의도
 
 R.A.M.P의 UI는 직관성과 몰입감과 일관성을 기준으로 설계했습니다. 사례를 누르면 어떻게 구현했는지로 이동합니다.
