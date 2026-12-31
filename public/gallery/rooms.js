@@ -97,7 +97,7 @@ export async function createRooms(box, { works, feet, imgBase, reduced }){
   const plate = (room, x, y, z, w, h, draw, o = {}) => { const s = (o.k || 1) * PPM, c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); const g = c.getContext('2d'); draw(g, s, w, h); const d = { room, o:[x, y, z], ux:[w, 0, 0], uy:o.floor ? [0, 0, -h] : [0, h, 0], t:tex(c, false, true), a:1, ...o }; decals.push(d); return d; };
   const L = G.L, wz = i => -i * L + .006, w = works;
   // 1 핵심 재미
-  plate(0, -3.95, 1.95, wz(0), 4.95, 2.4, (g, s) => { let y = 0; w[0].wall.split('<br>').forEach(t => y = para(g, t, 0, y, 4.9, .43, 1.24, '#fff4dc', 800, true, s));
+  plate(0, -3.95, 1.71, wz(0), 4.95, 2.64, (g, s) => { let y = 0; w[0].wall.split('<br>').forEach(t => y = para(g, t, 0, y, 4.9, .43, 1.24, '#fff4dc', 800, true, s));
     y = para(g, w[0].sub, .02, y + .17, 4.9, .165, 1.6, '#fbeed4', 600, true, s) + .1; w[0].lamp.forEach(t => y = para(g, t, .02, y, 4.9, .15, 1.6, '#efdfc2', 500, true, s)); }, { lit:1, lt:1.65 });
   await breath();
   // 2 기획 철학
