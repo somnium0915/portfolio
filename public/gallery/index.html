@@ -25,9 +25,9 @@ body.inroom #view { opacity:0; pointer-events:none; }
 /* 첫 화면: 소개만 가운데. 관람 안내와 쓰는 도구는 걷기 시작해야 보인다 */
 .intro { width:720px; padding:10px 0 0 44px; }
 .intro .k { font-size:18px; color:var(--sub); font-weight:600; }
-.intro .name { font-size:116px; font-weight:800; letter-spacing:-.055em; line-height:.95; margin-top:12px; }
-.intro .slog { font-size:28px; font-weight:500; letter-spacing:-.02em; line-height:1.5; margin-top:24px; color:#cfccc3; }
-.intro .hi { font-size:19px; line-height:1.8; color:#bdb9af; margin-top:22px; max-width:600px; } .intro .hi b { color:var(--text); font-weight:700; }
+.intro .name { font-size:34px; font-weight:800; letter-spacing:-.04em; line-height:1.2; margin-top:4px; }
+.intro .slog { font-size:70px; font-weight:800; letter-spacing:-.055em; line-height:1.16; margin-top:26px; color:var(--text); white-space:nowrap; }
+.intro .hi { font-size:19px; line-height:1.8; color:#bdb9af; margin-top:26px; max-width:600px; } .intro .hi b { color:var(--text); font-weight:700; }
 .intro .mail { display:inline-block; margin-top:30px; font-size:18px; }
 .foot { fill:#5d615b; opacity:0; transition:opacity .5s, fill .6s; }
 .foot.ahead { fill:var(--light); opacity:.85; } .foot.past { opacity:.9; }
@@ -94,15 +94,12 @@ body.armed #ring { opacity:1; }
 /* 바깥: 어두운 전시장 바닥 */
 #world { background:var(--grain), radial-gradient(circle at 30% 30%, #1a1b19, #121312 60%); }
 
-/* 관 안: 미술관의 흰 벽을 낮은 조도로. 천장 레일 조명이 액자마다 빛 웅덩이를 만들고, 광택 바닥에 빛이 번진다 */
+/* 관 안: 석고 벽을 낮은 조도로. 천장 레일 조명이 작품을 비추고 콘크리트 바닥에 빛이 번진다 */
 #room { position:fixed; inset:0; opacity:0; pointer-events:none; transition:opacity .7s .1s; overflow:hidden;
-  background:
-    var(--grain),
-    radial-gradient(ellipse 120% 70% at 50% 40%, transparent 30%, rgba(0,0,0,.55) 100%),
-    linear-gradient(#44423e 6%, #6a6761 22%, #77746d 55%, #6b6862 77.6%); }
+  background:#191816; }   /* 벽은 paintBays가 그린다. 다 그리기 전에는 불 꺼진 방처럼 보인다 */
 /* 천장과 바닥은 벽(#strip)과 함께 움직인다. 배경에 고정해 두면 액자에 다가갈 때 바닥이 액자 쪽으로 올라와 보인다 */
 #strip .ceil { background:linear-gradient(#1d1c1a 94.3%, #2a2926 99.5%, #44423e); }
-#strip .flr { background:linear-gradient(#2b2a27, #161514 3%, #0e0d0c 11%); }
+#strip .flr { background:#0b0a09; }
 body.inroom #room { opacity:1; pointer-events:auto; }
 /* 관 입장: 입구로 다가가 어두워지고, 관 이름이 뜬 뒤, 한 걸음 들어서며 조명이 차례로 켜진다 */
 #curtain { position:fixed; inset:0; z-index:20; background:#0b0a09; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; clip-path:circle(0 at 50% 50%); }
@@ -113,21 +110,43 @@ body.inroom #room { opacity:1; pointer-events:auto; }
 #curtain.on .cn, #curtain.on .cs { opacity:1; transform:none; }
 body.arrive #room { transform:scale(1.08); }
 body.arrive.lit #room { transform:none; transition:opacity .7s .1s, transform 1.6s cubic-bezier(.2,.7,.2,1); }
-body.arrive #strip .cone { opacity:0; } body.arrive #strip .work { filter:brightness(.3); }
-body.arrive.lit #strip .cone { opacity:1; transition:opacity .7s var(--d,0s); }
+/* 벽은 칸끼리 조금 겹쳐 있다. 칸마다 따로 밝히면 겹친 곳만 두 배로 밝아져 세로선이 보이므로 벽 전체를 한 번에 밝힌다 */
+body.arrive #bays, body.arrive #ce3, body.arrive #fl3, body.arrive #strip .refl { opacity:.004; will-change:opacity; } body.arrive #strip .work { filter:brightness(.3); }   /* 0이면 브라우저가 미리 준비하지 않아 관이 열리는 순간 멈춘다 */
+body.arrive.lit #bays, body.arrive.lit #ce3, body.arrive.lit #fl3, body.arrive.lit #strip .refl { opacity:1; transition:opacity .9s; }
 body.arrive.lit #strip .work { filter:none; transition:filter .9s var(--d,0s), opacity .35s; }
 #strip { position:absolute; left:0; top:0; height:100%; transform-origin:0 0; will-change:transform; }
-#strip > i { position:absolute; display:block; pointer-events:none; }
+#strip > i, #bays > i { position:absolute; display:block; pointer-events:none; }
 .rail { position:absolute; height:6px; background:#121211; box-shadow:0 2px 0 rgba(255,255,255,.04); }
-#strip .fix { width:26px; height:34px; margin-left:-13px; top:calc(5.5vh - 2px); background:linear-gradient(#232220,#0f0f0e); border-radius:3px 3px 8px 8px; box-shadow:0 10px 18px rgba(255,240,215,.18); }
-#strip .cone { clip-path:polygon(44% 0, 56% 0, 100% 100%, 0 100%); background:linear-gradient(rgba(255,244,222,.16), rgba(255,244,222,.03) 70%, transparent); }
-#strip .pool { background:radial-gradient(ellipse 34% 40% at 50% 44%, rgba(170,164,152,.62), rgba(170,164,152,.26) 46%, rgba(170,164,152,.06) 72%, rgba(170,164,152,0) 80%); }   /* 섞기 효과(soft-light)는 관 전체를 매번 다시 그리게 해서, 섞은 뒤의 색을 바로 칠한다 */
-#strip .pool::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 26% 30% at 50% 44%, rgba(255,248,232,.34), rgba(255,248,232,0) 75%); }
-#strip .glow { height:16vh; background:radial-gradient(ellipse 50% 40% at 50% 10%, rgba(255,240,215,.16), transparent 75%); }
+/* 개요관 천장의 등을 같은 치수와 각도로 렌더링한 그림. 벽을 보고 있어 관람객에게는 뒷면만 보인다 */
+#strip .fix { width:2.7vh; height:8.1vh; margin-left:-1.35vh; top:5.6vh; background:url(media/rooms/can.webp) center/100% 100%; }
+#strip .bay { background-size:100% 100%; }
+/* 깊이: 벽은 z=0에 그대로 있고 천장, 바닥, 등은 관람객 쪽으로 나와 있다. 걸으면 앞에 있는 것이 더 빨리 지나간다 */
+#front { position:absolute; left:0; top:0; width:1px; height:100%; pointer-events:none; }
+#front .w3 { position:absolute; left:0; top:0; width:0; height:100%; transform-style:preserve-3d; }
+#front .pl { position:absolute; transform-origin:0 0; will-change:transform; } #front .pl i { position:absolute; display:block; }
+#front .pl .bay { top:0; height:100%; }
+/* 등은 수직으로 매단다. 기울어진 등을 그림 한 장으로 쓰면 걸을 때 관람객을 따라 몸을 돌리는 것처럼 보인다. 수직 원기둥은 좌우 어디서 봐도 모양이 같다 */
+#front .can { background:url(media/rooms/can-v.webp) center/100% 100%; }
+#front .rl { left:0; width:100%; background:linear-gradient(#2a2825,#0d0c0b 45%); }
+#front .glare { background:radial-gradient(ellipse 50% 100% at 50% 0, rgba(255,232,190,.36), rgba(255,228,182,.14) 40%, rgba(255,226,178,0) 72%); }
+body.arrive #front .glare { opacity:0; } body.arrive.lit #front .glare { opacity:1; transition:opacity .9s; }
+/* 안내: 어두운 벽에서 바로 눈에 띄게 밝은 바탕에 검은 글씨로 쓴다. 등과 액자 사이에 두어 작품과 명판을 가리지 않는다 */
+.depth .work .cue, body.onframe .depth .work.here .cue { background:#fff6df; color:#14120f; }
+.depth .work .cue { top:-56px; left:50%; transform:translate(-50%,4px); box-sizing:border-box; height:50px; padding:0 24px 0 11px; font-size:20px; font-weight:800; letter-spacing:-.03em; outline:0; }
+.depth .work .cue i { width:30px; height:30px; background:conic-gradient(#14120f calc(var(--p,0) * 1turn), rgba(20,18,15,.24) 0); }
+body.walking .depth .work.here .cue { opacity:1; }
+/* 작품이 받는 조명: 벽과 같은 계산으로 만든 그늘을 액자와 명판에 덮는다. 가까이 보면 눈이 적응하듯 옅어진다 */
+.work .lit { position:absolute; inset:0; pointer-events:none; background-repeat:no-repeat; transition:opacity .6s; } body.focus .work .lit { opacity:.4; }
+.work .tag .lit { opacity:.72; } .depth .work .tag { box-shadow:inset 0 1px 0 rgba(255,253,246,.5), 0 3px 3px rgba(0,0,0,.35), 0 12px 14px -6px rgba(0,0,0,.5); } .depth .work .tag .tk { color:#2b2822; }
+@media (max-height:800px) { .depth .work .tag { margin-top:8px; } }
+@media (max-height:680px) { .depth .work .tag { min-height:0; padding:9px 18px 10px; } .depth .work .tag .tk { margin:0; } .depth .work .tag .info { gap:1px 20px; margin-top:7px; padding-top:7px; } }
+body.onframe .depth .work.here .frame:not(.wallt) { box-shadow:var(--fsh), 0 0 0 1px rgba(255,248,230,.35); } .depth .work.here .cue { transform:translate(-50%,0); }
+#strip .refl { background:linear-gradient(transparent, rgba(244,241,234,.08) 9px, rgba(244,241,234,.02)); -webkit-mask:linear-gradient(90deg, transparent, #000 10px calc(100% - 10px), transparent); mask:linear-gradient(90deg, transparent, #000 10px calc(100% - 10px), transparent); }
 #strip .dim { opacity:.6; }
 .work { position:absolute; transition:opacity .35s; z-index:1; }
-.work .frame { position:relative; background:linear-gradient(135deg,#2a2723,#14120f 60%,#221f1b); padding:9px; box-shadow:0 26px 40px -12px rgba(0,0,0,.6), 0 2px 0 rgba(255,255,255,.06) inset; }
-.work .mat { background:#f1eee6; padding:6.5%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08), inset 0 3px 6px rgba(0,0,0,.18); }
+.work .frame { position:relative; padding:12px; background:linear-gradient(rgba(255,240,214,.16), rgba(20,15,10,.1) 14px, rgba(0,0,0,.34)), url(media/rooms/oak.webp) 0 0/420px, #4a3a2b; background-blend-mode:normal, multiply; box-shadow:var(--fsh), inset 0 1px 0 rgba(255,240,214,.42), inset 1px 0 0 rgba(255,240,214,.1), inset -1px 0 0 rgba(0,0,0,.4), inset 0 -1px 0 rgba(0,0,0,.6); }
+.work { --fsh:0 3px 3px rgba(0,0,0,.4), 0 14px 14px -4px rgba(0,0,0,.42), 0 38px 34px -14px rgba(0,0,0,.5); }
+.work .mat { background:linear-gradient(#f6f2e8, #e9e4d8); padding:6.5%; box-shadow:0 0 0 1.5px #15110d, inset 0 9px 10px -4px rgba(0,0,0,.4), inset 3px 0 5px -2px rgba(0,0,0,.18), inset -3px 0 5px -2px rgba(0,0,0,.18); }
 .work video { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; box-shadow:0 0 0 1px rgba(0,0,0,.25); background:#000; }
 .work .tag .core { margin:8px 0 0; font-size:14px; line-height:1.5; color:#2e2c28; white-space:normal; max-width:30em; }
 .work img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
@@ -139,7 +158,6 @@ body.arrive.lit #strip .work { filter:none; transition:filter .9s var(--d,0s), o
 /* 그림이 없는 작품: 벽에 바로 쓴 글귀. 너비와 위아래 선은 옆 액자와 맞추고, 글씨 뒤의 벽만 조명으로 밝힌다 (원성민 결정) */
 .work .frame.wallt { box-sizing:border-box; position:relative; isolation:isolate; overflow:visible; background:none; box-shadow:none; padding:0; display:flex; flex-direction:column; justify-content:center; color:#0b0a09; }
 .wallt { --q:min(1vw,1.78vh); }
-.wallt::before { content:''; position:absolute; z-index:-1; inset:-16% -24%; background:radial-gradient(closest-side, rgba(236,231,218,.46), rgba(236,231,218,.38) 45%, rgba(236,231,218,.16) 75%, transparent); pointer-events:none; }
 .wallt .wk { display:flex; gap:12px; font-size:14px; font-weight:700; color:#1c1a17; } .wallt .wk i { font-style:normal; }
 .wallt > b { font-size:clamp(26px,max(calc(var(--q)*3.1),min(34px,2.3vh*2.00)),60px); letter-spacing:-.05em; line-height:1.15; margin:4px 0 clamp(10px,max(calc(var(--q)*1.7),min(18px,2.3vh*1.06)),32px); }
 .wallt .wx { font-size:clamp(14px,max(calc(var(--q)*1.28),min(17px,2.3vh*1.00)),24px); font-weight:500; line-height:1.7; color:#0b0a09; margin:0; word-break:keep-all; }
@@ -163,15 +181,22 @@ body.arrive.lit #strip .work { filter:none; transition:filter .9s var(--d,0s), o
 .wide .wcols { display:grid; grid-template-columns:1fr 1.2fr 1.1fr; gap:clamp(24px,calc(var(--q)*3),56px); margin:clamp(14px,calc(var(--q)*2.1),40px) 0; }
 .wide .wcols b { display:block; font-size:clamp(14px,calc(var(--q)*1.28),25px); font-weight:800; letter-spacing:-.04em; line-height:1.35; margin-bottom:6px; word-break:keep-all; }
 .wide .wcols p, .wide .wend { font-size:clamp(12.5px,calc(var(--q)*1.12),22px); font-weight:500; line-height:1.65; margin:0; word-break:keep-all; text-wrap:pretty; }
-.wide .wend { font-weight:700; font-size:clamp(12.5px,calc(var(--q)*1.08),21px); text-wrap:balance; } .wide .wallt::before { inset:-14% -10%; }
+.wide .wend { font-weight:700; font-size:clamp(12.5px,calc(var(--q)*1.08),21px); text-wrap:balance; }
 .wtools { list-style:none; margin:0; padding:0; display:grid; grid-auto-rows:1fr; grid-template-columns:1fr 1fr; gap:clamp(12px,max(calc(var(--q)*2),min(20px,2.3vh*1.18)),38px) clamp(10px,max(calc(var(--q)*1.8),min(18px,2.3vh*1.06)),34px); } .wtools li { display:flex; gap:14px; align-items:flex-start; } .work .wtools img { border:0; outline:0; box-shadow:none; background:none; width:clamp(30px,max(calc(var(--q)*2.5),min(30px,2.3vh*1.76)),46px); aspect-ratio:1; object-fit:contain; flex:none; }
 .wtools b { display:block; font-size:clamp(10px,max(calc(var(--q)*1.35),min(18px,2.3vh*1.06)),26px); font-weight:800; letter-spacing:-.04em; line-height:1.25; } .wtools span { display:block; font-size:clamp(12.5px,max(calc(var(--q)*1.05),min(14.5px,2.3vh*0.85)),20px); font-weight:500; line-height:1.5; margin-top:2px; word-break:keep-all; }
 body.onframe .work.here .frame.wallt { box-shadow:none; outline:1px solid rgba(15,14,13,.3); outline-offset:12px; }
 .work .type { aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:flex-end; padding:7%; background:#e6e2d8; color:#1e1d1b; }
 .work .type b { font-size:clamp(20px,2vw,36px); letter-spacing:-.035em; line-height:1.25; }
 .work .type span { font-size:13px; color:#6f6b63; margin-bottom:8px; }
+/* 개요관: 액자를 걸지 않고 문이 일렬로 뚫린 방들을 안쪽으로 걸어 들어간다. 소실점은 문 가운데에 둔다 */
+#deep { position:absolute; inset:0; display:none; overflow:hidden; background:#0d0c0b; } #deep.on { display:block; }
+#deep canvas { position:absolute; inset:0; width:100%; height:100%; display:block; } #deep .hit { position:absolute; left:0; top:0; padding:0; border:0; background:none; cursor:pointer; display:none; } #deep .hit:focus-visible { outline:2px solid #fff3d6; outline-offset:4px; }
+#deep::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(rgba(8,8,9,.72), transparent 88px, transparent calc(100% - 150px), rgba(8,8,9,.6)); } #deep.plain::after { display:none; }
+#deep .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+/* 3D를 쓸 수 없는 브라우저: 같은 글을 방마다 한 장씩 보여 준다 */
+#deep.plain { background:#191816; } #deep.plain .sr { inset:14% 14% 16%; width:auto; height:auto; clip-path:none; overflow:auto; color:#efe9dc; font-size:18px; line-height:1.7; word-break:keep-all; } #deep.plain section { display:none; } #deep.plain section.here { display:block; } #deep.plain h3 { font-size:32px; margin:0 0 16px; }
 /* 작품 캡션: 벽에 붙은 작은 명판 */
-.work .tag { position:relative; box-sizing:border-box; margin:18px 0 0; width:100%; min-height:104px; padding:14px 20px 15px; background:#f4f1ea; color:#0f0e0d; box-shadow:0 6px 12px -6px rgba(0,0,0,.45); transition:opacity .3s; }
+.work .tag { position:relative; box-sizing:border-box; margin:18px 0 0; width:100%; min-height:104px; padding:14px 20px 15px; background:linear-gradient(#f6f3ec, #ebe6da); color:#0f0e0d; box-shadow:inset 0 1px 0 #fffdf6, 0 1px 0 #b9b2a3, 0 3px 3px rgba(0,0,0,.35), 0 12px 14px -6px rgba(0,0,0,.5); transition:opacity .3s; }
 .work .tag .tk { display:flex; justify-content:space-between; gap:12px; font-size:13px; font-weight:600; color:#57534a; margin:0 0 3px; }
 .work .tag b { display:block; font-size:20px; font-weight:800; letter-spacing:-.035em; line-height:1.3; }
 .work .tag .core { margin:5px 0 0; font-size:15.5px; line-height:1.5; color:#1c1b19; word-break:keep-all; }
@@ -183,7 +208,7 @@ body.onframe .work.here .frame.wallt { box-shadow:none; outline:1px solid rgba(1
 @keyframes cueCall { 0% { box-shadow:0 8px 24px rgba(0,0,0,.35), 0 0 0 0 rgba(241,238,230,.45); } 100% { box-shadow:0 8px 24px rgba(0,0,0,.35), 0 0 0 16px rgba(241,238,230,0); } }
 body.walking .work.here .cue { opacity:.8; } body.focus .work .cue { opacity:0 !important; }
 .work.here .frame { cursor:zoom-in; } .work .frame { transition:box-shadow .4s; }
-body.onframe .work.here .frame { box-shadow:0 26px 40px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,248,230,.35), 0 0 60px rgba(255,240,205,.18); }
+body.onframe .work.here .frame { box-shadow:var(--fsh), 0 0 0 1px rgba(255,248,230,.35), 0 0 60px rgba(255,240,205,.18); }
 body.focus .work .tag { opacity:0; } body.focus .work:not(.on) { opacity:0; }
 .edge { position:fixed; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:.5; transition:opacity .15s; }
 .edge.l, .edge.r { top:0; bottom:0; width:15vw; }
@@ -442,7 +467,7 @@ body.armed:not(.inroom) #guide { opacity:1; visibility:visible; }
 <div id="beacon"><i></i><span id="bname"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="barrow"><path d="M5 12h13M12 6l6 6-6 6"/></svg></div>
 
 <div id="curtain" aria-hidden="true"><p class="cn"></p><p class="cs"></p></div>
-<section id="room"><div id="strip"></div></section>
+<section id="room"><div id="strip"></div><div id="deep"></div></section>
 <div class="read" id="read"></div>
 <div class="edge l" id="el"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="eltxt">이전 작품</span></p></div>
 <div class="edge r" id="er"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span id="ertxt">다음 작품</span></p></div>
@@ -718,17 +743,24 @@ function put(cls, x, y, html, st = {}){ const d = document.createElement('div');
 function gap(x, y, w, h){ let d = 1e12; for (const p of PTS) { const dx = Math.max(x - p[0], 0, p[0] - x - w), dy = Math.max(y - p[1], 0, p[1] - y - h), q = dx*dx + dy*dy; if (q < d) d = q; } return Math.sqrt(d); }
 const CLEAR = 70;
 const along = (u, off) => { const p = at(u); return [p.x - p.ty * off, p.y + p.tx * off, Math.atan2(p.ty, p.tx) * 180 / Math.PI]; };
-put('intro', 480, 850, `<p class="k">게임 기획</p><p class="name">원성민</p><p class="slog">유저의 한 발 앞을<br>설계하는 게임 기획자</p><p class="hi" id="heroIntro"></p><a class="mail" href="mailto:dnjstjdals0915@gmail.com">dnjstjdals0915@gmail.com</a>`);
+put('intro', 480, 925, `<p class="k">게임 기획</p><p class="name">원성민</p><p class="slog">유저의 한 발 앞을<br>설계하는 게임 기획자</p><p class="hi" id="heroIntro"></p><a class="mail" href="mailto:dnjstjdals0915@gmail.com">dnjstjdals0915@gmail.com</a>`);
 const MEET = [], meet = (node, u) => { MEET.push({ node, u }); return node; };
 const emph = s => (s || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-// 개요관: 일하는 방식, 기획 철학, 사용 도구를 첫 관에 모은다. 글은 site.json 문장 그대로 (원성민 결정)
+// 개요관의 그림: 길에서 쓰는 발자국과 등불을 그대로 가져와 코드로 그린다
+// 점들을 부드럽게 이은 길을 따라 왼발과 오른발을 번갈아 찍는다
+function footsAlong(d, gapPx, sc, end = 0){ const p = el('path', { d }), L = p.getTotalLength() - end; let out = '';
+  for (let q = gapPx * .5, i = 0; q < L; q += gapPx, i++) { const a = p.getPointAtLength(q), b = p.getPointAtLength(q + 1), t = Math.atan2(b.y - a.y, b.x - a.x), side = i % 2 ? 1 : -1;
+    out += `<g class="af" style="--i:${i}" transform="translate(${(a.x - Math.sin(t) * 13 * side).toFixed(1)} ${(a.y + Math.cos(t) * 13 * side).toFixed(1)}) rotate(${(t * 180 / Math.PI).toFixed(1)}) scale(${sc} ${sc * side})"><path d="${SOLE}"/><path d="${HEEL}"/></g>`; }
+  return out; }
+// 이 미술관을 만든 이유: 실제 길 좌표로 그린 평면도
 async function buildAbout(){
   const site = await fetch(DATA + 'site.json').then(r => r.json()), P = site.principles, sk = site.skills;
-  $('heroIntro').innerHTML = emph(site.hero.intro);
+  $('heroIntro').innerHTML = site.gallery.intro.map(emph).join('<br>');
   hallOf('about').works.push(
-    { flat:true, title:P.methodTitle, pr:P.method.map(m => ({ n:m.title, d:emph(m.text) })) },
-    { flat:true, title:P.title, t:emph(P.reason).replace(/ (?=어느 쪽이든)/, '</p><p class="wx">') },
-    { flat:true, title:site.gallery.title, t:site.gallery.reason.map(emph).join('</p><p class="wx">') },
+    { flat:true, title:site.gallery.fun.title, wall:site.gallery.fun.wall, sub:site.gallery.fun.sub, lamp:site.gallery.fun.lamp },
+    { flat:true, title:P.title, ps:emph(P.reason).split(/ (?=어느 쪽이든)/) },
+    { flat:true, title:P.methodTitle, steps:P.method },
+    { flat:true, title:site.gallery.title, ps:site.gallery.reason.map(emph) },
     { flat:true, title:sk.title, html:`<ul class="wtools">${sk.items.map(t => `<li><img src="${(t.icon || '').replace('/portfolio/images/', IMG)}" alt=""><div><b>${t.name}</b><span>${t.use || ''}</span></div></li>`).join('')}</ul>` });
 }
 HALLS.forEach(h => h.pav = put('pav', h.c[0] - 320, h.c[1] - 70, `<h2>${h.name}</h2><p>${h.sub}</p>`));   // 관 이름은 원 한가운데 (원성민 결정)
@@ -888,11 +920,11 @@ async function openDoor(h){ const cur = $('curtain'), R = Math.hypot(vw(), vh())
   document.body.classList.add('arrive'); enterRoom(HALLS.indexOf(h));
   await new Promise(r => setTimeout(r, 1000));
   // 3) 들어서기: 이름이 걷히며 관이 한 걸음 다가오고 가운데부터 조명이 켜진다 (기존과 같음)
-  const c = vw() / 2; strip.querySelectorAll('.cone, .work').forEach(e => { const q = e.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - c) / vw(); e.style.setProperty('--d', (d * .9).toFixed(2) + 's'); });
+  const c = vw() / 2; strip.querySelectorAll('.work').forEach(e => { const q = e.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - c) / vw(); e.style.setProperty('--d', (d * .9).toFixed(2) + 's'); });
   requestAnimationFrame(() => { cur.classList.add('out'); document.body.classList.add('lit'); });
   setTimeout(() => { cur.classList.remove('show', 'on', 'out'); }, 520);
-  setTimeout(() => { document.body.classList.remove('arrive', 'lit'); strip.querySelectorAll('.cone, .work').forEach(e => e.style.removeProperty('--d')); door = null; }, 2600); }
-function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; fresh = true; freshI = -1; still = topWait = outWait = 0; go = null; hold = false; mouse = null; armedR = null; ax = ay = null;
+  setTimeout(() => { document.body.classList.remove('arrive', 'lit'); strip.querySelectorAll('.work').forEach(e => e.style.removeProperty('--d')); door = null; }, 2600); }
+function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; fresh = true; freshI = -1; still = topWait = outWait = backWait = roomWait = 0; stayed = false; go = null; hold = false; mouse = null; armedR = null; ax = ay = null;
   document.body.classList.remove('focus'); build(); document.body.classList.add('inroom');
   if (pend && pend.h === hall && pend.i != null) camX = posOf(pend.i); pend = null; markToc(); }
 // 첫 액자에서 더 뒤로 가면 관 입구 앞의 길로 나간다
@@ -901,22 +933,131 @@ function leave(){ if (!hall) return; go = null; mpos = null; way = 0; vel = 0; o
   hall.done = true; entering = null; zm = 1; u = hall.outU + 4; maxU = Math.max(maxU, u); const p = at(u); cam = { x:p.x, y:p.y }; SEEN.push([hall.c[0], hall.c[1], 700]);
   strip.querySelectorAll('video').forEach(v => v.pause());   // 나온 뒤에도 보이지 않는 곳에서 계속 재생되던 것을 막는다
   document.body.classList.remove('inroom', 'focus'); focus = -1; hall = null; markToc(); }
+// ── 개요관: 문을 지나 안쪽 방으로 걸어 들어간다 ──
+// 벽 하나가 작품 하나다. camX를 그대로 깊이로 바꿔 쓰므로 휠, 키보드, 양쪽 가장자리 조작은 다른 관과 같다
+const deep = $('deep'); let DP = null, lampLit = -1, lampT = 0, lampH = 0, rooms = null, roomsP = null;
+const loadRooms = () => roomsP || (roomsP = import('./rooms.js').then(m => m.createRooms(deep, { works:hallOf('about').works, feet:footsAlong, imgBase:IMG, reduced:RM })).then(r => {
+  rooms = r; r.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); rooms = null; deep.classList.add('plain'); }); }).catch(e => { console.error(e); deep.classList.add('plain'); }));
+function buildDeep(){ DP = {}; deep.classList.add('on'); loadRooms();
+  if (!deep.querySelector('.sr')) deep.insertAdjacentHTML('beforeend', [0,1,2].map(k => `<button class="hit" data-l="${k}" tabindex="-1" aria-label="${k + 1}번 등불"></button>`).join('') + '<button class="hit" data-door tabindex="-1" aria-label="다음 방으로"></button><div class="sr">'
+    + hall.works.map(w => `<section><h3>${w.title}</h3>${w.wall ? `<p>${w.wall}</p><p>${w.sub}</p><p>${w.lamp.join(' ')}</p>` : ''}${(w.ps || []).map(x => `<p>${x}</p>`).join('')}${(w.steps || []).map(m => `<p><b>${m.title}</b> ${emph(m.text)}</p>`).join('')}${w.html || ''}</section>`).join('') + '</div>'); }
+function deepFrame(dt){ const q = camX / slot(), ni = nearI(camX);
+  // 아무것도 하지 않아도 곧 저절로 켜져 글이 다 보인다. 등불에 마우스를 올리면 하나뿐인 불꽃이 그 등으로 옮겨 간다
+  if (lampLit < 0) { lampT = Math.abs(q) < .1 && rooms && (!door || document.body.classList.contains('lit')) ? lampT + dt : lampT; if (q > .12 || lampT > .8) lampLit = 1; }   // 입장 연출이 끝나기를 기다리지 않고 관 이름이 걷히면 바로 켜진다
+  else if (rooms && mouse && !go && Math.abs(q) < .1) { const at = [0, 1, 2].findIndex(k => { const r = rooms.lamp(k); return r && mouse[0] >= r[0] && mouse[0] <= r[0] + r[2] && mouse[1] >= r[1] && mouse[1] <= r[1] + r[3]; });
+    lampH = at >= 0 && at !== lampLit ? lampH + dt : 0; if (lampH > .12) { lampLit = at; lampH = 0; rooms.invite = false; } }
+  if (!rooms) { deep.querySelectorAll('section').forEach((e, i) => e.classList.toggle('here', i === ni)); return; }
+  rooms.lit = lampLit; rooms.frame(q, mouse, dt);
+  if (rooms.dead) { rooms.canvas.remove(); rooms = null; deep.classList.add('plain'); return; }   // 그래픽이 너무 느린 컴퓨터에서는 3D 대신 같은 글을 보여 준다
+  deep.querySelectorAll('.hit').forEach(b => { const l = b.dataset.l, r = l != null ? (Math.abs(q) < .2 ? rooms.lamp(+l) : null) : Math.abs(q - ni) < .3 ? rooms.door(ni) : null;
+    b.style.display = r ? 'block' : 'none'; if (r) { b.style.transform = `translate(${r[0]}px,${r[1]}px)`; b.style.width = r[2] + 'px'; b.style.height = r[3] + 'px'; } }); }
+deep.addEventListener('click', e => { const b = e.target.closest('.hit'); if (!b || !hall) return; b.blur();
+  if (b.dataset.l != null) { lampLit = +b.dataset.l; if (rooms) rooms.invite = false; }
+  else stepTo(1); });
+// 관의 벽과 바닥. 작품 한 칸씩 그려서 같은 모양의 칸은 그림을 함께 쓴다
+let bayRun = 0; const bayPic = new Map(), bayTex = Promise.all(['plaster', 'conc'].map(n => new Promise(r => { const m = new Image(); m.onload = () => r(m); m.onerror = () => r(null); m.src = `media/rooms/${n}.webp`; })));
+// 벽 앞의 공간. 숫자는 화면 높이에 대한 비율이고, 원근은 개요관과 같은 눈높이(1.8m)와 거리(6.3m)에서 계산했다
+const DEEP = new Set(['ramp', 'axis', 'ana']), YC = .105, YE = .588, EYE = 1.04, LZ = .085, PZ = .5;   // 벽 윗선, 눈높이, 벽까지의 거리, 등이 벽에서 나온 거리, 천장과 바닥 면의 깊이
+function buildFront(lamps, S, H, FL){
+  const f = $('front'), L = 2 * innerWidth, len = Math.ceil(lamps[lamps.length-1].x + 4 * innerWidth), m = EYE / (EYE - LZ), cw = H * .0225, ch = cw * 2.79, gy = YE * H + (FL - YE * H) / m;
+  const all = lamps.flatMap(l => l.a);
+  f.innerHTML = `<div class="w3"><div class="pl" id="ce3" style="left:${-L}px;width:${len}px;top:${Math.round(YC * H)}px;height:${Math.round(PZ * H)}px;background:#0f0e0d;transform:rotateX(90deg)"></div>
+    <div class="pl" id="fl3" style="left:${-L}px;width:${len}px;top:${FL}px;height:${Math.round(PZ * H)}px;background:#0d0c0b;transform:rotateX(90deg)"></div>
+    <div class="pl" style="left:${-L}px;width:${len}px;top:0;height:100%;transform:translateZ(${LZ * H}px)"><i class="rl" style="top:${YC * H}px;height:${H * .007}px"></i>${all.map(x => `<i class="can" style="left:${L + x - cw / 2}px;top:${YC * H + H * .003}px;width:${cw}px;height:${ch}px"></i>`).join('')}</div></div><div class="w3"><div class="pl" style="left:${-L}px;width:${len}px;top:0;height:100%;transform:translateZ(${LZ * H}px)">${all.map(x => `<i class="glare" style="left:${L + x - H * .075}px;top:${gy}px;width:${H * .15}px;height:${H * .16}px"></i>`).join('')}</div></div>`;   // 반사는 바닥 아래에 비친 상이라 바닥 면에 가리지 않게 따로 얹는다
+  moveFront(); }
+// 관람객의 눈은 벽의 (camX, 눈높이) 앞에 있다. 작품에 다가가면(k) 벽까지의 거리가 줄어, 앞에 있는 천장과 등과 바닥이 벽보다 더 크게 벌어진다
+function moveFront(){ const f = $('front'); if (!f) return; const H = innerHeight; f.style.perspective = EYE * H / k + 'px'; f.style.perspectiveOrigin = `${camX}px ${YE * H}px`; }
+// 액자 윗선. 천장이 있는 관은 등과 액자 사이에 안내가 들어갈 만큼 내린다
+const topY = () => DEEP.has(hall.id) ? Math.max(innerHeight * .18, innerHeight * .137 + 60) : innerHeight * .18;
+function lightWorks(W, H, FL, tp){ tp -= 60; FL += 160; const n = 6, w = Math.ceil(W / n), h = Math.ceil((FL - tp) / n), c = document.createElement('canvas'), g = c.getContext('2d'), d = g.createImageData(c.width = w, c.height = h), LY = .1, D = .5, ty = .445, q = Math.hypot(ty - LY, D), sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) { const X = ((x + .5) * n - W / 2) / H, Y = (tp + (y + .5) * n) / H - LY, r2 = X * X + Y * Y + D * D, r = Math.sqrt(r2), cs = (Y * (ty - LY) + D * D) / q / r, E = 1 - Math.exp(-1.1 * (.62 * sm(.765, .985, cs) + .07 * sm(.55, .95, cs)) * (D / r) / r2);
+    d.data[o] = 26; d.data[o+1] = 17; d.data[o+2] = 8; d.data[o+3] = 255 * (1 - Math.min(.95, .2 + .88 * E)); }
+  g.putImageData(d, 0, 0); const u = c.toDataURL();
+  strip.querySelectorAll('.work:not(.wall)').forEach(e => e.querySelectorAll('.frame, .tag').forEach(b => b.insertAdjacentHTML('beforeend', `<i class="lit" style="background-image:url(${u});background-size:${W}px ${FL - tp}px;background-position:0 ${tp - e.offsetTop - b.offsetTop}px"></i>`))); }
+// 벽 한 칸과 그 앞의 천장과 바닥을 그린다. 화면과 따로 도는 작업 공간(Worker)에서 그려서 느린 컴퓨터에서도 화면이 멈추지 않는다.
+// 이 함수는 글자째로 Worker에 보내므로 바깥의 값을 쓰지 말고 필요한 것은 모두 받아서 쓴다
+async function drawBay({ x0, w, near, S, H, FL, D3, T, BT, LY, P0, PZ, z }, plaster, conc, canvas, shot){
+    const CPU = { willReadFrequently:true };
+    // 빛은 부드러우니 여섯 화소마다 한 번만 계산해 늘린다. 걸레받이처럼 또렷한 것은 뒤에 제 크기로 그린다
+    const q = 6, lw = Math.ceil(w / q) + 1, wh = Math.ceil((FL - T) / q) + 1, fh = Math.ceil((BT - FL) / q) + 1, D = .5, E = new Float32Array(lw * wh);
+    // 등은 벽에서 D만큼 떨어져 천장에 달려 있고 작품 가운데를 비춘다. 글만 있는 벽은 아래 줄까지 읽히게 조금 더 아래를 비춘다. 빛의 폭을 좁혀 작품마다 둥근 빛 웅덩이가 생기고 사이는 어둡다
+    for (let y = 0; y < wh; y++) for (let x = 0; x < lw; x++) { const Y = (T + y * q) / H - LY; let v = 0;
+      for (const l of near) { const X = (x0 + x * q - l.x) / H, r2 = X * X + Y * Y + D * D, r = Math.sqrt(r2), cs = (Y * l.ay + D * l.az) / r, sm = (a, b) => { const k = Math.max(0, Math.min(1, (cs - a) / (b - a))); return k * k * (3 - 2 * k); }; v += l.p * (.62 * sm(l.in0, .985) + .07 * sm(.55, .95)) * (D / r) / r2; }
+      E[y * lw + x] = 1 - Math.exp(-v * 1.1); }
+    const sheet = (h, f) => { const c = canvas(), g = c.getContext('2d', CPU), d = g.createImageData(c.width = lw, c.height = h); for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < lw; x++, o += 4) { const [a, v] = f(x, y), t = v * 1.36 * 255, u = a * 1.36 * 255; d.data[o] = t + u * .98; d.data[o+1] = t * .94 + u * .97; d.data[o+2] = t * .82 + u; d.data[o+3] = 255; } g.putImageData(d, 0, 0); return c; };
+    const wall = sheet(wh, (x, y) => { const m = (1 - .45 * Math.exp(-y * q / H * 26)) * (1 - .3 * Math.exp(-Math.max(0, (FL - T - y * q) / H - .02) * 40)); return [(D3 ? .065 : .085) * m, E[y * lw + x] * m * (D3 ? .56 : .67)]; });
+    // 바닥: 광택이 고르지 않아 등의 빛이 세로로 길게 번져 비친다. 벽이 비치는 정도는 아주 옅게 둔다
+    const floor = sheet(fh, (x, y) => { const f = y * q / H; let v = .07 * E[Math.max(0, Math.round(wh - 1 - y * 1.5)) * lw + x]; for (const l of near) { const X = (x0 + x * q - l.x) / H, a = X / (.034 + .1 * f), b = X / (.17 + .3 * f); v += l.p * (.46 * Math.exp(-a * a) * (1 - Math.exp(-f * 60)) * Math.exp(-f * 5) + .2 * Math.exp(-b * b) * Math.exp(-f * 7)); } return [.05 * (1 - .5 * Math.min(1, f / .15)), v]; });
+    const o = canvas(); o.width = Math.round(w * z); o.height = Math.round((BT - T) * z); const p = o.getContext('2d', CPU); p.scale(z, z); p.imageSmoothingQuality = 'high'; // 늘릴 때 화소의 가운데가 제 위치에 오게 반 칸 당긴다
+    p.drawImage(wall, -q / 2, -q / 2, lw * q, wh * q); p.drawImage(floor, -q / 2, FL - T, lw * q, fh * q);
+    const bb = Math.round(H * .02); p.fillStyle = 'rgba(8,7,6,.76)'; p.fillRect(0, FL - T - bb, w, bb); p.fillStyle = 'rgba(255,244,222,.1)'; p.fillRect(0, FL - T - bb, w, 1); p.fillStyle = 'rgba(0,0,0,.55)'; p.fillRect(0, FL - T - 2, w, 3);
+    const fg = p.createLinearGradient(0, FL - T, 0, FL - T + bb); fg.addColorStop(0, 'rgba(0,0,0,.6)'); fg.addColorStop(1, 'rgba(0,0,0,0)'); p.fillStyle = fg; p.fillRect(0, FL - T, w, bb); p.globalCompositeOperation = 'multiply';
+    // 질감 조각의 폭과 놓는 위치를 화소에 딱 맞춘다. 어긋나면 조각이 만나는 곳마다 세로선이 생긴다
+    p.setTransform(1, 0, 0, 1, 0, 0); const tile = (m, y0, y1, tw, th) => { if (!m) return; tw = Math.round(tw * z); th = Math.round(th * z); const t = canvas(); t.width = tw; t.height = th; const h = t.getContext('2d', CPU); h.imageSmoothingQuality = 'high'; h.drawImage(m, 0, 0, tw, th); const ox = -(((Math.round(x0 * z) % tw) + tw) % tw), oy = Math.round(y0 * z); p.save(); p.translate(ox, oy); p.fillStyle = p.createPattern(t, 'repeat'); p.fillRect(-ox, 0, o.width, Math.round(y1 * z) - oy); p.restore(); };
+    tile(plaster, 0, FL - T, P0, P0); tile(conc, FL - T, BT - T, P0 * 2, S * .3);
+    let u = await shot(o, .94);
+    if (D3) { // 천장과 바닥 면. 위쪽 끝이 벽에 닿는 곳이고 아래로 갈수록 관람객 쪽이다. 칸의 경계마다 이음선을 넣어 원근이 읽히게 한다
+      const ph = Math.round(PZ * H), rows = Math.ceil(ph / q) + 1, at = h => Math.max(0, Math.min(wh - 1, Math.round((h * H - T) / q)));
+      const plane = (f, tex, th, line) => { const a = sheet(rows, f), c = canvas(); c.width = w; c.height = ph; const h = c.getContext('2d', CPU); h.imageSmoothingQuality = 'high'; h.drawImage(a, -q / 2, -q / 2, lw * q, rows * q); h.globalCompositeOperation = 'multiply';
+        if (tex) { const t = canvas(); t.width = P0 * 2; t.height = th; const k = t.getContext('2d', CPU); k.imageSmoothingQuality = 'high'; k.drawImage(tex, 0, 0, P0 * 2, th); const ox = -(((x0 % (P0 * 2)) + P0 * 2) % (P0 * 2)); h.translate(ox, 0); h.fillStyle = h.createPattern(t, 'repeat'); h.fillRect(-ox, 0, w, ph); h.setTransform(1, 0, 0, 1, 0, 0); }
+        h.globalCompositeOperation = 'source-over'; h.fillStyle = `rgba(0,0,0,${line})`; h.fillRect(0, 0, 2, ph); h.fillStyle = `rgba(255,240,215,${line * .1})`; h.fillRect(2, 0, 1, ph); return shot(c, .92); };
+      const floor = await plane((x, y) => { const f = y * q / H; let v = .34 * E[at(.72) * lw + x] * Math.exp(-f * 8); for (const l of near) { const X = (x0 + x * q - l.x) / H, a = X / .24, b = (f - .1) / .15; v += l.p * .13 * Math.exp(-a * a - b * b); } return [.075 * (1 - .6 * Math.exp(-f * 45)), v * (1 - .75 * Math.exp(-f * 60))]; }, conc, P0 * 2, .5);
+      const ceil = await plane((x, y) => { const f = y * q / H; return [.05 * (1 - .5 * Math.exp(-f * 50)), .2 * E[at(.24) * lw + x] * Math.exp(-f * 4.5) * (1 - .6 * Math.exp(-f * 50))]; }, plaster, P0 * 2, .6);
+      u = [u, floor, ceil]; } else u = [u];
+    return u; }
+const domCanvas = () => document.createElement('canvas'), domShot = (c, q) => new Promise(r => setTimeout(() => r(c.toDataURL('image/jpeg', q))));
+// Worker를 쓸 수 없는 브라우저에서는 전처럼 화면 쪽에서 그린다
+const bayWork = bayTex.then(async tx => { try {
+  if (!window.OffscreenCanvas || !tx[0] || !tx[1]) return null;
+  const w = new Worker(URL.createObjectURL(new Blob([`${drawBay}; let tx; const canvas = () => new OffscreenCanvas(1, 1), shot = (c, q) => c.convertToBlob({ type:'image/jpeg', quality:q });
+    onmessage = async e => { const { id, job, tex } = e.data; if (tex) { tx = tex; return; } try { postMessage({ id, out:await drawBay(job, tx[0], tx[1], canvas, shot) }); } catch (x) { postMessage({ id, err:String(x) }); } };`], { type:'text/javascript' })));
+  const wait = new Map(); let n = 0; const fail = m => { wait.forEach(p => p[1](m)); wait.clear(); };
+  w.onmessage = e => { const p = wait.get(e.data.id); wait.delete(e.data.id); if (p) e.data.err ? p[1](e.data.err) : p[0](e.data.out); }; w.onerror = () => fail('worker');
+  const tex = await Promise.all(tx.map(m => createImageBitmap(m))); w.postMessage({ tex }, tex);
+  return job => new Promise((ok, no) => { wait.set(++n, [ok, no]); w.postMessage({ id:n, job }); }); } catch { return null; } });
+async function paintBays(lamps, S, H, FL, D3){
+  const run = ++bayRun, box = $('bays'), [plaster, conc] = await bayTex, work = await bayWork; if (run !== bayRun) return;
+  const key0 = [Math.round(S), H, D3].join(); if (bayPic.key !== key0) { bayPic.forEach(u => u.forEach(x => URL.revokeObjectURL(x))); bayPic.clear(); bayPic.key = key0; }
+  const P0 = Math.round(S / 2 / 4) * 4, T = Math.round(H * (D3 ? YC : .06)), BT = D3 ? FL : Math.round(H * 1.02), LY = D3 ? .1 : .06, all = lamps.flatMap(l => l.a.map(x => { const ty = l.n === 1 ? (D3 ? .445 : .43) : .49, n = Math.hypot(ty - LY, .5); return { x, p:l.n === 1 ? 1 : D3 ? 1.75 : 1.2, in0:l.n === 1 ? .765 : D3 ? .56 : .66, ay:(ty - LY) / n, az:.5 / n }; }));
+  const xs = lamps.map(l => l.x), e = [xs[0] - S * 1.5, ...xs.map((x, i) => i ? (xs[i-1] + x) / 2 : x - S / 2), xs[xs.length-1] + S * (lamps[lamps.length-1].n > 1 ? .9 : .5), xs[xs.length-1] + S * 2.4].map(Math.round);
+  const paint = async (x0, w, near) => {
+    const id = [w, ((x0 % (P0 * 2)) + P0 * 2) % (P0 * 2), ...near.map(l => Math.round(l.x - x0) + ':' + l.p)].join(); if (bayPic.has(id)) return bayPic.get(id);
+    const job = { x0, w, near, S, H, FL, D3, T, BT, LY, P0, PZ, z:Math.min(1.5, devicePixelRatio || 1) }; let u = null;
+    if (work) try { u = (await work(job)).map(b => URL.createObjectURL(b)); } catch (e) { console.warn('벽 그리기를 화면 쪽에서 다시 합니다', e); }
+    if (!u) u = await drawBay(job, plaster, conc, domCanvas, domShot);
+    if (bayPic.key !== key0) { u.forEach(x => URL.revokeObjectURL(x)); return u; } bayPic.set(id, u); return u; };
+  const near = (a, b) => all.filter(l => l.x > a - S * 1.6 && l.x < b + S * 1.6), L = -2 * innerWidth, at = `top:${T}px;height:${BT - T}px`, planes = D3 ? [['fl3', 1], ['ce3', 2]] : [];
+  const far = await paint(0, P0 * 2, []); if (run !== bayRun || !box.isConnected) return;
+  box.innerHTML = `<i class="base" style="left:${L}px;width:${Math.ceil(xs[xs.length-1] + 4 * innerWidth)}px;${at};background:url(${far[0]}) ${-L}px 0/${P0 * 2}px 100% repeat-x"></i>`; planes.forEach(([n, k]) => { $(n).innerHTML = ''; $(n).style.background = `url(${far[k]}) 0 0/${P0 * 2}px 100% repeat-x`; });
+  // 서 있는 곳에서 가까운 칸부터 그리는 대로 보여 준다. 칸끼리 3화소 겹쳐 이음매가 벌어지지 않게 한다
+  const order = e.slice(0, -1).map((_, i) => i).sort((a, b) => Math.abs((e[a] + e[a+1]) / 2 - camX) - Math.abs((e[b] + e[b+1]) / 2 - camX));
+  for (const i of order) { const x = e[i], w = e[i+1] - x + 3, u = await paint(x, w, near(x, e[i+1])); if (run !== bayRun || !box.isConnected) return;
+    const add = (p, k, l, a) => p.insertAdjacentHTML('beforeend', `<i class="bay" style="left:${l}px;width:${w}px;${a}background-image:url(${u[k]})"></i>`); add(box, 0, x, at + ';'); planes.forEach(([n, k]) => add($(n), k, x - L, '')); }
+}
 function build(){
-  const S = slot(), W = fw(), tp = innerHeight * .18;
-  // 흰 벽, 천장 레일 조명, 액자마다 빛 웅덩이와 바닥에 비친 빛
-  const H = innerHeight, FL = H * .78;
-  const lamp = (x, w, cls = '') => `<i class="fix ${cls}" style="left:${x}px"></i><i class="cone ${cls}" style="left:${Math.round(x - w*.55)}px;width:${Math.round(w*1.1)}px;height:${Math.round(FL - H*.06)}px;top:${Math.round(H*.06)}px"></i>
-    <i class="pool ${cls}" style="left:${x - w}px;width:${w*2}px;top:${H*.04}px;height:${FL - H*.04}px"></i><i class="glow ${cls}" style="left:${x - w*.8}px;width:${w*1.6}px;top:${FL}px"></i>`;
+  $('rhint').style.left = hall.id === 'about' ? 'min(69.5%, calc(100% - 380px))' : '';   // 개요관에서는 등불을 가리지 않게 문 아래에 둔다
+  $('rhint').querySelector('p').innerHTML = hall.id === 'about' ? '마우스를 화면 오른쪽 끝에 두면 다음 방으로 걸어갑니다<span>문을 누르거나 휠을 내려도 됩니다</span>' : '마우스를 화면 오른쪽 끝에 두면 다음 작품으로 걸어갑니다<span>휠을 내려도 한 점씩 넘어갑니다</span>';
+  deep.classList.remove('on'); if (hall.id === 'about') { strip.innerHTML = ''; buildDeep(); return; } DP = null;
+  const S = slot(), W = fw(), tp = Math.round(topY());
+  // 개요관과 같은 석고 벽과 광택 콘크리트 바닥. 빛은 paintBays가 등의 위치에서 계산해 그린다
+  const H = innerHeight, FL = Math.round(H * .885), lamps = [], D3 = DEEP.has(hall.id); strip.classList.toggle('depth', D3);
+  const lamp = (x, w, n = 1) => { const a = Array.from({ length:n }, (_, k) => Math.round(x + (k - (n - 1) / 2) * w)); lamps.push({ x, a, n }); return D3 ? '' : a.map(q => `<i class="fix" style="left:${q}px"></i>`).join(''); };
   // 천장, 바닥, 레일의 길이는 액자 수에 맞춘다. 양 끝은 끝까지 걸어도 끊긴 곳이 보이지 않게 화면 두 개만큼 더 둔다
   const span = `left:${-2 * innerWidth}px;width:${Math.ceil(posOf(hall.works.length - 1) + 4 * innerWidth)}px`;
-  strip.innerHTML = `<i class="band ceil" style="${span};top:${-H}px;height:${H*1.06}px"></i><i class="band flr" style="${span};top:${FL}px;height:${H*2}px"></i><div class="rail" style="${span};top:${H*.055}px"></div>` +
+  const works = `<i class="band ceil" style="${span};top:${-H}px;height:${H + (D3 ? Math.round(H * YC) : H * .06)}px"></i><i class="band flr" style="${span};top:${FL}px;height:${H*2}px"></i>${D3 ? '' : `<div class="rail" style="${span};top:${H*.055}px"></div>`}<div id="bays"></div>${D3 ? '<div id="front"></div>' : ''}` +
     hall.works.map((w, i) => { const L = w.line || core(w.t), src = w.img, cue = '<div class="cue"><i></i><span>마우스를 올리거나 클릭해 자세히 보기</span></div>';
-      if (w.wide) { const X = posOf(i), Q = wideW(); return lamp(X, Q * .8) + `<div class="work wall flat wide" style="left:${X - Q/2}px;top:${tp}px;width:${Q}px"><div class="frame wallt"><p class="wk"><i>${i + 1}</i></p><b>${w.title}</b>${w.html}</div></div>`; }
-      if (!src) return lamp(i * S, W) + `<div class="work wall${w.flat ? ' flat' : ''}" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame wallt"><p class="wk"><i>${i + 1}</i>${w.cap || ''}</p><b>${w.title}</b>${w.t && !w.role && !(w.pr || []).some(p => p.d.length > 60) ? `<p class="wx">${w.t}</p>` : ''}${prinHTML(w.role || w.pr || [], 'prin')}${w.html || ''}</div>${w.flat ? '' : cue}</div>`;
+      if (w.wide) { const X = posOf(i), Q = wideW(); return lamp(X, Q * .34, 3) + `<div class="work wall flat wide" style="left:${X - Q/2}px;top:${tp}px;width:${Q}px"><div class="frame wallt"><p class="wk"><i>${i + 1}</i></p><b>${w.title}</b>${w.html}</div></div>`; }
+      if (!src) return lamp(i * S, W * .62, 2) + `<div class="work wall${w.flat ? ' flat' : ''}" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame wallt"><p class="wk"><i>${i + 1}</i>${w.cap || ''}</p><b>${w.title}</b>${w.t && !w.role && !(w.pr || []).some(p => p.d.length > 60) ? `<p class="wx">${w.t}</p>` : ''}${prinHTML(w.role || w.pr || [], 'prin')}${w.html || ''}</div>${w.flat ? '' : cue}</div>`;
       return lamp(i * S, W) + `<div class="work${w.flat ? ' flat' : ''}" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame"><div class="mat">${media(src)}</div></div>${cue}
       <div class="tag"><p class="tk"><span>${i + 1}${w.cap && !w.info ? ' ' + w.cap : ''}</span></p><b>${w.info ? w.h : w.title}</b>${L ? `<p class="core">${L}</p>` : ''}${w.info ? `<dl class="info">${w.info.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>` : ''}</div></div>`; }).join('');
+  strip.innerHTML = works;
   // 벽 글귀는 다른 작품의 명판 아래 선까지를 자기 높이로 쓴다
   const ref = strip.querySelector('.work:not(.wall):not(.flat)'); strip.querySelectorAll('.wallt').forEach(f => f.style.minHeight = (ref ? ref.offsetHeight : Math.min(W * 9/16 + 170, H * .57)) + 'px');
+  // 명판이 길어 벽 아래 띠에 닿는 작품은, 안내가 뜨지 않아 위가 비어 있을 때만 닿지 않을 만큼 올린다
+  if (D3) strip.querySelectorAll('.work.flat:not(.wall)').forEach(w => { const over = w.offsetTop + w.offsetHeight + 10 - H * .865; if (over > 0) w.style.top = Math.round(tp - Math.min(over, tp - H * .137 - 10)) + 'px';
+    const room = H * .865 - 10 - w.offsetTop; if (w.offsetHeight > room) { w.style.transformOrigin = '50% 0'; w.style.transform = `scale(${(room / w.offsetHeight).toFixed(3)})`; } });   // 낮은 화면에서는 올려도 모자라니 그 작품만 비율대로 줄인다
+  strip.querySelectorAll('.work .tag').forEach(t => { const w = t.parentNode, b = w.offsetTop + t.offsetTop + t.offsetHeight, g = FL - b; if (g < 0) return; const e = document.createElement('i'); e.className = 'refl'; e.style.cssText = `left:${w.offsetLeft}px;width:${W}px;top:${FL + g}px;height:${Math.min(t.offsetHeight, H * .2)}px`; strip.insertBefore(e, (D3 ? $('front') : $('bays')).nextSibling); });
+  if (D3) { buildFront(lamps, S, H, FL); lightWorks(W, H, FL, tp); } paintBays(lamps, S, H, FL, D3);
 }
 function showRead(i){ const w = hall.works[i];
   read.innerHTML = `<div class="rin"><div class="lbl"><span class="no">${i + 1}</span><div><p class="k">${w.k}</p><h2>${w.h}</h2></div></div>` + `${w.full && w.full.length < 3000 && !(w.pr && w.pr.length) ? `${w.line ? `<p class="lead">${w.line}</p>` : ''}${w.whole ? '<p class="more"><button class="link" id="openDoc">이 분석서 전체 읽기</button></p>' : ''}<div class="mdx">${readHtml(w)}</div>` : `<p class="t">${w.t}</p>${w.x || ''}`}` +
@@ -929,6 +1070,7 @@ function moreCue(){ [[read.querySelector('.rin'), read.querySelector('.down'), f
 document.addEventListener('scroll', moreCue, true); setInterval(moreCue, 300);
 // 한 점씩 넘긴다: 휠, 키보드, 확대 중의 양쪽 벽이 함께 쓴다
 // 위치만 바꾸지 않고 옆 작품까지 걸어간다. open이면 도착해서 바로 가까이 본다 (원성민 결정: 움직인 것이 보이게, 클릭은 최소로)
+let roomWait = 0, stayed = false;   // 개요관의 양쪽 끝: 머문 시간, 도착한 뒤에도 계속 끝에 있었는지
 let go = null, sideWait = 0, hold = false, holdT = 0;   // hold: 도착한 뒤 마우스가 아직 가장자리에 있으면 이어서 넘어가지 않는다
 function stepTo(d, open){ const S = slot(), last = hall.works.length - 1, at = go ? go.to : nearI(camX), to = at + (d > 0 ? 1 : -1);
   unfocus(); walked += S; fresh = true; freshI = -1; sideWait = 0;
@@ -941,16 +1083,23 @@ function inRoom(dt){
   let edgeL = 0, edgeR = 0, inTop = false, inBot = false;
   // 가까이 보는 중에는 액자와 설명판의 바깥 여백만 가장자리로 친다. 설명판이나 위쪽 버튼 위에서는 걷지 않는다
   const E = focus >= 0 ? W * .065 : EDGE;
-  if (mouse && !overRead) { const [mx, my] = mouse; if (mx < E) edgeL = 1 - mx / E; else if (mx > W - E) edgeR = 1 - (W - mx) / E; inTop = my < H * .11 && !edgeL && !edgeR && focus < 0; inBot = my > H * .93 && !edgeL && !edgeR && focus >= 0; }
+  // 개요관 첫 방에서는 나가기 구역이 왼쪽 등불에 닿지 않게 등불 바깥까지만 둔다
+  const lamp0 = DP && rooms && Math.abs(camX) < S * .2 ? rooms.lamp(0) : null, EL = lamp0 ? Math.max(W * .03, Math.min(E, lamp0[0] - W * .012)) : E;
+  if (mouse && !overRead) { const [mx, my] = mouse; if (mx < EL) edgeL = 1 - mx / EL; else if (mx > W - E) edgeR = 1 - (W - mx) / E; inTop = my < H * .11 && !edgeL && !edgeR && focus < 0; inBot = my > H * .93 && !edgeL && !edgeR && focus >= 0; }
   if (go) { edgeL = edgeR = 0; inTop = inBot = false; }   // 걸어가는 동안에는 가장자리를 보지 않는다
   if (hold) { if (!edgeL && !edgeR && !go) hold = false; else if (!go && focus < 0 && (holdT += dt) > 1.2) hold = false; else edgeL = edgeR = 0; }
   // 확대 중 양쪽 벽: 잠깐 머물러 원이 차면 옆 작품까지 걸어가 바로 가까이 본다
   const side = focus >= 0 ? (edgeR ? 1 : edgeL ? -1 : 0) : 0, sideP = side ? sideWait / .5 : 0; sideWait = side ? sideWait + dt : 0;
   if (sideWait >= .5) { hold = true; holdT = 0; stepTo(side, true); if (!hall) return; edgeL = edgeR = 0; }
-  let v = focus >= 0 ? 0 : edgeR - edgeL; v = Math.sign(v) * Math.pow(Math.abs(v), 1.3) * S * 1.6;
+  let v = focus >= 0 ? 0 : edgeR - edgeL; v = Math.sign(v) * Math.pow(Math.abs(v), 1.3) * S * (DP ? .7 : 1.6);
+  // 개요관은 끝에 두기만 하면 문을 누른 것과 같은 걸음으로 한 방을 간다. 끝에서 얼마나 깊이 들어갔는지는 속도에 영향을 주지 않는다
+  // 계속 두면 도착해서 잠깐 쉬고 다음 방으로 간다. 양 끝 방에서는 원이 다 차야 밖으로 나간다
+  const side3 = DP && !go ? (edgeR ? 1 : edgeL ? -1 : 0) : 0, endRoom = side3 && nearI(camX) === (side3 > 0 ? last : 0), exitT = DP ? (stayed ? 1.8 : side3 < 0 ? 1.2 : .8) : .6;
+  if (DP) { v = 0; if (!go) { roomWait = side3 && !endRoom ? roomWait + dt : 0; if (!side3 && !hold) stayed = false; }
+    if (roomWait >= (stayed ? 1.1 : .12)) { roomWait = 0; stayed = true; stepTo(side3); edgeL = edgeR = 0; } }
   camX = Math.max(-S * .6, Math.min(max + S * .6, camX + v * dt)); walked += Math.abs(v * dt);
   let came = -1;
-  if (go) { go.t = Math.min(1, go.t + dt / (RM ? .01 : .85)); const e = go.t < .5 ? 2 * go.t * go.t : 1 - Math.pow(2 - 2 * go.t, 2) / 2; camX = go.from + (posOf(go.to) - go.from) * e; if (go.t >= 1) { if (go.open) came = go.to; go = null; } }
+  if (go) { go.t = Math.min(1, go.t + dt / (RM ? .01 : DP ? 1.35 : .85)); const e = go.t < .5 ? 2 * go.t * go.t : 1 - Math.pow(2 - 2 * go.t, 2) / 2; camX = go.from + (posOf(go.to) - go.from) * e; if (go.t >= 1) { if (go.open) came = go.to; go = null; } }
   const ni = nearI(camX), target = posOf(ni); atI = ni;
   if (came >= 0 && !hall.works[came].flat) zoomTo(came);
   if (!v && !go) camX += (target - camX) * Math.min(1, dt * 5);
@@ -967,20 +1116,20 @@ function inRoom(dt){
     const v = w.querySelector('video'); if (v) { const near = focus >= 0 ? i === ni : Math.abs(i - ni) <= 1; if (near && v.paused) v.play().catch(() => {}); else if (!near && !v.paused) v.pause(); } });   // 움직이는 이미지: 보이는 액자만 바로 재생. 길의 노트와 함께 움직임 줄이기 설정과 상관없이 재생한다 (원성민 결정)
   strip.querySelectorAll('.work').forEach((w, i) => { const c = w.querySelector('.cue'); if (c) c.style.setProperty('--p', i === ni ? Math.min(1, still / .9) : 0); }); document.body.classList.toggle('walking', !!v);
   if (still >= .9) zoomTo(ni);
-  const atLast = camX > max + S * .4; $('ertxt').textContent = ni === last ? '관에서 나가기' : '다음 작품';
+  const atLast = DP ? endRoom && side3 > 0 : camX > max + S * .4; $('ertxt').textContent = ni === last ? '관에서 나가기' : DP ? '다음 방' : '다음 작품';
   outWait = atLast && edgeR > 0 ? outWait + dt : 0;
-  if (outWait >= .6) { leave(); return; }
-  $('eltxt').textContent = ni === 0 ? '입구로 나가기' : '이전 작품';
-  backWait = camX < -S * .4 && edgeL > 0 ? backWait + dt : 0;
-  if (backWait >= .6) { leaveBack(); return; }
+  if (outWait >= exitT) { leave(); return; }
+  $('eltxt').textContent = ni === 0 ? '입구로 나가기' : DP ? '이전 방' : '이전 작품';
+  backWait = (DP ? endRoom && side3 < 0 : camX < -S * .4) && edgeL > 0 ? backWait + dt : 0;
+  if (backWait >= exitT) { leaveBack(); return; }
   botWait = inBot ? botWait + dt : 0;
   if (botWait >= .3) { botWait = 0; unfocus(); }
   topWait = inTop ? topWait + dt : 0;
   if (topWait >= .8) { leave(); return; }
   const tk = focus >= 0 ? Math.min(1.4, W * .48 / fw()) : 1; k += (tk - k) * Math.min(1, dt * 6);
-  const fy = H * .18 + fw() * 9/16 / 2, tx = focus >= 0 ? W * .31 : W / 2, ty = focus >= 0 ? H * .5 : fy;
+  const fy = topY() + fw() * 9/16 / 2, tx = focus >= 0 ? W * .31 : W / 2, ty = focus >= 0 ? H * .5 : fy;
   ax = ax == null ? tx : ax + (tx - ax) * Math.min(1, dt * 6); ay = ay == null ? ty : ay + (ty - ay) * Math.min(1, dt * 6);
-  strip.style.transform = `translate(${ax - camX * k}px, ${ay - fy * k}px) scale(${k})`;
+  strip.style.transform = `translate(${ax - camX * k}px, ${ay - fy * k}px) scale(${k})`; moveFront(); if (DP) deepFrame(dt);
   $('el').style.opacity = .5 + edgeL * .5; $('er').style.opacity = .5 + edgeR * .5;
   $('et').style.opacity = inTop ? 1 : .75; $('et').style.setProperty('--p', Math.min(1, topWait / .8)); $('eb').style.opacity = inBot ? 1 : .85; $('eb').style.setProperty('--p', Math.min(1, botWait / .3));
   const nearMid = !!mouse && (inTop || inBot) && Math.abs(mouse[0] - W / 2) < 220;   // 위아래 문구 바로 옆에서는 같은 말을 마우스 옆에 또 띄우지 않는다
@@ -988,8 +1137,8 @@ function inRoom(dt){
   const tip = $('tip'); let say = '', wait = null;
   $('el').style.setProperty('--p', side < 0 ? Math.min(1, sideP) : 0); $('er').style.setProperty('--p', side > 0 ? Math.min(1, sideP) : 0);   // 확대 중에는 벽의 화살표에 바로 원이 찬다
   if (mouse && !overRead && !side && !nearMid) {
-    if (edgeR) { say = ni === last ? '관에서 나가기' : '다음 작품'; if (ni === last) wait = outWait / .6; }
-    else if (edgeL) { say = ni === 0 ? '입구로 나가기' : '이전 작품'; if (ni === 0) wait = backWait / .6; }
+    if (edgeR) { say = ni === last ? '관에서 나가기' : DP ? '다음 방' : '다음 작품'; if (ni === last) wait = outWait / exitT; else if (stayed) wait = roomWait / 1.1; }
+    else if (edgeL) { say = ni === 0 ? '입구로 나가기' : DP ? '이전 방' : '이전 작품'; if (ni === 0) wait = backWait / exitT; else if (stayed) wait = roomWait / 1.1; }
     else if (inTop) { say = '관에서 나가기'; wait = topWait / .8; }
     else if (inBot) { say = '작품에서 물러서기'; wait = botWait / .3; }
     else if (focus >= 0 && onFrame && performance.now() - focusAt < 3000) say = '클릭하면 물러서기'; }   // 그림을 가리지 않게 확대 직후 3초만
@@ -1053,7 +1202,9 @@ addEventListener('wheel', e => {
   if (hall && focus >= 0) { const b = read.querySelector('.rin'), now = performance.now(); if (now - rdAt > 400 || rdBox !== b) rdTo = b.scrollTop; rdAt = now; rdBox = b;
     rdTo = Math.max(0, Math.min(b.scrollHeight - b.clientHeight, rdTo + d)); b.scrollTo({ top:rdTo, behavior:RM ? 'auto' : 'smooth' }); return; }
   if (hall) {
-    if (Math.abs(d) < 4 || performance.now() < wheelCool) return; wheelCool = performance.now() + 380;
+    if (Math.abs(d) < 4 || performance.now() < wheelCool) return; wheelCool = performance.now() + (DP ? 700 : 380);
+    // 첫 작품에서 휠을 올려도 밖으로 나가지 않는다. 나가기는 화면 왼쪽 끝과 위쪽, 버튼, Esc로만 한다
+    if (d < 0 && (go ? go.to : nearI(camX)) === 0) return;
     stepTo(d);
     return;
   }
@@ -1093,7 +1244,7 @@ function frame(t){
 // 첫 화면은 작품 글을 기다리지 않고 바로 보여 준다. 글을 다 받기 전에 관에 닿으면 입구에서 기다렸다가 들어간다
 let ready = false;
 [...HALLS.filter(h => h.md).map(h => h.md), ...ANA.map(a => 'analyses/' + a[1] + '.md')].forEach(p => loadRaw(p).catch(() => {}));   // 한 편씩 기다리지 않고 한꺼번에 받는다
-Promise.all([buildWorks(), buildAbout()]).catch(e => console.error(e)).finally(() => { buildToc(); ready = true; });
+Promise.all([buildWorks(), buildAbout()]).catch(e => console.error(e)).finally(() => { buildToc(); ready = true; setTimeout(loadRooms, 1200); });
 requestAnimationFrame(frame);
 </script>
 </body></html>
