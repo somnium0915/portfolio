@@ -218,7 +218,8 @@ body.walking .work.here .cue { opacity:.8; } body.focus .work .cue { opacity:0 !
 body.onframe .work.here .frame { box-shadow:var(--fsh), 0 0 0 1px rgba(255,248,230,.35), 0 0 60px rgba(255,240,205,.18); }
 body.focus .work .tag { opacity:0; } body.focus .work:not(.on) { opacity:0; }
 .edge { position:fixed; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:.5; transition:opacity .15s; }
-.edge.l, .edge.r { top:0; bottom:0; width:15vw; }
+.edge.l, .edge.r { top:0; bottom:0; width:12vw; }
+body.inabout .edge.l, body.inabout .edge.r { width:9vw; } body.inabout .edge.l p, body.inabout .edge.r p { white-space:nowrap; }   /* 개요관은 이동 구역이 좁아 화살표도 그 안에 둔다 */
 /* 이동 안내는 옆 액자의 글씨와 겹치지 않게 바닥 쪽에 둔다 */
 .edge.l, .edge.r { align-items:flex-end; padding-bottom:26px; box-sizing:border-box; }
 .edge.l { left:0; background:linear-gradient(90deg,rgba(0,0,0,.45),transparent); } .edge.r { right:0; background:linear-gradient(270deg,rgba(0,0,0,.45),transparent); }
@@ -1056,6 +1057,7 @@ async function paintBays(lamps, S, H, FL, D3){
 function build(){
   $('rhint').style.left = hall.id === 'about' ? 'min(69.5%, calc(100% - 380px))' : '';   // 개요관에서는 등불을 가리지 않게 문 아래에 둔다
   $('rhint').querySelector('p').innerHTML = hall.id === 'about' ? '마우스를 화면 오른쪽 끝에 두면 다음 방으로 걸어갑니다<span>문을 누르거나 휠을 내려도 됩니다</span>' : '마우스를 화면 오른쪽 끝에 두면 다음 작품으로 걸어갑니다<span>휠을 내려도 한 점씩 넘어갑니다</span>';
+  document.body.classList.toggle('inabout', hall.id === 'about');
   deep.classList.remove('on'); if (hall.id === 'about') { strip.innerHTML = ''; buildDeep(); return; } DP = null;
   const S = slot(), W = fw(), tp = Math.round(topY());
   // 개요관과 같은 석고 벽과 광택 콘크리트 바닥. 빛은 paintBays가 등의 위치에서 계산해 그린다
@@ -1080,7 +1082,7 @@ function build(){
 }
 function showRead(i){ const w = hall.works[i];
   read.innerHTML = `<div class="rin"><div class="lbl"><span class="no">${i + 1}</span><div><p class="k">${w.k}</p><h2>${w.h}</h2></div></div>` + `${w.full && w.full.length < 3000 && !(w.pr && w.pr.length) ? `${w.line ? `<p class="lead">${w.line}</p>` : ''}${w.whole ? '<p class="more"><button class="link" id="openDoc">이 분석서 전체 읽기</button></p>' : ''}<div class="mdx">${readHtml(w)}</div>` : `<p class="t">${w.t}</p>${w.x || ''}`}` +
-    (w.md && !w.whole && (DOCS.includes(w.title) || w.full.length >= 3000) ? `<p class="more"><button class="link" id="openDoc">${DOCS.includes(w.title) ? 'UI 기획서 전체 읽기' : w.title + ' 전체 읽기'}</button></p>` : '') + `<p class="nextw">휠을 한 번 더 내리면 ${i === hall.works.length - 1 ? '관에서 나갑니다' : '다음 작품으로 걸어갑니다'}</p></div><p class="down"><span>아래로 내려서 더 읽기<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5v11M2.5 8L7 12.5 11.5 8"/></svg></span></p>`;
+    (w.md && !w.whole && (DOCS.includes(w.title) || w.full.length >= 3000) ? `<p class="more"><button class="link" id="openDoc">${DOCS.includes(w.title) ? 'UI 기획서 전체 읽기' : w.title + ' 전체 읽기'}</button></p>` : '') + `${i === hall.works.length - 1 ? '<p class="nextw">휠을 한 번 더 내리면 관에서 나갑니다</p>' : ''}</div><p class="down"><span>아래로 내려서 더 읽기<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5v11M2.5 8L7 12.5 11.5 8"/></svg></span></p>`;
   if ($('openDoc')) $('openDoc').onclick = () => openDoc(w);
 }
 // 더 읽을 글이 있는지: 내릴 때마다, 그리고 그림이 늦게 떠서 길이가 바뀔 때를 위해 0.3초마다 본다
@@ -1098,7 +1100,7 @@ let focusAt = 0;
 function zoomTo(i){ go = null; focus = i; focusAt = performance.now(); still = 0; showRead(i); document.body.classList.add('focus'); seenFocus = true; }
 function unfocus(){ focus = -1; document.body.classList.remove('focus'); }
 function inRoom(dt){
-  const S = slot(), last = hall.works.length - 1, max = posOf(last), W = vw(), H = vh(), EDGE = W * .15;
+  const S = slot(), last = hall.works.length - 1, max = posOf(last), W = vw(), H = vh(), EDGE = W * (DP ? .09 : .12);   // 글을 읽는 마우스가 걸리지 않게 벽의 글이 시작되는 곳(개요관 약 13%, 다른 관의 느낀 점 약 16%)보다 좁게 둔다 (원성민 요청)
   let edgeL = 0, edgeR = 0, inTop = false, inBot = false;
   // 가까이 보는 중에는 액자와 설명판의 바깥 여백만 가장자리로 친다. 설명판이나 위쪽 버튼 위에서는 걷지 않는다
   const E = focus >= 0 ? W * .065 : EDGE;
