@@ -857,7 +857,7 @@ function walkFrame(dt){
   vel += (target - vel) * Math.min(1, dt * (Math.abs(target) > Math.abs(vel) ? 3.2 : 6));
   if (locked) { vel = 0; wheelAcc = 0; jump = null; }
   else if (jump != null) { const d = jump - u, st = Math.sign(d) * Math.min(Math.abs(d), Math.max(Math.abs(d) * Math.min(1, dt * 2.5), 500 * dt)); u += st; if (Math.abs(jump - u) < 2) { u = jump; jump = null; } } else u += vel * dt;
-  if (wheelAcc && jump == null) { const st = wheelAcc * Math.min(1, dt * 6); u += st; wheelAcc -= st; if (Math.abs(wheelAcc) < 1) wheelAcc = 0; }
+  if (wheelAcc && jump == null) { const top = WALK * 3 * dt, st = Math.max(-top, Math.min(top, wheelAcc * Math.min(1, dt * 6))); u += st; wheelAcc -= st; if (Math.abs(wheelAcc) < 1) wheelAcc = 0; }
   if (u > limit || u < lowBound()) wheelAcc = 0;
   u = Math.max(lowBound(), Math.min(limit, u)); if ((u >= limit - .5 && vel > 0) || (u <= lowBound() + .5 && vel < 0)) vel *= .3;
   maxU = Math.max(maxU, u);
@@ -929,7 +929,7 @@ function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; fresh = t
   if (pend && pend.h === hall && pend.i != null) camX = posOf(pend.i); pend = null; markToc(); }
 // 첫 액자에서 더 뒤로 가면 관 입구 앞의 길로 나간다
 function leaveBack(){ if (!hall) return; const h = hall; leave(); u = h.inU - 6; const p = at(u); cam = { x:p.x, y:p.y }; }
-function leave(){ if (!hall) return; go = null; mpos = null; way = 0; vel = 0; outAt = 'wait';   // 나오자마자 남아 있던 마우스 위치로 걷지 않게 한다
+function leave(){ if (!hall) return; go = null; mpos = null; way = 0; vel = 0; wheelAcc = 0; leftAt = performance.now(); outAt = 'wait';   // 나오자마자 남아 있던 마우스 위치로 걷지 않게 한다
   hall.done = true; entering = null; zm = 1; u = hall.outU + 4; maxU = Math.max(maxU, u); const p = at(u); cam = { x:p.x, y:p.y }; SEEN.push([hall.c[0], hall.c[1], 700]);
   strip.querySelectorAll('video').forEach(v => v.pause());   // 나온 뒤에도 보이지 않는 곳에서 계속 재생되던 것을 막는다
   document.body.classList.remove('inroom', 'focus'); focus = -1; hall = null; markToc(); }
@@ -1193,11 +1193,11 @@ let atI = 0;   // 지금 보는 작품. 창 크기가 바뀌어도 그 작품 �
 addEventListener('resize', () => { sizeDark(); if (hall) { go = null; ax = ay = null; camX = posOf(atI); build(); } });
 
 // ── 휠: 바깥에서는 빠르게 걷고, 관 안에서는 한 점씩 넘긴다 ──
-let wheelAcc = 0, wheelCool = 0, rdTo = 0, rdAt = 0, rdBox = null;
+let wheelAcc = 0, wheelCool = 0, wheelLast = -1e4, leftAt = -1e4, rdTo = 0, rdAt = 0, rdBox = null;
 addEventListener('wheel', e => {
   if (readerOn || e.target.closest('#read')) return;
   e.preventDefault();
-  const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 800 : e.deltaY;
+  const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 800 : e.deltaY, wt = performance.now(), run = wt - wheelLast < 250; wheelLast = wt;
   // 가까이 보는 중에는 마우스가 작품 위에 있어도 휠은 설명판을 내린다. 옆 작품은 양쪽 벽으로 간다
   if (hall && focus >= 0) { const b = read.querySelector('.rin'), now = performance.now(); if (now - rdAt > 400 || rdBox !== b) rdTo = b.scrollTop; rdAt = now; rdBox = b;
     rdTo = Math.max(0, Math.min(b.scrollHeight - b.clientHeight, rdTo + d)); b.scrollTo({ top:rdTo, behavior:RM ? 'auto' : 'smooth' }); return; }
@@ -1209,7 +1209,9 @@ addEventListener('wheel', e => {
     return;
   }
   if (!armed || caught || entering || jump != null) return;
-  wheelAcc = Math.max(-1600, Math.min(1600, wheelAcc + d * 3));
+  // 관 안에서 굴리던 휠이 밖까지 이어지면 길을 건너뛴다. 잠깐 멈췄다 다시 굴릴 때부터 받고, 계속 굴려도 1초 뒤에는 받는다 (원성민 결정)
+  if (run && wt - leftAt < 1000) return; leftAt = -1e4;
+  wheelAcc = Math.max(-700, Math.min(700, wheelAcc + d * 3));
 }, { passive:false });
 
 // ── 관람 안내 (목차) ──
