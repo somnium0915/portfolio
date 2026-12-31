@@ -259,7 +259,7 @@ body.focus .read { opacity:1; transform:translate(0,-50%); pointer-events:auto; 
 .read .lbl h2 { margin:4px 0 0; }
 /* 더 읽을 글이 남아 있으면 종이 아래쪽이 흐려지고, 아직 내리지 않았으면 안내가 함께 보인다. 끝까지 내리면 둘 다 사라진다 */
 .down { position:absolute; left:26px; right:26px; bottom:26px; height:120px; margin:0; display:flex; align-items:flex-end; justify-content:center; padding-bottom:14px; box-sizing:border-box; pointer-events:none; opacity:0; transition:opacity .3s; background:linear-gradient(180deg,rgba(242,239,231,0),rgba(242,239,231,.94) 62%,#f2efe7); }
-.nextw { margin:30px 0 0; padding:0; font-size:14px; font-weight:600; color:#6a655b; } .down.more { opacity:1; } .down span { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:#151412; transition:opacity .3s; } .down.moved span { opacity:0; } .down.moved { height:64px; }
+.down.more { opacity:1; } .down span { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:#151412; transition:opacity .3s; } .down.moved span { opacity:0; } .down.moved { height:64px; }
 .down svg { width:15px; height:15px; animation:downMove 1.6s ease-in-out infinite; } @keyframes downMove { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
 .sheet { grid-row:1; grid-column:-2 / -1; } .spread .down { position:relative; left:auto; right:auto; bottom:auto; grid-row:1; grid-column:-2 / -1; align-self:end; z-index:1; background:linear-gradient(180deg,rgba(226,221,209,0),rgba(226,221,209,.94) 62%,#e2ddd1); }
 /* 스크롤바: 화살표와 바탕 없이 종이 위에 그은 가는 선 하나. 잡기 쉽게 실제 폭은 14px이고 마우스를 올리면 진해진다 */
@@ -1085,7 +1085,7 @@ function build(){
 }
 function showRead(i){ const w = hall.works[i];
   read.innerHTML = `<div class="rin"><div class="lbl"><span class="no">${i + 1}</span><div><p class="k">${w.k}</p><h2>${w.h}</h2></div></div>` + `${w.full && w.full.length < 3000 && !(w.pr && w.pr.length) ? `${w.line ? `<p class="lead">${w.line}</p>` : ''}${w.whole ? '<p class="more"><button class="link" id="openDoc">이 분석서 전체 읽기</button></p>' : ''}<div class="mdx">${readHtml(w)}</div>` : `<p class="t">${w.t}</p>${w.x || ''}`}` +
-    (w.md && !w.whole && (DOCS.includes(w.title) || w.full.length >= 3000) ? `<p class="more"><button class="link" id="openDoc">${DOCS.includes(w.title) ? 'UI 기획서 전체 읽기' : w.title + ' 전체 읽기'}</button></p>` : '') + `${i === hall.works.length - 1 ? '<p class="nextw">휠을 한 번 더 내리면 관에서 나갑니다</p>' : ''}</div><p class="down"><span>아래로 내려서 더 읽기<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5v11M2.5 8L7 12.5 11.5 8"/></svg></span></p>`;
+    (w.md && !w.whole && (DOCS.includes(w.title) || w.full.length >= 3000) ? `<p class="more"><button class="link" id="openDoc">${DOCS.includes(w.title) ? 'UI 기획서 전체 읽기' : w.title + ' 전체 읽기'}</button></p>` : '') + `</div><p class="down"><span>아래로 내려서 더 읽기<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5v11M2.5 8L7 12.5 11.5 8"/></svg></span></p>`;
   if ($('openDoc')) $('openDoc').onclick = () => openDoc(w);
 }
 // 더 읽을 글이 있는지: 내릴 때마다, 그리고 그림이 늦게 떠서 길이가 바뀔 때를 위해 0.3초마다 본다
