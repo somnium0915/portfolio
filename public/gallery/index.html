@@ -154,7 +154,7 @@ body.lean .depth .work.here:not(.wall):not(.flat) .frame { transition:box-shadow
 .work .frame { position:relative; padding:12px; background:linear-gradient(rgba(255,240,214,.16), rgba(20,15,10,.1) 14px, rgba(0,0,0,.34)), url(media/rooms/oak.webp) 0 0/420px, #4a3a2b; background-blend-mode:normal, multiply; box-shadow:var(--fsh), inset 0 1px 0 rgba(255,240,214,.42), inset 1px 0 0 rgba(255,240,214,.1), inset -1px 0 0 rgba(0,0,0,.4), inset 0 -1px 0 rgba(0,0,0,.6); }
 .work { --fsh:0 3px 3px rgba(0,0,0,.4), 0 14px 14px -4px rgba(0,0,0,.42), 0 38px 34px -14px rgba(0,0,0,.5); }
 .work .mat { background:linear-gradient(#f6f2e8, #e9e4d8); padding:6.5%; box-shadow:0 0 0 1.5px #15110d, inset 0 9px 10px -4px rgba(0,0,0,.4), inset 3px 0 5px -2px rgba(0,0,0,.18), inset -3px 0 5px -2px rgba(0,0,0,.18); }
-.work video { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; box-shadow:0 0 0 1px rgba(0,0,0,.25); background:#000; }
+.work video { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; box-shadow:0 0 0 1px rgba(0,0,0,.25); background:#ddd8cc; }
 .work .tag .core { margin:8px 0 0; font-size:14px; line-height:1.5; color:#2e2c28; white-space:normal; max-width:30em; }
 .work img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
 /* 두 장면을 나란히 붙인 그림은 양옆이 잘리지 않게 */
@@ -217,6 +217,8 @@ body.walking .work.here .cue { opacity:.8; } body.focus .work .cue { opacity:0 !
 .work .frame { transition:box-shadow .4s; }
 body.onframe .work.here .frame { box-shadow:var(--fsh), 0 0 0 1px rgba(255,248,230,.35), 0 0 60px rgba(255,240,205,.18); }
 body.focus .work .tag { opacity:0; } body.focus .work:not(.on) { opacity:0; }
+/* 자세히 보면서 옆 작품으로 넘어가는 동안에는 이름표와 안내를 계속 숨겨 둔다. 잠깐 나타났다 사라져 깜빡이던 문제 (원성민 요청) */
+body.passing .work .tag, body.passing .work .cue { opacity:0 !important; }
 .edge { position:fixed; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:.5; transition:opacity .15s; }
 .edge.l, .edge.r { top:0; bottom:0; width:12vw; }
 body.inabout .edge.l, body.inabout .edge.r { width:9vw; } body.inabout .edge.l p, body.inabout .edge.r p { white-space:nowrap; }   /* 개요관은 이동 구역이 좁아 화살표도 그 안에 둔다 */
@@ -952,7 +954,7 @@ function leaveBack(){ if (!hall) return; const h = hall; leave(); u = h.inU - 6;
 function leave(){ if (!hall) return; go = null; mpos = null; way = 0; vel = 0; wheelAcc = 0; leftAt = performance.now(); outAt = 'wait';   // 나오자마자 남아 있던 마우스 위치로 걷지 않게 한다
   hall.done = true; entering = null; zm = 1; u = hall.outU + 4; maxU = Math.max(maxU, u); const p = at(u); cam = { x:p.x, y:p.y }; SEEN.push([hall.c[0], hall.c[1], 700]);
   $('ghost').style.opacity = 0; document.body.classList.remove('demo', 'lean'); strip.querySelectorAll('video').forEach(v => v.pause());   // 나온 뒤에도 보이지 않는 곳에서 계속 재생되던 것을 막는다
-  document.body.classList.remove('inroom', 'focus'); focus = -1; hall = null; markToc(); }
+  document.body.classList.remove('inroom', 'focus', 'passing'); focus = -1; hall = null; markToc(); }
 // ── 개요관: 문을 지나 안쪽 방으로 걸어 들어간다 ──
 // 벽 하나가 작품 하나다. camX를 그대로 깊이로 바꿔 쓰므로 휠, 키보드, 양쪽 가장자리 조작은 다른 관과 같다
 const deep = $('deep'); let DP = null, lampLit = -1, lampT = 0, lampH = 0, rooms = null, roomsP = null;
@@ -1099,6 +1101,11 @@ function stepTo(d, open){ const S = slot(), last = hall.works.length - 1, at = g
 let focusAt = 0;
 function zoomTo(i){ go = null; focus = i; focusAt = performance.now(); still = 0; showRead(i); document.body.classList.add('focus'); seenFocus = true; }
 function unfocus(){ focus = -1; document.body.classList.remove('focus'); }
+// 곧 보일 작품의 그림과 영상을 미리 받아 둔다. 화면에 들어온 뒤에 받으면 빈 칸이 잠깐 보인다
+let prepAt = -9, prepIn = null;
+function prepMedia(i){ if (prepAt === i && prepIn === strip.firstChild) return; prepAt = i; prepIn = strip.firstChild;
+  strip.querySelectorAll('.work').forEach((w, n) => { const d = n - i; if (d < -2 || d > 4) return; const m = w.querySelector('.mat img, .mat video'); if (!m || m.dataset.pre || m.tagName === 'VIDEO' && Math.abs(d) > 2) return; m.dataset.pre = 1;
+    if (m.tagName === 'VIDEO') m.preload = 'auto'; else { m.loading = 'eager'; m.decode().catch(() => {}); } }); }
 function inRoom(dt){
   const S = slot(), last = hall.works.length - 1, max = posOf(last), W = vw(), H = vh(), EDGE = W * (DP ? .09 : .12);   // 글을 읽는 마우스가 걸리지 않게 벽의 글이 시작되는 곳(개요관 약 13%, 다른 관의 느낀 점 약 16%)보다 좁게 둔다 (원성민 요청)
   let edgeL = 0, edgeR = 0, inTop = false, inBot = false;
@@ -1123,7 +1130,7 @@ function inRoom(dt){
   camX = Math.max(-S * .6, Math.min(max + S * .6, camX + v * dt)); walked += Math.abs(v * dt);
   let came = -1;
   if (go) { go.t = Math.min(1, go.t + dt / (RM ? .01 : DP ? 1.35 : .85)); const e = go.t < .5 ? 2 * go.t * go.t : 1 - Math.pow(2 - 2 * go.t, 2) / 2; camX = go.from + (posOf(go.to) - go.from) * e; if (go.t >= 1) { if (go.open) came = go.to; go = null; } }
-  const ni = nearI(camX), target = posOf(ni); atI = ni;
+  const ni = nearI(camX), target = posOf(ni); atI = ni; if (!DP) prepMedia(ni); document.body.classList.toggle('passing', !!(go && go.open));
   if (came >= 0 && !hall.works[came].flat) zoomTo(came);
   if (!v && !go) camX += (target - camX) * Math.min(1, dt * 5);
   // 가운데는 쉬는 자리: 가장자리만 걷고, 액자 위에 올렸을 때만 다가간다
