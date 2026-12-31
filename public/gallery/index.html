@@ -142,6 +142,13 @@ body.walking .depth .work.here .cue { opacity:1; }
 @media (max-height:680px) { .depth .work .tag { min-height:0; padding:9px 18px 10px; } .depth .work .tag .tk { margin:0; } .depth .work .tag .info { gap:1px 20px; margin-top:7px; padding-top:7px; } }
 body.onframe .depth .work.here .frame:not(.wallt) { box-shadow:var(--fsh), 0 0 0 1px rgba(255,248,230,.35); } .depth .work.here .cue { transform:translate(-50%,0); }
 #strip .refl { background:linear-gradient(transparent, rgba(244,241,234,.08) 9px, rgba(244,241,234,.02)); -webkit-mask:linear-gradient(90deg, transparent, #000 10px calc(100% - 10px), transparent); mask:linear-gradient(90deg, transparent, #000 10px calc(100% - 10px), transparent); }
+/* 확대될 작품에 마우스를 올리면 원이 차는 동안 벽에서 살짝 떠 다가온다. 확대의 첫 부분을 미리 보여 주는 셈이다. 벽에 쓴 글과 확대되지 않는 작품은 움직이지 않는다 */
+#strip.depth { --lean:1.03; } @media (max-height:800px) { #strip.depth { --lean:1.018; } }
+.depth .work:not(.wall):not(.flat) { transform-origin:50% 0; transition:opacity .35s, transform .45s cubic-bezier(.3,0,.2,1); } .depth .work .tag { transition:opacity .3s, box-shadow .45s; }
+body.demo #strip.depth { --lean:1.045; } @media (max-height:800px) { body.demo #strip.depth { --lean:1.025; } }
+#ghost { position:fixed; left:0; top:0; z-index:7; width:46px; height:46px; pointer-events:none; opacity:0; filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+body.lean .depth .work.here:not(.wall):not(.flat) { --fsh:0 5px 5px rgba(0,0,0,.36), 0 24px 22px -4px rgba(0,0,0,.46), 0 60px 48px -14px rgba(0,0,0,.6); z-index:2; transform:scale(var(--lean)); transition:opacity .35s, transform .9s cubic-bezier(.2,.6,.3,1); }
+body.lean .depth .work.here:not(.wall):not(.flat) .frame { transition:box-shadow .9s; } body.lean .depth .work.here:not(.wall):not(.flat) .tag { box-shadow:inset 0 1px 0 rgba(255,253,246,.5), 0 5px 5px rgba(0,0,0,.32), 0 22px 22px -6px rgba(0,0,0,.6); transition:opacity .3s, box-shadow .9s; }
 #strip .dim { opacity:.6; }
 .work { position:absolute; transition:opacity .35s; z-index:1; }
 .work .frame { position:relative; padding:12px; background:linear-gradient(rgba(255,240,214,.16), rgba(20,15,10,.1) 14px, rgba(0,0,0,.34)), url(media/rooms/oak.webp) 0 0/420px, #4a3a2b; background-blend-mode:normal, multiply; box-shadow:var(--fsh), inset 0 1px 0 rgba(255,240,214,.42), inset 1px 0 0 rgba(255,240,214,.1), inset -1px 0 0 rgba(0,0,0,.4), inset 0 -1px 0 rgba(0,0,0,.6); }
@@ -207,7 +214,7 @@ body.onframe .work.here .frame.wallt { box-shadow:none; outline:1px solid rgba(1
 .work.here .cue { opacity:1; transform:none; animation:cueCall 2.2s ease-out infinite; } body.onframe .work.here .cue { animation:none; background:#161513; }
 @keyframes cueCall { 0% { box-shadow:0 8px 24px rgba(0,0,0,.35), 0 0 0 0 rgba(241,238,230,.45); } 100% { box-shadow:0 8px 24px rgba(0,0,0,.35), 0 0 0 16px rgba(241,238,230,0); } }
 body.walking .work.here .cue { opacity:.8; } body.focus .work .cue { opacity:0 !important; }
-.work.here .frame { cursor:zoom-in; } .work .frame { transition:box-shadow .4s; }
+.work .frame { transition:box-shadow .4s; }
 body.onframe .work.here .frame { box-shadow:var(--fsh), 0 0 0 1px rgba(255,248,230,.35), 0 0 60px rgba(255,240,205,.18); }
 body.focus .work .tag { opacity:0; } body.focus .work:not(.on) { opacity:0; }
 .edge { position:fixed; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:.5; transition:opacity .15s; }
@@ -243,7 +250,7 @@ body.focus .read { opacity:1; transform:translate(0,-50%); pointer-events:auto; 
 .read .lbl h2 { margin:4px 0 0; }
 /* 더 읽을 글이 남아 있으면 종이 아래쪽이 흐려지고, 아직 내리지 않았으면 안내가 함께 보인다. 끝까지 내리면 둘 다 사라진다 */
 .down { position:absolute; left:26px; right:26px; bottom:26px; height:120px; margin:0; display:flex; align-items:flex-end; justify-content:center; padding-bottom:14px; box-sizing:border-box; pointer-events:none; opacity:0; transition:opacity .3s; background:linear-gradient(180deg,rgba(242,239,231,0),rgba(242,239,231,.94) 62%,#f2efe7); }
-.down.more { opacity:1; } .down span { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:#151412; transition:opacity .3s; } .down.moved span { opacity:0; } .down.moved { height:64px; }
+.nextw { margin:30px 0 0; padding:0; font-size:14px; font-weight:600; color:#6a655b; } .down.more { opacity:1; } .down span { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:#151412; transition:opacity .3s; } .down.moved span { opacity:0; } .down.moved { height:64px; }
 .down svg { width:15px; height:15px; animation:downMove 1.6s ease-in-out infinite; } @keyframes downMove { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
 .sheet { grid-row:1; grid-column:-2 / -1; } .spread .down { position:relative; left:auto; right:auto; bottom:auto; grid-row:1; grid-column:-2 / -1; align-self:end; z-index:1; background:linear-gradient(180deg,rgba(226,221,209,0),rgba(226,221,209,.94) 62%,#e2ddd1); }
 /* 스크롤바: 화살표와 바탕 없이 종이 위에 그은 가는 선 하나. 잡기 쉽게 실제 폭은 14px이고 마우스를 올리면 진해진다 */
@@ -474,6 +481,7 @@ body.armed:not(.inroom) #guide { opacity:1; visibility:visible; }
 <div class="edge t" id="et"><p><i class="rg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></i><span>관에서 나가기</span></p></div>
 <div class="edge b" id="eb"><p><i class="rg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></i><span>작품에서 물러서기</span></p></div>
 <div class="where"><p id="wtxt"></p><button class="btn sm line" id="tocor">관에서 나가기</button></div>
+<svg id="ghost" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v17l4.4-4.2 2.9 6.3 2.9-1.3-2.9-6.2h6.2z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>
 <div class="rhint" id="rhint"><i class="demo"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.2 2.9 6.3 2.9-1.3-2.9-6.2h6.2z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg></i><p>마우스를 화면 오른쪽 끝에 두면 다음 작품으로 걸어갑니다<span>휠을 내려도 한 점씩 넘어갑니다</span></p></div>
 <div id="tip"><i></i><span></span></div>
 <section id="reader" aria-label="자세히 읽기">
@@ -901,7 +909,7 @@ function walkFrame(dt){
 
 // ── 관 안 ──
 const strip = $('strip'), read = $('read');
-let fresh = false, freshI = -1, botWait = 0, overRead = false, backWait = 0, seenFocus = false, hall = null, camX = 0, k = 1, focus = -1, mouse = null, armedR = null, still = 0, topWait = 0, outWait = 0, walked = 0, ax = null, ay = null;
+let demoT = 0, fresh = false, freshI = -1, botWait = 0, overRead = false, backWait = 0, seenFocus = false, hall = null, camX = 0, k = 1, focus = -1, mouse = null, armedR = null, still = 0, topWait = 0, outWait = 0, walked = 0, ax = null, ay = null;
 const fw = () => Math.min(Math.max(innerWidth * .34, Math.min(560, innerWidth * .5)), innerHeight * .66), slot = () => Math.max(innerWidth * .5, fw() + innerWidth * .16);
 // 넓은 마지막 벽(느낀 점)은 앞 작품과 겹치지 않게 그만큼 더 떨어뜨린다. i번째 작품의 위치와, 어떤 위치에서 가장 가까운 작품
 const wideW = () => Math.min(innerWidth * .68, 1360), posOf = i => i * slot() + (i > 0 && i === hall.works.length - 1 && hall.works[i].wide ? (wideW() - fw()) / 2 : 0);
@@ -931,7 +939,7 @@ function enterRoom(i){ hall = HALLS[i]; vel = 0; focus = -1; camX = 0; fresh = t
 function leaveBack(){ if (!hall) return; const h = hall; leave(); u = h.inU - 6; const p = at(u); cam = { x:p.x, y:p.y }; }
 function leave(){ if (!hall) return; go = null; mpos = null; way = 0; vel = 0; wheelAcc = 0; leftAt = performance.now(); outAt = 'wait';   // 나오자마자 남아 있던 마우스 위치로 걷지 않게 한다
   hall.done = true; entering = null; zm = 1; u = hall.outU + 4; maxU = Math.max(maxU, u); const p = at(u); cam = { x:p.x, y:p.y }; SEEN.push([hall.c[0], hall.c[1], 700]);
-  strip.querySelectorAll('video').forEach(v => v.pause());   // 나온 뒤에도 보이지 않는 곳에서 계속 재생되던 것을 막는다
+  $('ghost').style.opacity = 0; document.body.classList.remove('demo', 'lean'); strip.querySelectorAll('video').forEach(v => v.pause());   // 나온 뒤에도 보이지 않는 곳에서 계속 재생되던 것을 막는다
   document.body.classList.remove('inroom', 'focus'); focus = -1; hall = null; markToc(); }
 // ── 개요관: 문을 지나 안쪽 방으로 걸어 들어간다 ──
 // 벽 하나가 작품 하나다. camX를 그대로 깊이로 바꿔 쓰므로 휠, 키보드, 양쪽 가장자리 조작은 다른 관과 같다
@@ -1061,7 +1069,7 @@ function build(){
 }
 function showRead(i){ const w = hall.works[i];
   read.innerHTML = `<div class="rin"><div class="lbl"><span class="no">${i + 1}</span><div><p class="k">${w.k}</p><h2>${w.h}</h2></div></div>` + `${w.full && w.full.length < 3000 && !(w.pr && w.pr.length) ? `${w.line ? `<p class="lead">${w.line}</p>` : ''}${w.whole ? '<p class="more"><button class="link" id="openDoc">이 분석서 전체 읽기</button></p>' : ''}<div class="mdx">${readHtml(w)}</div>` : `<p class="t">${w.t}</p>${w.x || ''}`}` +
-    (w.md && !w.whole && (DOCS.includes(w.title) || w.full.length >= 3000) ? `<p class="more"><button class="link" id="openDoc">${DOCS.includes(w.title) ? 'UI 기획서 전체 읽기' : w.title + ' 전체 읽기'}</button></p>` : '') + `</div><p class="down"><span>아래로 내려서 더 읽기<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5v11M2.5 8L7 12.5 11.5 8"/></svg></span></p>`;
+    (w.md && !w.whole && (DOCS.includes(w.title) || w.full.length >= 3000) ? `<p class="more"><button class="link" id="openDoc">${DOCS.includes(w.title) ? 'UI 기획서 전체 읽기' : w.title + ' 전체 읽기'}</button></p>` : '') + `<p class="nextw">휠을 한 번 더 내리면 ${i === hall.works.length - 1 ? '관에서 나갑니다' : '다음 작품으로 걸어갑니다'}</p></div><p class="down"><span>아래로 내려서 더 읽기<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5v11M2.5 8L7 12.5 11.5 8"/></svg></span></p>`;
   if ($('openDoc')) $('openDoc').onclick = () => openDoc(w);
 }
 // 더 읽을 글이 있는지: 내릴 때마다, 그리고 그림이 늦게 떠서 길이가 바뀔 때를 위해 0.3초마다 본다
@@ -1111,10 +1119,15 @@ function inRoom(dt){
   document.body.classList.toggle('onframe', onFrame && focus < 0 && !flat);
   // 들어올 때 마우스가 이미 액자 위에 있었다면, 한 번 액자 밖으로 나갔다 와야 다가간다 (들어가자마자 확대되는 것 방지)
   if (fresh && freshI < 0) freshI = ni; if (fresh && ((mouse && !onFrame) || ni !== freshI)) { fresh = false; freshI = -1; }   // 다른 액자로 옮겨 가도 풀린다
-  still = centered && focus < 0 && !fresh ? still + dt : 0;
+  still = centered && focus < 0 && !fresh ? still + dt : 0; 
+  // 시범: 한 번도 가까이 본 적이 없으면 커서가 작품 위로 올라가고 작품이 다가오는 모습을 되풀이해 보여 준다. 글을 읽지 않아도 알 수 있게 한다. 한 번 확대해 보면 다시 나오지 않는다 (원성민 제안)
+  const show = !seenFocus && focus < 0 && !go && !v && !door && !flat && !DP && rc && !still && !edgeL && !edgeR && Math.abs(camX - target) < 6; demoT = show ? demoT + dt : 0;
+  const dt0 = demoT - .9, dq = dt0 > 0 ? dt0 % 5 : -1, demoOn = dq >= 0 && dq < 2.7, lean2 = demoOn && dq > .75 && dq < 2.2; if (dt0 > 2.7 && fresh) { fresh = false; freshI = -1; }
+  { const g = $('ghost'); if (demoOn) { const q = Math.min(1, dq / .75), m = 1 - Math.pow(1 - q, 3); g.style.transform = `translate(${rc.left + rc.width * (.86 - .34 * m)}px,${rc.bottom + 70 - (rc.height * .45 + 70) * m}px)`; } g.style.opacity = demoOn ? Math.min(1, dq / .25, (2.7 - dq) / .35) : 0; }
+  document.body.classList.toggle('demo', lean2); document.body.classList.toggle('lean', still > 0 || lean2); const ringP = lean2 ? Math.min(1, (dq - .75) / .9) : still / .9;
   strip.querySelectorAll('.work').forEach((w, i) => { w.classList.toggle('on', i === focus); w.classList.toggle('here', i === ni);
     const v = w.querySelector('video'); if (v) { const near = focus >= 0 ? i === ni : Math.abs(i - ni) <= 1; if (near && v.paused) v.play().catch(() => {}); else if (!near && !v.paused) v.pause(); } });   // 움직이는 이미지: 보이는 액자만 바로 재생. 길의 노트와 함께 움직임 줄이기 설정과 상관없이 재생한다 (원성민 결정)
-  strip.querySelectorAll('.work').forEach((w, i) => { const c = w.querySelector('.cue'); if (c) c.style.setProperty('--p', i === ni ? Math.min(1, still / .9) : 0); }); document.body.classList.toggle('walking', !!v);
+  strip.querySelectorAll('.work').forEach((w, i) => { const c = w.querySelector('.cue'); if (c) c.style.setProperty('--p', i === ni ? Math.min(1, ringP) : 0); }); document.body.classList.toggle('walking', !!v);
   if (still >= .9) zoomTo(ni);
   const atLast = DP ? endRoom && side3 > 0 : camX > max + S * .4; $('ertxt').textContent = ni === last ? '관에서 나가기' : DP ? '다음 방' : '다음 작품';
   outWait = atLast && edgeR > 0 ? outWait + dt : 0;
@@ -1193,15 +1206,19 @@ let atI = 0;   // 지금 보는 작품. 창 크기가 바뀌어도 그 작품 �
 addEventListener('resize', () => { sizeDark(); if (hall) { go = null; ax = ay = null; camX = posOf(atI); build(); } });
 
 // ── 휠: 바깥에서는 빠르게 걷고, 관 안에서는 한 점씩 넘긴다 ──
-let wheelAcc = 0, wheelCool = 0, wheelLast = -1e4, leftAt = -1e4, rdTo = 0, rdAt = 0, rdBox = null;
+let wheelAcc = 0, wheelCool = 0, wheelLast = -1e4, leftAt = -1e4, rdTo = 0, rdAt = 0, rdBox = null, edgeAt = 0, edgeDir = 0;
 addEventListener('wheel', e => {
-  if (readerOn || e.target.closest('#read')) return;
-  e.preventDefault();
+  const inRead = !!e.target.closest('#read'), near = hall && focus >= 0; if (readerOn || inRead && !near) return;
+  if (!inRead) e.preventDefault();   // 설명판 위에서는 브라우저가 직접 내린다
   const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 800 : e.deltaY, wt = performance.now(), run = wt - wheelLast < 250; wheelLast = wt;
-  // 가까이 보는 중에는 마우스가 작품 위에 있어도 휠은 설명판을 내린다. 옆 작품은 양쪽 벽으로 간다
-  if (hall && focus >= 0) { const b = read.querySelector('.rin'), now = performance.now(); if (now - rdAt > 400 || rdBox !== b) rdTo = b.scrollTop; rdAt = now; rdBox = b;
+  // 가까이 보는 중에는 마우스가 작품 위에 있어도 휠은 설명판을 내린다. 다 읽고 잠깐 멈췄다 더 내리면 다음 작품으로 걸어가고, 맨 위에서 더 올리면 물러선다.
+  // 읽던 휠이 이어져 넘어가지 않게 멈춘 뒤의 휠만 받되, 계속 굴리면 1.5초 뒤에는 받는다 (원성민 결정: 안내를 읽지 않아도 휠만으로 끝까지 볼 수 있게)
+  if (near) { const b = read.querySelector('.rin'), edge = d > 0 ? b.scrollTop >= b.scrollHeight - b.clientHeight - 3 : b.scrollTop <= 2; if (!edge || edgeDir !== Math.sign(d)) { edgeAt = wt; edgeDir = Math.sign(d); }
+    if (edge && Math.abs(d) >= 4 && wt - focusAt > 700 && (wt - rdAt > 350 && !run || wt - edgeAt > 1500)) { rdAt = wt; wheelCool = wt + 500; if (d > 0) stepTo(1); else { fresh = true; freshI = focus; unfocus(); } return; }
+    if (wt - rdAt > 400 || rdBox !== b) rdTo = b.scrollTop; rdAt = wt; rdBox = b; if (inRead) return;
     rdTo = Math.max(0, Math.min(b.scrollHeight - b.clientHeight, rdTo + d)); b.scrollTo({ top:rdTo, behavior:RM ? 'auto' : 'smooth' }); return; }
   if (hall) {
+    if (!mouse && e.clientX > innerWidth * .25 && e.clientX < innerWidth * .75) mouse = [e.clientX, e.clientY];   // 들어온 뒤 마우스를 움직이지 않고 휠만 굴리는 사람도 작품 앞에서 저절로 가까이 본다
     if (Math.abs(d) < 4 || performance.now() < wheelCool) return; wheelCool = performance.now() + (DP ? 700 : 380);
     // 첫 작품에서 휠을 올려도 밖으로 나가지 않는다. 나가기는 화면 왼쪽 끝과 위쪽, 버튼, Esc로만 한다
     if (d < 0 && (go ? go.to : nearI(camX)) === 0) return;
