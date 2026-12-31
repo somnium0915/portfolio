@@ -32,9 +32,16 @@ void main(){ if (flip > .5 && w.y < 0.002) discard;
   vec3 t = texture(tx, (ts < 0. ? vu.yx : vu) * abs(ts)).rgb; t = pow(t / .73, vec3(1.8)); vec3 c = alb * t * (e + amb) * expo; if (spc > 0.) c += env * spc * (.12 + .88 * fr) * (.35 + min(dot(e, vec3(1.)) * expo, 1.6));
   // 불이 붙으면 초의 윗부분은 속까지 빛이 스미고 심지 끝은 달아오른다
   if (wx > 0.) { float h = lc.y - w.y; c = min(c, alb * 2.2) + (alb.r > .2 ? vec3(1.,.5,.17) * (1.5 * exp(-max(h - .08, 0.) * 17.) + .1) : vec3(1.,.3,.05) * 1.6 * smoothstep(.085, .06, h)) * wx; }
-  if (refl > 0.) { vec3 v = normalize(eye - w); float f = refl * (.16 + .84 * pow(1. - max(v.y, 0.), 4.)); vec2 q = gl_FragCoord.xy / res; float g = (t.r - 1.) * .012; float d = distance(eye, w);
-    vec3 r = vec3(0.); float s = 0.; for (int i = -2; i <= 2; i++) { float k = 1. - abs(float(i)) * .28; r += textureLod(rf, q + vec2(g, g + float(i) * .011), 2.2).rgb * k; s += k; } r /= s; c = mix(c, r * r * 1.15, clamp(f * (.75 + .5 * t.g), 0., .8)); }
+  // 비친 모습은 미리 흐려 둔 그림을 그대로 읽는다. 바닥 무늬로 휘게 하면 걸을 때 세로선이 떨려 보인다
+  if (refl > 0.) { vec3 v = normalize(eye - w); float f = refl * (.16 + .84 * pow(1. - max(v.y, 0.), 4.)); vec2 q = gl_FragCoord.xy / res;
+    vec3 r = texture(rf, q).rgb; c = mix(c, r * r * 1.15, clamp(f * (.75 + .5 * t.g), 0., .8)); }
   o = vec4(tone(c), 1.); }`;
+// 바닥에 비친 모습을 가로로 한 번, 세로로 한 번 고르게 흐린다
+const VZ = `#version 300 es
+out vec2 t; void main(){ t = vec2(gl_VertexID == 1 ? 2. : 0., gl_VertexID == 2 ? 2. : 0.); gl_Position = vec4(t * 2. - 1., 0., 1.); }`;
+const FZ = `#version 300 es
+precision highp float; in vec2 t; out vec4 o; uniform sampler2D s; uniform vec2 d; uniform float g;
+void main(){ vec3 r = vec3(0.); float n = 0.; int m = int(ceil(g * 2.6)); for (int i = -m; i <= m; i++) { float x = float(i), k = exp(-x * x / (2. * g * g)); r += texture(s, t + d * x).rgb * k; n += k; } o = vec4(r / n, 1.); }`;
 // 글자, 그림, 불빛처럼 얇게 붙는 면
 const VQ = `#version 300 es
 layout(location=0) in vec2 a; uniform mat4 M; uniform vec3 o, ux, uy; uniform float flip; uniform vec3 mu, mv; uniform float ax; out vec2 t, vl; out float wy;
@@ -79,7 +86,7 @@ export async function createRooms(box, { works, feet, imgBase, reduced }){
   const PAR = gl.getExtension('KHR_parallel_shader_compile'), make = (v, f) => { const p = gl.createProgram(), hs = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return h; }); gl.linkProgram(p); return { p, hs }; };
   const prog = async ({ p, hs }) => { if (PAR) for (let i = 0; i < 300 && !gl.isContextLost() && !gl.getProgramParameter(p, PAR.COMPLETION_STATUS_KHR); i++) await frame();
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(hs.map(h => gl.getShaderInfoLog(h)).join(' ') || gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a] = gl.getUniformLocation(p, a); } return { p, u }; };
-  const mA = make(VS, FS), mQ = make(VQ, FQ), A = await prog(mA), Q = await prog(mQ), ANI = gl.getExtension('EXT_texture_filter_anisotropic'), AN = ANI ? Math.min(8, gl.getParameter(ANI.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
+  const mA = make(VS, FS), mQ = make(VQ, FQ), mZ = make(VZ, FZ), A = await prog(mA), Q = await prog(mQ), Z = await prog(mZ), ANI = gl.getExtension('EXT_texture_filter_anisotropic'), AN = ANI ? Math.min(8, gl.getParameter(ANI.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
   const va = gl.createVertexArray(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, 0, G.nv * 16), gl.STATIC_DRAW);
   [[0, 3, 0], [1, 2, 6], [2, 2, 10]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.UNSIGNED_SHORT, true, 16, o); });
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(buf, G.nv * 16, G.ni * 4), gl.STATIC_DRAW);
@@ -153,10 +160,16 @@ export async function createRooms(box, { works, feet, imgBase, reduced }){
 
   // 바닥에 비치는 모습을 따로 그려 둔다
   const SCALE = [1, 1, .8, .7]; let low = 0;
-  const fb = gl.createFramebuffer(), ft = gl.createTexture(), rb = gl.createRenderbuffer(); let RW = 0, RH = 0;
-  const size = () => { const d = Math.min(2, devicePixelRatio || 1) * SCALE[low], W = Math.round(box.clientWidth * d), H = Math.round(box.clientHeight * d); if (cv.width === W && cv.height === H && RW) return; cv.width = W; cv.height = H; RW = Math.max(2, W >> 1); RH = Math.max(2, H >> 1);
-    gl.bindTexture(gl.TEXTURE_2D, ft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, RW, RH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, RW, RH); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ft, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
+  // 가장자리를 다듬어 그린 뒤(여러 점 평균) 4분의 1 크기에서 흐린다. 거칠게 줄이면 걸을 때마다 비친 모습이 자글거린다
+  const HF = gl.getExtension('EXT_color_buffer_float'), CF = HF ? gl.RGBA16F : gl.RGBA8, CT = HF ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, MS = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+  const fm = gl.createFramebuffer(), rc = gl.createRenderbuffer(), rb = gl.createRenderbuffer(), RT = [0, 1, 2].map(() => ({ f:gl.createFramebuffer(), t:gl.createTexture() })), ft = RT[2].t; let RW = 0, RH = 0, QW = 0, QH = 0;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1) * SCALE[low], W = Math.round(box.clientWidth * d), H = Math.round(box.clientHeight * d); if (cv.width === W && cv.height === H && RW) return; cv.width = W; cv.height = H; QW = Math.max(1, Math.ceil(W / 4)); QH = Math.max(1, Math.ceil(H / 4)); RW = QW * 2; RH = QH * 2;
+    gl.activeTexture(gl.TEXTURE0); RT.forEach(({ f, t }, i) => { const w = i ? QW : RW, h = i ? QH : RH; gl.bindTexture(gl.TEXTURE_2D, t); if (i) gl.texImage2D(gl.TEXTURE_2D, 0, CF, w, h, 0, gl.RGBA, CT, null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fm); [[rc, gl.RGBA8, gl.COLOR_ATTACHMENT0], [rb, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([b, k, a]) => { gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MS, k, RW, RH); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, a, gl.RENDERBUFFER, b); }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
+  const soften = () => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fm); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, RT[0].f); gl.blitFramebuffer(0, 0, RW, RH, 0, 0, RW, RH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.useProgram(Z.p); gl.bindVertexArray(vq); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, QW, QH); gl.uniform1i(Z.u.s, 0); gl.activeTexture(gl.TEXTURE0);
+    [[0, 1, 1 / QW, 0, Math.max(1.2, QH * .0065)], [1, 2, 0, 1 / QH, Math.max(1.2, QH * .013)]].forEach(([a, b, x, y, g]) => { gl.bindFramebuffer(gl.FRAMEBUFFER, RT[b].f); gl.bindTexture(gl.TEXTURE_2D, RT[a].t); gl.uniform2f(Z.u.d, x, y); gl.uniform1f(Z.u.g, g); gl.drawArrays(gl.TRIANGLES, 0, 3); }); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
 
   // 느린 컴퓨터에서는 바닥 반사를 먼저 끄고 그래도 느리면 해상도를 낮춘다. 글자가 읽히는 선(0.7배)까지만 내린다. 한 번 낮추면 다시 올리지 않아 화면이 오락가락하지 않는다
   let last = 0, slow = 0, seen = 0, stuck = 0, dead = false;
@@ -202,7 +215,7 @@ export async function createRooms(box, { works, feet, imgBase, reduced }){
   box.prepend(cv);
   return { canvas:cv, gl, G, get lit(){ return lit; }, set lit(v){ lit = v; },
     set invite(v){ invite = v; }, get low(){ return low; }, set low(v){ low = v; }, get dead(){ return dead; }, frame(q, mouse, dt){ pace(); size(); time += reduced ? 0 : dt; for (let k = 0; k < 3; k++) amt[k] += ((k === lit ? 1 : 0) - amt[k]) * Math.min(1, dt * 3.6); wall += ((lit >= 0 ? 1 : 0) - wall) * Math.min(1, dt * (lit >= 0 ? 1.8 : 4)); M = camera(q, mouse, dt);
-      if (low < 1) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, RW, RH); pass(true, q); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, ft); gl.generateMipmap(gl.TEXTURE_2D); }
+      if (low < 1) { gl.bindFramebuffer(gl.FRAMEBUFFER, fm); gl.viewport(0, 0, RW, RH); pass(true, q); soften(); }
       gl.viewport(0, 0, cv.width, cv.height); pass(false, q); },
     // 누를 수 있는 곳의 화면 위치
     door(i){ const a = project(M, G.DX - G.DW / 2, G.DH, -i * L), b = project(M, G.DX + G.DW / 2, 0, -i * L); return a && b && [a[0], a[1], b[0] - a[0], b[1] - a[1]]; },
