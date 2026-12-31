@@ -64,6 +64,10 @@ function para(g, text, x, y, w, size, lh, col, wt = 500, draw = true, scale = 1)
   return y + n * size * lh;
 }
 const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+// 준비하는 동안 걷는 화면이 멈추지 않게 한다: 그림은 뒤에서 풀고, 오래 걸리는 일은 한 장면에 조금씩 나눠 한다
+const bmp = src => fetch(src).then(r => { if (!r.ok) throw new Error(src); return r.blob(); }).then(b => createImageBitmap(b, { premultiplyAlpha:'none', colorSpaceConversion:'none' })).catch(() => img(src));
+const frame = () => new Promise(r => { let on = 0; const go = () => { if (!on) { on = 1; setTimeout(r, 0); } }; requestAnimationFrame(go); setTimeout(go, 60); });
+let sliceAt = 0; const breath = async () => { if (performance.now() - sliceAt < 5) return; await frame(); sliceAt = performance.now(); };
 const svgImg = (s, w, h) => img('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" ${s}</svg>`));
 
 export async function createRooms(box, { works, feet, imgBase, reduced }){
@@ -72,8 +76,10 @@ export async function createRooms(box, { works, feet, imgBase, reduced }){
   // 그래픽카드 없이 CPU로 흉내 내는 곳은 한 장에 0.4초가 걸려 처음부터 글 화면으로 보여 준다
   const inf = gl.getExtension('WEBGL_debug_renderer_info'); if (/swiftshader|llvmpipe|basic render/i.test(gl.getParameter(inf ? inf.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) throw new Error('그래픽 가속 없음');
   const [G, buf] = await Promise.all([fetch(DIR + 'rooms.json').then(r => r.json()), fetch(DIR + 'rooms.bin').then(r => { if (!r.ok) throw new Error('rooms.bin'); return r.arrayBuffer(); })]);
-  const prog = (v, f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }); gl.linkProgram(p); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a] = gl.getUniformLocation(p, a); } return { p, u }; };
-  const A = prog(VS, FS), Q = prog(VQ, FQ), ANI = gl.getExtension('EXT_texture_filter_anisotropic'), AN = ANI ? Math.min(8, gl.getParameter(ANI.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
+  const PAR = gl.getExtension('KHR_parallel_shader_compile'), make = (v, f) => { const p = gl.createProgram(), hs = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return h; }); gl.linkProgram(p); return { p, hs }; };
+  const prog = async ({ p, hs }) => { if (PAR) for (let i = 0; i < 300 && !gl.isContextLost() && !gl.getProgramParameter(p, PAR.COMPLETION_STATUS_KHR); i++) await frame();
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(hs.map(h => gl.getShaderInfoLog(h)).join(' ') || gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a] = gl.getUniformLocation(p, a); } return { p, u }; };
+  const mA = make(VS, FS), mQ = make(VQ, FQ), A = await prog(mA), Q = await prog(mQ), ANI = gl.getExtension('EXT_texture_filter_anisotropic'), AN = ANI ? Math.min(8, gl.getParameter(ANI.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
   const va = gl.createVertexArray(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, 0, G.nv * 16), gl.STATIC_DRAW);
   [[0, 3, 0], [1, 2, 6], [2, 2, 10]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.UNSIGNED_SHORT, true, 16, o); });
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(buf, G.nv * 16, G.ni * 4), gl.STATIC_DRAW);
@@ -82,7 +88,8 @@ export async function createRooms(box, { works, feet, imgBase, reduced }){
     if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([186,186,186,255]));
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const w = rep ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); if (AN) gl.texParameterf(gl.TEXTURE_2D, ANI.TEXTURE_MAX_ANISOTROPY_EXT, AN); return t; };
   const T = { white:tex(null, true) }, LM = {};
-  await Promise.all([...['plaster','conc','oak'].map(async n => { T[n] = tex(await img(DIR + n + '.webp'), true); }), ...Object.keys(G.maps).map(async n => { const t = tex(await img(DIR + n + '.webp')); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 2); LM[n] = t; })]);
+  await breath(); const pics = ['plaster', 'conc', 'oak', ...Object.keys(G.maps)].map(n => { const p = bmp(DIR + n + '.webp'); p.catch(() => {}); return [n, p]; });
+  for (const [n, p] of pics) { const m = await p; await frame(); const base = n in G.maps, t = tex(m, !base); m.close?.(); if (!base) T[n] = t; else { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 2); LM[n] = t; } }
   await Promise.all([500, 700, 800].map(w => document.fonts.load(`${w} 40px Pretendard`, '가나다'))).catch(() => {});
 
   // 벽에 붙는 것들. at: [왼쪽, 아래, z], 크기는 미터
@@ -92,32 +99,42 @@ export async function createRooms(box, { works, feet, imgBase, reduced }){
   // 1 핵심 재미
   plate(0, -3.95, 1.95, wz(0), 4.95, 2.4, (g, s) => { let y = 0; w[0].wall.split('<br>').forEach(t => y = para(g, t, 0, y, 4.9, .43, 1.24, '#fff4dc', 800, true, s));
     y = para(g, w[0].sub, .02, y + .17, 4.9, .165, 1.6, '#fbeed4', 600, true, s) + .1; w[0].lamp.forEach(t => y = para(g, t, .02, y, 4.9, .15, 1.6, '#efdfc2', 500, true, s)); }, { lit:1, lt:1.65 });
+  await breath();
   // 2 기획 철학
   plate(1, -3.9, .75, wz(1), 4.75, 3.15, (g, s) => { let y = para(g, w[1].title, 0, 0, 4, .27, 1.2, INK, 800, true, s) + .15; w[1].ps.forEach(t => y = para(g, emb(t), 0, y, 4.7, .168, 1.62, INK, 500, true, s) + .12); });
   // 발자국: 첫 방에서 문밖까지 한 줄로 이어진다. 한 방(10m)에 22걸음이라 방이 바뀌어도 보폭과 좌우가 어긋나지 않는다
   const GAP = 1000 / 22, SOFT = '#e8dcc2', sf = await svgImg(`viewBox="0 0 100 1000"><g fill="${SOFT}">${feet(`M50 ${1000 + 2 * GAP}V${-2 * GAP}`, GAP, 1.02)}</g>`, 260, 2600), step = (r, z, y0, h) => plate(r, G.DX - .5, .004, z, 1, h, (g, k, a, b) => g.drawImage(sf, 0, y0 * 2.6, 260, h * 260, 0, 0, a * k, b * k), { k:.8, floor:1, a:.9 });
-  for (let r = 0; r < 5; r++) { step(r, r ? -(r - 1) * L - G.T : L, 0, r ? L - G.T : L); step(r, -r * L, 1000 - G.T * 100, G.T); }
+  for (let r = 0; r < 5; r++) { await breath(); step(r, r ? -(r - 1) * L - G.T : L, 0, r ? L - G.T : L); step(r, -r * L, 1000 - G.T * 100, G.T); }
   // 기획 철학 방에서는 곁길 하나가 갈라져 방을 둘러본 뒤 다시 만난다. 가는 방식은 달라도 같은 문에 닿는다
   const FL = 965, ff = await svgImg(`viewBox="0 0 920 ${FL}"><g fill="#d9a25c">${feet('M612 890C560 780 240 790 200 590C170 430 390 400 385 260C382 150 470 128 550 108C590 98 610 84 620 58', 46, 1.02)}</g>`, 1840, 1930);
   plate(1, -4.6, .004, -G.T, 9.2, 9.65, (g, s, a, b) => g.drawImage(ff, 0, 0, a * s, b * s), { k:.7, floor:1, a:.9 });
+  await breath();
   // 3 일하는 방식
   plate(2, G.pan[0][0], 3.86, wz(2), 3, .42, (g, s) => para(g, w[2].title, 0, .05, 3, .25, 1.2, PALE, 800, true, s), { lt:2.4 });
-  await Promise.all(w[2].steps.map(async (m, k) => { const [x0, by, y0, x1, y1] = G.pan[k], W = x1 - x0, H = y1 - y0, im = k < 2 && await img(m.image.replace('/portfolio/images/', imgBase));
-    plate(2, x0, y0, -by + .004, W, H, (g, s) => { const p = .1, iw = W - p * 2, ih = 1.02; para(g, m.title, p, .1, iw, .19, 1.2, INK, 800, true, s); para(g, m.caption + (k === 2 ? ', 5점 만점' : ''), p, .345, iw, .083, 1.2, '#5b564c', 600, true, s);
-      const iy = .5; if (im) { const r = iw / ih, sw = Math.min(im.width, im.height * r), sh = sw / r; g.imageSmoothingQuality = 'high'; g.drawImage(im, k ? 0 : (im.width - sw) / 2, 0, sw, sh, p * s, iy * s, iw * s, ih * s); }
-      else { g.fillStyle = '#fff'; g.fillRect(p * s, iy * s, iw * s, ih * s); g.textBaseline = 'middle'; g.textAlign = 'center'; g.font = `800 ${.23 * s}px ${FONT}`; g.letterSpacing = -.012 * s + 'px'; const cy = (iy + ih / 2) * s, cx = W / 2 * s; g.fillStyle = '#8a867c'; g.fillText('3.23', cx - .33 * s, cy); g.fillStyle = INK; g.fillText('3.93', cx + .33 * s, cy);
-        g.strokeStyle = INK; g.lineWidth = .02 * s; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(cx - .075 * s, cy); g.lineTo(cx + .075 * s, cy); g.moveTo(cx + .02 * s, cy - .055 * s); g.lineTo(cx + .075 * s, cy); g.lineTo(cx + .02 * s, cy + .055 * s); g.stroke(); g.textAlign = 'left'; }
-      para(g, m.text, p, iy + ih + .13, iw, .115, 1.56, INK, 500, true, s); }, { lt:.6 }); }));
+  // 그림만 봐도 무엇인지 알 수 있게 고른 장면 (원성민 요청): 만들기 전에 재미를 확인한 프로토타입의 플레이 화면, UI 기획서의 화면 흐름도, 고치기 전과 뒤의 설문 점수
+  const CAP = ['AXIS7 프로토타입', 'R.A.M.P UI 기획서', 'R.A.M.P 의상실 문 설문'];
+  await Promise.all(w[2].steps.map(async (m, k) => { const [x0, by, y0, x1, y1] = G.pan[k], W = x1 - x0, H = y1 - y0, im = k < 2 && await bmp(`${DIR}way-${k + 1}.webp`); await breath();
+    plate(2, x0, y0, -by + .004, W, H, (g, s) => { const p = .1, iw = W - p * 2, ih = 1.02; para(g, m.title, p, .1, iw, .19, 1.2, INK, 800, true, s); para(g, CAP[k], p, .345, iw, .083, 1.2, '#5b564c', 600, true, s);
+      const iy = .5; g.imageSmoothingQuality = 'high'; if (im && !k) { const pw = .76, sh = im.width * ih / pw, sy = Math.max(0, im.height - sh); g.fillStyle = '#0b0c13'; g.fillRect(p * s, iy * s, iw * s, ih * s); g.drawImage(im, 0, sy, im.width, im.height - sy, p * s, (iy + ih - (im.height - sy) * pw / im.width) * s, pw * s, (im.height - sy) * pw / im.width * s);
+        ['이렇게', '누르는 게', '재미있게', '느껴질까?'].forEach((t, i) => para(g, t, p + pw + .05, iy + .2 + i * .16, 1, .118, 1.2, i < 2 ? '#fff' : '#5fe9ff', 800, true, s)); }
+      else if (im) { const r = iw / ih, sw = Math.min(im.width, im.height * r), sh = sw / r; g.drawImage(im, (im.width - sw) / 2, 0, sw, sh, p * s, iy * s, iw * s, ih * s); }
+      else { g.fillStyle = '#fff'; g.fillRect(p * s, iy * s, iw * s, ih * s); const x = p + .08, bw = iw - .16; para(g, '"문을 열고 나가는 과정을 알기 쉬웠다"', x, iy + .065, bw, .086, 1.25, INK, 700, true, s);
+        [['고치기 전', 3.23, '#a39d91', '#5b564c'], ['고친 뒤', 3.93, '#2c5a94', '#2c5a94']].forEach(([t, v, c, tc], i) => { const y = iy + .305 + i * .29; para(g, t, x, y + .045, .8, .085, 1.2, '#5b564c', 600, true, s); g.font = `800 ${.155 * s}px ${FONT}`; g.letterSpacing = -.004 * s + 'px'; g.textAlign = 'right'; g.fillStyle = tc; g.fillText(v.toFixed(2), (x + bw) * s, (y + .135) * s); g.textAlign = 'left';
+          g.fillStyle = '#e6e2d8'; g.fillRect(x * s, (y + .175) * s, bw * s, .075 * s); g.fillStyle = c; g.fillRect(x * s, (y + .175) * s, bw * v / 5 * s, .075 * s); });
+        para(g, '5점 만점', x, iy + ih - .105, bw, .066, 1.2, '#6f6b63', 500, true, s); }
+      para(g, m.text, p, iy + ih + .13, iw, .115, 1.56, INK, 500, true, s); }, { lt:.6, k:1.4 }); }));
+  await breath();
   // 4 이 미술관을 만든 이유
   const [bx, bz, K, mx, my, yb] = G.relief, rx = bx - 2.3;
   plate(3, rx, 3.98, wz(3), 4.4, .4, (g, s) => para(g, w[3].title, 0, .04, 4.4, .25, 1.2, INK, 800, true, s));
   plate(3, rx, .12, wz(3), 4.8, 1.5, (g, s) => { para(g, emb(w[3].ps[0]), 0, .06, 2.22, .112, 1.55, INK, 500, true, s); para(g, emb(w[3].ps[1]), 2.4, .06, 2.4, .112, 1.55, INK, 500, true, s); });
   const lab = (px, py, d, t, col, size) => plate(3, bx + (px - mx) * K - .4, bz - (py - my) * K - .12, -yb + .07 + d + .004, .8, .24, (g, s) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = -.004 * s + 'px'; g.font = `800 ${size * s}px ${FONT}`; g.fillStyle = col; g.fillText(t, .4 * s, .12 * s); }, { k:1.3 });
   [[2800,1340,'개요관'],[4550,1180,'R.A.M.P관'],[5000,3300,'AXIS7관'],[2750,3150,'분석서관']].forEach(([x, y, t], i) => lab(x, y, i ? .15 : .2, t, i ? INK : PALE, .1)); lab(1300, 1150, 0, '입구', INK, .09); lab(1900, 3870, 0, '출구', INK, .09);
+  await breath();
   // 5 사용 도구
   const tl = [...new DOMParser().parseFromString(w[4].html, 'text/html').querySelectorAll('li')].map(l => ({ src:l.querySelector('img').getAttribute('src'), n:l.querySelector('b').textContent, u:l.querySelector('span').textContent }));
   plate(4, G.tool[0][0] - .29, 3.55, wz(4), 4, .42, (g, s) => para(g, w[4].title, 0, .05, 4, .25, 1.2, PALE, 800, true, s), { lt:1.8 });
-  await Promise.all(tl.map(async (t, i) => { const [x, y, z] = G.tool[i], im = await img(t.src).catch(() => null);
+  await Promise.all(tl.map(async (t, i) => { const [x, y, z] = G.tool[i], im = await img(t.src).catch(() => null); await breath();
     if (im) plate(4, x - .22, z - .22, -y + .004, .44, .44, (g, s) => { const iw = im.width || 100, ih = im.height || 100, r = Math.min(1 / iw, 1 / ih) * .44 * s; g.imageSmoothingQuality = 'high'; g.drawImage(im, (.44 * s - iw * r) / 2, (.44 * s - ih * r) / 2, iw * r, ih * r); }, { k:1.4 });
     plate(4, x + .42, z - .29, wz(4), 1.72, .62, (g, s) => { const y1 = para(g, t.n, 0, .02, 1.7, .15, 1.3, PALE, 800, true, s); para(g, t.u, 0, y1 + .01, 1.75, .112, 1.4, '#e7e1d3', 500, true, s); }); }));
 
@@ -127,12 +144,12 @@ export async function createRooms(box, { works, feet, imgBase, reduced }){
 
   // 글자와 그림마다 뒤에 있는 면을 찾아 그 면의 빛 지도에 맞춘다
   const VB = new Uint16Array(buf, 0, G.nv * 8), IB = new Uint32Array(buf, G.nv * 16, G.ni), vert = i => [VB[i * 8] / 1000 - 20, VB[i * 8 + 1] / 1000 - 5, VB[i * 8 + 2] / 1000 - 52.9, VB[i * 8 + 5] / 65535, VB[i * 8 + 6] / 65535];
-  decals.forEach(d => { const fl = !!d.floor, cx = d.o[0] + d.ux[0] / 2, cs = fl ? d.o[2] + d.uy[2] / 2 : d.o[1] + d.uy[1] / 2, pl = fl ? d.o[1] : d.o[2]; let best = 9;
+  for (const d of decals) { await breath(); const fl = !!d.floor, cx = d.o[0] + d.ux[0] / 2, cs = fl ? d.o[2] + d.uy[2] / 2 : d.o[1] + d.uy[1] / 2, pl = fl ? d.o[1] : d.o[2]; let best = 9;
     G.batches.forEach(([g, m, , s, n]) => { if (g === 'lan' || m[1] === '_' || g[0] === 'r' && +g[1] !== d.room) return;
       for (let i = s; i < s + n; i += 3) { const [a, b, c] = [vert(IB[i]), vert(IB[i + 1]), vert(IB[i + 2])], z = v => fl ? v[1] : v[2], y = v => fl ? v[2] : v[1], gap = pl - z(a); if (gap < -.002 || gap > .03 || gap >= best || Math.abs(z(a) - z(b)) > .002 || Math.abs(z(a) - z(c)) > .002) continue;
         const D = (b[0] - a[0]) * (y(c) - y(a)) - (c[0] - a[0]) * (y(b) - y(a)); if (Math.abs(D) < 1e-6) continue; const u = ((cx - a[0]) * (y(c) - y(a)) - (c[0] - a[0]) * (cs - y(a))) / D, v = ((b[0] - a[0]) * (cs - y(a)) - (cx - a[0]) * (y(b) - y(a))) / D; if (u < -.001 || v < -.001 || u + v > 1.001) continue;
         best = gap; d.g = g; const fit = k => { const p = b[k] - a[k], q = c[k] - a[k], X = (p * (y(c) - y(a)) - q * (y(b) - y(a))) / D, Y = ((b[0] - a[0]) * q - (c[0] - a[0]) * p) / D; return [a[k] - X * a[0] - Y * y(a), X, Y]; }; d.mu = fit(3); d.mv = fit(4); } });
-    if (d.out) { d.g = 'out'; d.lt = -.32; d.mu = d.mv = [0, 0, 0]; } if (!d.g) console.warn('빛을 찾지 못한 글자', d.room, d.o); });
+    if (d.out) { d.g = 'out'; d.lt = -.32; d.mu = d.mv = [0, 0, 0]; } if (!d.g) console.warn('빛을 찾지 못한 글자', d.room, d.o); }
 
   // 바닥에 비치는 모습을 따로 그려 둔다
   const SCALE = [1, 1, .8, .7]; let low = 0;
