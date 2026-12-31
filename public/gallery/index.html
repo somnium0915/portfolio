@@ -133,6 +133,7 @@ body.arrive #front .glare { opacity:0; } body.arrive.lit #front .glare { opacity
 /* 안내: 어두운 벽에서 바로 눈에 띄게 밝은 바탕에 검은 글씨로 쓴다. 등과 액자 사이에 두어 작품과 명판을 가리지 않는다 */
 .depth .work .cue, body.onframe .depth .work.here .cue { background:#fff6df; color:#14120f; }
 .depth .work .cue { top:-56px; left:50%; transform:translate(-50%,4px); box-sizing:border-box; height:50px; padding:0 24px 0 11px; font-size:20px; font-weight:800; letter-spacing:-.03em; outline:0; }
+.work .cue em { font-style:normal; font-weight:800; } .depth .work .cue:has(em) { font-weight:600; } .depth .work .cue em { color:#a8321a; }
 .depth .work .cue i { width:30px; height:30px; background:conic-gradient(#14120f calc(var(--p,0) * 1turn), rgba(20,18,15,.24) 0); }
 body.walking .depth .work.here .cue { opacity:1; }
 /* 작품이 받는 조명: 벽과 같은 계산으로 만든 그늘을 액자와 명판에 덮는다. 가까이 보면 눈이 적응하듯 옅어진다 */
@@ -1068,7 +1069,7 @@ function build(){
   // 천장, 바닥, 레일의 길이는 액자 수에 맞춘다. 양 끝은 끝까지 걸어도 끊긴 곳이 보이지 않게 화면 두 개만큼 더 둔다
   const span = `left:${-2 * innerWidth}px;width:${Math.ceil(posOf(hall.works.length - 1) + 4 * innerWidth)}px`;
   const works = `<i class="band ceil" style="${span};top:${-H}px;height:${H + (D3 ? Math.round(H * YC) : H * .06)}px"></i><i class="band flr" style="${span};top:${FL}px;height:${H*2}px"></i>${D3 ? '' : `<div class="rail" style="${span};top:${H*.055}px"></div>`}<div id="bays"></div>${D3 ? '<div id="front"></div>' : ''}` +
-    hall.works.map((w, i) => { const L = w.line || core(w.t), src = w.img, cue = '<div class="cue"><i></i><span>마우스를 올리거나 클릭해 자세히 보기</span></div>';
+    hall.works.map((w, i) => { const L = w.line || core(w.t), src = w.img, cue = `<div class="cue"><i></i><span>마우스를 올리거나 클릭해 ${hall === HALLS[3] || w.cap === '테스트 전에 예측한 문제' || ['첫 실행 키 안내', '채보 에디터'].includes(w.title) ? '자세히 보기' : '<em>기획 의도</em> 보기'}</span></div>`;   // 기획 의도가 담긴 작품은 누르면 의도가 나온다고 알린다 (원성민 결정)
       if (w.wide) { const X = posOf(i), Q = wideW(); return lamp(X, Q * .34, 3) + `<div class="work wall flat wide" style="left:${X - Q/2}px;top:${tp}px;width:${Q}px"><div class="frame wallt"><p class="wk"><i>${i + 1}</i></p><b>${w.title}</b>${w.html}</div></div>`; }
       if (!src) return lamp(i * S, W * .62, 2) + `<div class="work wall${w.flat ? ' flat' : ''}" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame wallt"><p class="wk"><i>${i + 1}</i>${w.cap || ''}</p><b>${w.title}</b>${w.t && !w.role && !(w.pr || []).some(p => p.d.length > 60) ? `<p class="wx">${w.t}</p>` : ''}${prinHTML(w.role || w.pr || [], 'prin')}${w.html || ''}</div>${w.flat ? '' : cue}</div>`;
       return lamp(i * S, W) + `<div class="work${w.flat ? ' flat' : ''}" style="left:${i*S - W/2}px;top:${tp}px;width:${W}px"><div class="frame"><div class="mat">${media(src)}</div></div>${cue}
