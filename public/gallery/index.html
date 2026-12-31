@@ -622,7 +622,7 @@ const ROLE = { 'trillion-ramp':[
   { n:'UI/UX 기획', d:'5인 기획자 팀에서 UI/UX 파트를 맡아 게임을 켜서 결과를 볼 때까지 유저가 거치는 화면 전체를 기획했습니다.' },
   { n:'프로토타입 제작', d:'눈싸움 프로토타입 두 개를 만들었고 제가 기획한 규칙이 팀의 최종 프로토타입에 반영됐습니다.' }] };
 // 직접 해 볼 수 있는 게임은 첫 액자 설명표에 링크를 둔다
-const PLAY = { 'axis7':'https://somnium0915.github.io/AXIS7/' };
+const PLAY = { 'axis7':['https://somnium0915.github.io/AXIS7/', '웹에서 플레이해 보기'], 'trillion-ramp':['https://youtu.be/iAjyKETNGBE', '플레이 영상 보기'] };
 // 갤러리에 걸지 않는 부분: UI 기획서 액자가 같은 내용을 원본 그림으로 보여 준다
 const SKIP = ['세부 UI 기획서'];
 // 긴 설명을 나누는 소제목: [그 문단의 첫머리, 소제목]. 본문 글은 바꾸지 않는다
@@ -671,7 +671,7 @@ async function buildWorks(){
   for (const h of HALLS.filter(h => h.md)) {
     const raw = await loadRaw(h.md), fm = fmOf(raw), body = bodyOf(raw);
     h.cover = fm.cover ? fm.cover.replace('/portfolio/images/', IMG) : null;
-    h.works.push({ flat:true, info:[['맡은 일', fm.role], ['플레이', PLAY[slugOf(h.md)] && `<a href="${PLAY[slugOf(h.md)]}" target="_blank" rel="noopener">웹에서 직접 해 보기</a>`], ['팀', fm.team], ['기간', fm.period]].filter(r => r[1]), title:'개요', cap:fm.period || '', k:h.name, h:(fm.title || '').split(/—|-/).pop().trim() || h.name, t:fm.summary || '', img:h.cover });
+    h.works.push({ flat:true, info:[['맡은 일', fm.role], ['플레이', PLAY[slugOf(h.md)] && `<a href="${PLAY[slugOf(h.md)][0]}" target="_blank" rel="noopener">${PLAY[slugOf(h.md)][1]}</a>`], ['팀', fm.team], ['기간', fm.period]].filter(r => r[1]), title:'개요', cap:fm.period || '', k:h.name, h:(fm.title || '').split(/—|-/).pop().trim() || h.name, t:fm.summary || '', img:h.cover });
     sectionsOf(body).filter(s => !SKIP.includes(s.h)).forEach(s => { const pr = /기획 의도/.test(s.h) ? intentsOf(s.text) : []; h.works.push({ flat:!!pr.length, title:s.h, cap:s.parent || '', k:h.name + (s.parent ? ', ' + s.parent : ''), h:s.h, ...wideOf(s), t:excerpt(s.text).replace(/ ?(사례|칸)을?를? 누르면[^.]*이동합니다\./, ''), img:pr.length ? null : COVER[s.h] || firstImg(s.text), pr, x:prinHTML(pr, 'prin rd'), full:s.text, md:h.md, anchor:s.h }); });
     const sl = slugOf(h.md); h.works.forEach(w => { w.line = (LINE[sl] || {})[w.title]; if (w.title === '맡은 역할') w.role = ROLE[sl]; const tg = ((w.full || '').match(/class="intent-tag">([^<]+)</) || [])[1] || KIND[w.title]; if (tg) { w.k = h.name + ', ' + tg; w.cap = tg; } });   // 명판의 작은 글씨는 어떤 의도의 사례인지 보여 준다 (원성민 결정)
     h.works.forEach(w => { if (VID[w.title]) w.img = location.pathname.replace(/[^/]*$/, '') + 'media/' + VID[w.title] + '.mp4'; });
